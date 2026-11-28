@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GeoKadastr Pro — Maydon Bo‘lish</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+  <style>
+    body { margin: 0; padding: 0; background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    #map { height: 54vh; width: 100%; z-index: 1; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <header class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+    <div>
+      <h1 class="text-base font-bold text-emerald-400">GeoKadastr Pro</h1>
+      <p class="text-xs text-slate-400">Poligon chizing va teng bo‘laklarga bo‘ling</p>
+    </div>
+    <span id="userBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Mehmon</span>
+  </header>
+
+  <div id="map"></div>
+
+  <main class="flex-1 p-3.5 space-y-3 bg-slate-950">
+    <div class="grid grid-cols-3 gap-2 text-xs font-medium">
+      <button id="btnAddPoint" class="py-2.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">
+        + Nuqta qo‘shish
+      </button>
+      <button id="btnUndo" class="py-2.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">
+        ↩ Oxirgisini o‘chir
+      </button>
+      <button id="btnClear" class="py-2.5 px-2 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200">
+        🗑 Tozalash
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 bg-slate-900 p-3 rounded-xl border border-slate-800">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Bo‘laklar soni</label>
+        <input id="partsCount" type="number" min="2" max="20" value="2"
+          class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Kesish yo‘nalishi</label>
+        <select id="splitAxis"
+          class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+          <option value="vertical">Vertikal (Chap → O‘ng)</option>
+          <option value="horizontal">Gorizontal (Past → Yuqori)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="statsBox" class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-xs space-y-1">
+      <div class="flex justify-between">
+        <span class="text-slate-400">Umumiy maydon:</span>
+        <span id="totalAreaText" class="font-semibold text-emerald-400">0 m² (0.00 sotix)</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-slate-400">Har bir bo‘lak (taxminiy):</span>
+        <span id="eachAreaText" class="font-semibold text-sky-400">0 m² (0.00 sotix)</span>
+      </div>
+      <p id="statusMsg" class="text-[11px] text-amber-400 pt-1">Xaritada kamida 3 ta nuqta belgilang.</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5 pt-1">
+      <button id="btnSplit" class="py-3 rounded-xl bg-sky-600 hover:bg-sky-500 font-semibold text-sm text-white">
+        ✂️ Bo‘laklarga bo‘lish
+      </button>
+      <button id="btnSendBot" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-semibold text-sm text-slate-950">
+        📤 Botga yuborish
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe?.user;
+      if (user) {
+        document.getElementById("userBadge").textContent = user.first_name || `ID: ${user.id}`;
+      }
+    }
+
+    const map = L.map("map").setView([41.3111, 69.2797], 16);
+
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19,
+      attribution: "Esri World Imagery"
+    }).addTo(map);
+
+    let modeAddPoint = true;
+    let points = [];
+    let markersLayer = L.layerGroup().addTo(map);
+    let polygonLayer = L.layerGroup().addTo(map);
+    let splitsLayer = L.layerGroup().addTo(map);
+    let lastSplitGeoJSON = null;
+
+    const colors = ["#38bdf8", "#facc15", "#f472b6", "#a78bfa", "#fb923c", "#4ade80"];
+
+    function formatArea(m2) {
+      const sotix = m2 / 100;
+      const ga = m2 / 10000;
+      return `${m2.toFixed(1)} m² (${sotix.toFixed(2)} sotix | ${ga.toFixed(4)} ga)`;
+    }
+
+    function redraw() {
+      markersLayer.clearLayers();
+      polygonLayer.clearLayers();
+      splitsLayer.clearLayers();
+      lastSplitGeoJSON = null;
+
+      points.forEach(([lng, lat], idx) => {
+        L.circleMarker([lat, lng], {
+          radius: 6,
+          color: "#ffffff",
+          weight: 2,
+          fillColor: "#10b981",
+          fillOpacity: 1
+        }).bindTooltip(`${idx + 1}`, { permanent: true, direction: "top" }).addTo(markersLayer);
+      });
+
+      const statusEl = document.getElementById("statusMsg");
+      const totalEl = document.getElementById("totalAreaText");
+      const eachEl = document.getElementById("eachAreaText");
+      const n = Math.max(2, parseInt(document.getElementById("partsCount").value || "2", 10));
+
+      if (points.length >= 3) {
+        const ring = [...points, points[0]];
+        const poly = turf.polygon([ring]);
+        const areaM2 = turf.area(poly);
+
+        L.geoJSON(poly, {
+          style: { color: "#10b981", weight: 2.5, fillColor: "#10b981", fillOpacity: 0.18 }
+        }).addTo(polygonLayer);
+
+        totalEl.textContent = formatArea(areaM2);
+        eachEl.textContent = formatArea(areaM2 / n);
+        statusEl.textContent = "Poligon tayyor. «Bo‘laklarga bo‘lish» tugmasini bosing.";
+        statusEl.className = "text-[11px] text-emerald-400 pt-1";
+      } else {
+        totalEl.textContent = "0 m² (0.00 sotix)";
+        eachEl.textContent = "0 m² (0.00 sotix)";
+        statusEl.textContent = `Yana ${Math.max(0, 3 - points.length)} ta nuqta belgilang.`;
+        statusEl.className = "text-[11px] text-amber-400 pt-1";
+      }
+    }
+
+    map.on("click", (e) => {
+      if (!modeAddPoint) return;
+      points.push([e.latlng.lng, e.latlng.lat]);
+      redraw();
+    });
+
+    document.getElementById("btnAddPoint").addEventListener("click", () => {
+      modeAddPoint = true;
+      document.getElementById("statusMsg").textContent = "Xaritani bosib nuqta qo‘shing.";
+    });
+
+    document.getElementById("btnUndo").addEventListener("click", () => {
+      points.pop();
+      redraw();
+    });
+
+    document.getElementById("btnClear").addEventListener("click", () => {
+      points = [];
+      redraw();
+    });
+
+    document.getElementById("partsCount").addEventListener("input", redraw);
+
+    document.getElementById("btnSplit").addEventListener("click", () => {
+      if (points.length < 3) {
+        alert("Avval kamida 3 ta nuqta bilan uchastka poligonini chizing.");
+        return;
+      }
+      splitsLayer.clearLayers();
+
+      const n = Math.min(20, Math.max(2, parseInt(document.getElementById("partsCount").value || "2", 10)));
+      const axis = document.getElementById("splitAxis").value;
+      const ring = [...points, points[0]];
+      const poly = turf.polygon([ring]);
+      const [minX, minY, maxX, maxY] = turf.bbox(poly);
+
+      const pieces = [];
+      for (let i = 0; i < n; i++) {
+        let cellPoly;
+        if (axis === "vertical") {
+          const x0 = minX + ((maxX - minX) * i) / n;
+          const x1 = minX + ((maxX - minX) * (i + 1)) / n;
+          cellPoly = turf.bboxPolygon([x0, minY - 0.001, x1, maxY + 0.001]);
+        } else {
+          const y0 = minY + ((maxY - minY) * i) / n;
+          const y1 = minY + ((maxY - minY) * (i + 1)) / n;
+          cellPoly = turf.bboxPolygon([minX - 0.001, y0, maxX + 0.001, y1]);
+        }
+
+        try {
+          const clipped = turf.intersect(poly, cellPoly);
+          if (clipped && clipped.geometry) {
+            const area = turf.area(clipped);
+            clipped.properties = { part_index: i + 1, area_m2: Number(area.toFixed(2)) };
+            pieces.push(clipped);
+
+            const color = colors[i % colors.length];
+            L.geoJSON(clipped, {
+              style: { color: "#ffffff", weight: 1.5, fillColor: color, fillOpacity: 0.45 }
+            })
+              .bindPopup(`<b>${i + 1}-bo‘lak</b><br>${formatArea(area)}`)
+              .addTo(splitsLayer);
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      if (pieces.length > 0) {
+        lastSplitGeoJSON = turf.featureCollection(pieces);
+        const summary = pieces
+          .map((p, idx) => `#${idx + 1}: ${(p.properties.area_m2 / 100).toFixed(2)} sotix`)
+          .join(" | ");
+        document.getElementById("statusMsg").textContent = `${pieces.length} ta bo‘lak hosil bo‘ldi: ${summary}`;
+        document.getElementById("statusMsg").className = "text-[11px] text-sky-300 pt-1";
+      }
+    });
+
+    document.getElementById("btnSendBot").addEventListener("click", () => {
+      if (!lastSplitGeoJSON) {
+        alert("Avval «Bo‘laklarga bo‘lish» tugmasini bosing.");
+        return;
+      }
+      const payload = JSON.stringify({
+        action: "polygon_split",
+        parts: lastSplitGeoJSON.features.length,
+        geojson: lastSplitGeoJSON
+      });
+
+      if (tg && tg.sendData) {
+        tg.sendData(payload);
+      } else {
+        console.log("Payload:", payload);
+        alert("Telegram ichida ochilganda ma'lumot botga yuboriladi.");
+      }
+    });
+  </script>
+</body>
+</html>
