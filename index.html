@@ -9,9 +9,10 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+  <script src="https://unpkg.com/osmtogeojson@3.0.0-beta.5/osmtogeojson.js"></script>
   <style>
     body { margin: 0; padding: 0; background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
-    #map { height: 54vh; width: 100%; z-index: 1; }
+    #map { height: 48vh; width: 100%; z-index: 1; }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -24,18 +25,43 @@
     <span id="userBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Mehmon</span>
   </header>
 
+  <div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex gap-2">
+    <input
+      id="searchInput"
+      type="text"
+      placeholder="Hudud yoki manzilni qidiring (mas: Yakkabogʻ, Qarshi, Xiyobon)..."
+      class="flex-1 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+    />
+    <button
+      id="btnSearch"
+      type="button"
+      class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-medium text-white shrink-0"
+    >
+      🔍 Qidirish
+    </button>
+  </div>
+
   <div id="map"></div>
 
   <main class="flex-1 p-3.5 space-y-3 bg-slate-950">
     <div class="grid grid-cols-3 gap-2 text-xs font-medium">
-      <button id="btnAddPoint" class="py-2.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">
+      <button id="btnAddPoint" type="button" class="py-2.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">
         + Nuqta qo‘shish
       </button>
-      <button id="btnUndo" class="py-2.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">
+      <button id="btnUndo" type="button" class="py-2.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">
         ↩ Oxirgisini o‘chir
       </button>
-      <button id="btnClear" class="py-2.5 px-2 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200">
+      <button id="btnClear" type="button" class="py-2.5 px-2 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200">
         🗑 Tozalash
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2 text-xs font-medium">
+      <button id="btnLocate" type="button" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300">
+        📍 Joylashuvim
+      </button>
+      <button id="btnBoundaries" type="button" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-700/70 text-sky-300">
+        🗺 Chegaralar (Yoqilgan)
       </button>
     </div>
 
@@ -68,10 +94,10 @@
     </div>
 
     <div class="grid grid-cols-2 gap-2.5 pt-1">
-      <button id="btnSplit" class="py-3 rounded-xl bg-sky-600 hover:bg-sky-500 font-semibold text-sm text-white">
+      <button id="btnSplit" type="button" class="py-3 rounded-xl bg-sky-600 hover:bg-sky-500 font-semibold text-sm text-white">
         ✂️ Bo‘laklarga bo‘lish
       </button>
-      <button id="btnSendBot" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-semibold text-sm text-slate-950">
+      <button id="btnSendBot" type="button" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-semibold text-sm text-slate-950">
         📤 Botga yuborish
       </button>
     </div>
@@ -88,7 +114,8 @@
       }
     }
 
-    const map = L.map("map").setView([41.3111, 69.2797], 16);
+    const FALLBACK_CENTER = [38.8612, 65.7847];
+    const map = L.map("map").setView(FALLBACK_CENTER, 15);
 
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
       maxZoom: 19,
@@ -97,17 +124,171 @@
 
     let modeAddPoint = true;
     let points = [];
+    let userMarker = null;
+    let searchMarker = null;
+    let boundariesEnabled = true;
+    let lastBoundaryFetchKey = "";
+
     let markersLayer = L.layerGroup().addTo(map);
     let polygonLayer = L.layerGroup().addTo(map);
     let splitsLayer = L.layerGroup().addTo(map);
-    let lastSplitGeoJSON = null;
+    let boundaryLayer = L.geoJSON(null, {
+      style: {
+        color: "#38bdf8",
+        weight: 2,
+        opacity: 0.9,
+        dashArray: "6, 4",
+        fillColor: "#38bdf8",
+        fillOpacity: 0.06
+      },
+      onEachFeature: (feature, layer) => {
+        const props = feature.properties || {};
+        const name = props.name || props["name:uz"] || props["name:en"] || "Hudud chegarasi";
+        layer.bindTooltip(name, { sticky: true });
+      }
+    }).addTo(map);
 
+    let lastSplitGeoJSON = null;
     const colors = ["#38bdf8", "#facc15", "#f472b6", "#a78bfa", "#fb923c", "#4ade80"];
 
     function formatArea(m2) {
       const sotix = m2 / 100;
       const ga = m2 / 10000;
       return `${m2.toFixed(1)} m² (${sotix.toFixed(2)} sotix | ${ga.toFixed(4)} ga)`;
+    }
+
+    function flyToUser(lat, lon, zoom = 17, label = "📍 Turgan joyingiz") {
+      map.setView([lat, lon], zoom);
+      if (userMarker) {
+        map.removeLayer(userMarker);
+      }
+      userMarker = L.circleMarker([lat, lon], {
+        radius: 8,
+        color: "#ffffff",
+        weight: 2,
+        fillColor: "#10b981",
+        fillOpacity: 0.95
+      }).addTo(map).bindPopup(label).openPopup();
+    }
+
+    async function loadAdminBoundaries(force = false) {
+      if (!boundariesEnabled) return;
+      if (map.getZoom() < 12) return;
+
+      const b = map.getBounds();
+      const s = b.getSouth().toFixed(4);
+      const w = b.getWest().toFixed(4);
+      const n = b.getNorth().toFixed(4);
+      const e = b.getEast().toFixed(4);
+      const key = `${s},${w},${n},${e}`;
+      if (!force && key === lastBoundaryFetchKey) return;
+      lastBoundaryFetchKey = key;
+
+      const query = `
+        [out:json][timeout:15];
+        (
+          relation["boundary"="administrative"]["admin_level"~"6|7|8"](${s},${w},${n},${e});
+        );
+        out body;
+        >;
+        out skel qt;
+      `;
+
+      try {
+        const res = await fetch("https://overpass-api.de/api/interpreter", {
+          method: "POST",
+          body: query
+        });
+        if (!res.ok) return;
+        const osmData = await res.json();
+        if (typeof osmtogeojson === "function") {
+          const gj = osmtogeojson(osmData);
+          boundaryLayer.clearLayers();
+          boundaryLayer.addData(gj);
+        }
+      } catch (err) {
+        console.warn("Chegaralarni yuklashda xatolik:", err);
+      }
+    }
+
+    function locateUser(showStatus = true) {
+      if (showStatus) {
+        document.getElementById("statusMsg").textContent = "Joylashuvingiz aniqlanmoqda...";
+        document.getElementById("statusMsg").className = "text-[11px] text-sky-300 pt-1";
+      }
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            flyToUser(pos.coords.latitude, pos.coords.longitude, 17, "📍 Turgan joyingiz");
+            loadAdminBoundaries(true);
+            if (showStatus) redraw();
+          },
+          () => {
+            flyToUser(FALLBACK_CENTER[0], FALLBACK_CENTER[1], 15, "📍 Standart hudud");
+            loadAdminBoundaries(true);
+            if (showStatus) redraw();
+          },
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 }
+        );
+      } else {
+        flyToUser(FALLBACK_CENTER[0], FALLBACK_CENTER[1], 15, "📍 Standart hudud");
+        loadAdminBoundaries(true);
+        if (showStatus) redraw();
+      }
+    }
+
+    async function searchLocation() {
+      const inputEl = document.getElementById("searchInput");
+      const statusEl = document.getElementById("statusMsg");
+      const query = (inputEl.value || "").trim();
+
+      if (!query) {
+        statusEl.textContent = "Qidirish uchun hudud yoki manzil nomini yozing.";
+        statusEl.className = "text-[11px] text-amber-400 pt-1";
+        return;
+      }
+
+      statusEl.textContent = `«${query}» qidirilmoqda...`;
+      statusEl.className = "text-[11px] text-sky-300 pt-1";
+
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=uz,ru,en&q=${encodeURIComponent(query)}`;
+        const res = await fetch(url, {
+          headers: { "Accept": "application/json" }
+        });
+        const results = await res.json();
+
+        if (!Array.isArray(results) || results.length === 0) {
+          statusEl.textContent = `«${query}» bo‘yicha hudud topilmadi.`;
+          statusEl.className = "text-[11px] text-rose-400 pt-1";
+          return;
+        }
+
+        const place = results[0];
+        const lat = parseFloat(place.lat);
+        const lon = parseFloat(place.lon);
+        const shortName = place.display_name.split(",").slice(0, 3).join(", ");
+
+        map.setView([lat, lon], 16);
+
+        if (searchMarker) {
+          map.removeLayer(searchMarker);
+        }
+        searchMarker = L.marker([lat, lon])
+          .addTo(map)
+          .bindPopup(`<b>📍 ${shortName}</b><br><span style="font-size:11px;">${lat.toFixed(6)}, ${lon.toFixed(6)}</span>`)
+          .openPopup();
+
+        loadAdminBoundaries(true);
+
+        statusEl.textContent = `Topildi: ${shortName}`;
+        statusEl.className = "text-[11px] text-emerald-400 pt-1";
+      } catch (err) {
+        console.error("Qidiruv xatosi:", err);
+        statusEl.textContent = "Qidiruvda xatolik yuz berdi. Internetni tekshiring.";
+        statusEl.className = "text-[11px] text-rose-400 pt-1";
+      }
     }
 
     function redraw() {
@@ -158,6 +339,18 @@
       redraw();
     });
 
+    map.on("moveend", () => {
+      loadAdminBoundaries(false);
+    });
+
+    document.getElementById("btnSearch").addEventListener("click", searchLocation);
+    document.getElementById("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        searchLocation();
+      }
+    });
+
     document.getElementById("btnAddPoint").addEventListener("click", () => {
       modeAddPoint = true;
       document.getElementById("statusMsg").textContent = "Xaritani bosib nuqta qo‘shing.";
@@ -171,6 +364,23 @@
     document.getElementById("btnClear").addEventListener("click", () => {
       points = [];
       redraw();
+    });
+
+    document.getElementById("btnLocate").addEventListener("click", () => {
+      locateUser(true);
+    });
+
+    document.getElementById("btnBoundaries").addEventListener("click", () => {
+      boundariesEnabled = !boundariesEnabled;
+      const btn = document.getElementById("btnBoundaries");
+      if (boundariesEnabled) {
+        map.addLayer(boundaryLayer);
+        btn.textContent = "🗺 Chegaralar (Yoqilgan)";
+        loadAdminBoundaries(true);
+      } else {
+        map.removeLayer(boundaryLayer);
+        btn.textContent = "🗺 Chegaralar (O‘chirilgan)";
+      }
     });
 
     document.getElementById("partsCount").addEventListener("input", redraw);
@@ -248,6 +458,8 @@
         alert("Telegram ichida ochilganda ma'lumot botga yuboriladi.");
       }
     });
+
+    locateUser(false);
   </script>
 </body>
 </html>
