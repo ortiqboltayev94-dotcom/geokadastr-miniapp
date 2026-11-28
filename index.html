@@ -13,37 +13,182 @@
   <script src="https://unpkg.com/@tmcw/togeojson@5.8.1/dist/togeojson.umd.js"></script>
   <script src="https://unpkg.com/shpjs@6.1.0/dist/shp.min.js"></script>
   <style>
-    body { margin: 0; padding: 0; background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
-    #map { height: 42vh; width: 100%; z-index: 1; }
+    :root {
+      --bg-main: #0B1220;
+      --bg-panel: #111C2E;
+      --bg-card: #1E293B;
+      --brand-emerald: #10D982;
+      --brand-blue: #159BFA;
+      --border-slate: #334155;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --danger-red: #BE123C;
+      --amber-export: #F59E0B;
+      --cyan-boundary: #22D3EE;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0B1220;
+      color: #F8FAFC;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    #map {
+      height: 42vh;
+      width: 100%;
+      z-index: 1;
+      border-bottom: 1px solid #334155;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.55);
+    }
+
+    .gis-panel {
+      background-color: #111C2E;
+      border-color: #334155;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.35);
+    }
+
+    .gis-input {
+      background-color: #1E293B;
+      border-color: #334155;
+      color: #F8FAFC;
+      box-shadow: inset 0 1px 2px rgba(2, 6, 23, 0.45);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .gis-input::placeholder {
+      color: #94A3B8;
+    }
+
+    .gis-input:focus {
+      outline: none;
+      border-color: #10D982;
+      box-shadow: 0 0 0 2px rgba(16, 217, 130, 0.2);
+    }
+
+    .btn-emerald {
+      background-color: #10D982;
+      color: #0B1220;
+      box-shadow: 0 4px 14px rgba(16, 217, 130, 0.22);
+      transition: filter 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-emerald:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-emerald:active {
+      transform: scale(0.985);
+    }
+
+    .btn-blue {
+      background-color: #159BFA;
+      color: #F8FAFC;
+      box-shadow: 0 4px 14px rgba(21, 155, 250, 0.22);
+      transition: filter 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-blue:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-blue:active {
+      transform: scale(0.985);
+    }
+
+    .btn-slate-dark {
+      background-color: #111C2E;
+      color: #F8FAFC;
+      border: 1px solid #334155;
+      box-shadow: 0 3px 10px rgba(2, 6, 23, 0.3);
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-slate-dark:hover {
+      background-color: #1E293B;
+      border-color: #10D982;
+    }
+
+    .btn-slate-dark:active {
+      transform: scale(0.985);
+    }
+
+    .btn-danger {
+      background-color: #BE123C;
+      color: #F8FAFC;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      box-shadow: 0 4px 12px rgba(190, 18, 60, 0.25);
+      transition: filter 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-danger:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-danger:active {
+      transform: scale(0.985);
+    }
+
+    .btn-cyan {
+      background-color: #1E293B;
+      color: #22D3EE;
+      border: 1px solid #22D3EE;
+      box-shadow: 0 3px 12px rgba(34, 211, 238, 0.15);
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-cyan:hover {
+      background-color: rgba(34, 211, 238, 0.14);
+    }
+
+    .btn-cyan:active {
+      transform: scale(0.985);
+    }
+
+    .btn-amber {
+      background-color: #F59E0B;
+      color: #0B1220;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.22);
+      transition: filter 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-amber:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-amber:active {
+      transform: scale(0.985);
+    }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen bg-[#0B1220] text-[#F8FAFC]">
 
-  <header class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+  <header class="px-4 py-2.5 bg-[#111C2E] border-b border-[#334155] flex items-center justify-between shadow-md">
     <div>
-      <h1 class="text-base font-bold text-emerald-400">GeoKadastr Pro</h1>
-      <p class="text-[11px] text-slate-400">Kadastr qidiruv, atribut va vektor eksport</p>
+      <h1 class="text-base font-bold tracking-tight text-[#10D982]">GeoKadastr Pro</h1>
+      <p class="text-[11px] text-[#94A3B8]">Kadastr qidiruv, atribut va vektor eksport</p>
     </div>
-    <span id="userBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Mehmon</span>
+    <span id="userBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#1E293B] text-[#10D982] border border-[#10D982]/40">Mehmon</span>
   </header>
 
-  <div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex flex-wrap gap-2">
+  <div class="px-3.5 py-2 bg-[#111C2E] border-b border-[#334155] flex flex-wrap gap-2">
     <input
       id="searchInput"
       type="text"
       placeholder="Kadastr № (mas: 10:06:01:02:03:0045) yoki hudud..."
-      class="flex-1 min-w-[155px] px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+      class="gis-input flex-1 min-w-[155px] px-3 py-1.5 rounded-xl border text-xs"
     />
     <button
       id="btnSearch"
       type="button"
-      class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-medium text-white shrink-0"
+      class="btn-blue px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0"
     >
       🔍 Topish
     </button>
     <select
       id="basemapSelect"
-      class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"
+      class="gis-input px-2.5 py-1.5 rounded-xl border text-xs font-medium"
     >
       <option value="yandex_sat">🛰 Yandex Satellite</option>
       <option value="esri_hybrid">🌐 Esri Hybrid</option>
@@ -55,56 +200,56 @@
 
   <div id="map"></div>
 
-  <main class="flex-1 p-3.5 space-y-3 bg-slate-950">
-    <div class="grid grid-cols-3 gap-2 text-xs font-medium">
-      <button id="btnAddPoint" type="button" class="py-2.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">
+  <main class="flex-1 p-3.5 space-y-3 bg-[#0B1220]">
+    <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
+      <button id="btnAddPoint" type="button" class="btn-emerald py-2.5 px-2 rounded-xl">
         + Nuqta qo‘shish
       </button>
-      <button id="btnUndo" type="button" class="py-2.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">
+      <button id="btnUndo" type="button" class="btn-slate-dark py-2.5 px-2 rounded-xl">
         ↩ Oxirgisini o‘chir
       </button>
-      <button id="btnClear" type="button" class="py-2.5 px-2 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200">
+      <button id="btnClear" type="button" class="btn-danger py-2.5 px-2 rounded-xl">
         🗑 Tozalash
       </button>
     </div>
 
-    <div class="grid grid-cols-3 gap-2 text-xs font-medium">
-      <button id="btnLocate" type="button" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300">
+    <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
+      <button id="btnLocate" type="button" class="btn-blue py-2 px-2 rounded-xl">
         📍 Joylashuvim
       </button>
-      <button id="btnBoundaries" type="button" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-700/70 text-sky-300">
+      <button id="btnBoundaries" type="button" class="btn-cyan py-2 px-2 rounded-xl">
         🗺 Chegaralar
       </button>
-      <button id="btnImportFile" type="button" class="py-2 px-2 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-white">
+      <button id="btnImportFile" type="button" class="btn-amber py-2 px-2 rounded-xl">
         📂 KML / SHP
       </button>
       <input id="fileInput" type="file" accept=".kml,.zip,.geojson,.json" class="hidden" />
     </div>
 
     <!-- Atributlar paneli -->
-    <section id="attrPanel" class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2.5">
+    <section id="attrPanel" class="gis-panel p-3 rounded-2xl border space-y-2.5">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold text-emerald-400">🏷 Vektor atributlari</span>
-        <span id="attrStateBadge" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+        <span class="text-xs font-semibold text-[#10D982]">🏷 Vektor atributlari</span>
+        <span id="attrStateBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-lg bg-[#1E293B] text-[#94A3B8] border border-[#334155]">
           Poligon kutilmoqda
         </span>
       </div>
 
       <div class="grid grid-cols-2 gap-2 text-xs">
         <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Kadastr raqami</label>
+          <label class="block text-[11px] text-[#94A3B8] mb-1">Kadastr raqami</label>
           <input id="attrCadastre" type="text" placeholder="10:06:01:02:03:0045"
-            class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            class="gis-input w-full px-2.5 py-1.5 rounded-xl border text-xs" />
         </div>
         <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Obyekt / Uchastka nomi</label>
+          <label class="block text-[11px] text-[#94A3B8] mb-1">Obyekt / Uchastka nomi</label>
           <input id="attrName" type="text" placeholder="Mas: 12-uchastka"
-            class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            class="gis-input w-full px-2.5 py-1.5 rounded-xl border text-xs" />
         </div>
         <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Yer toifasi / Maqsadi</label>
+          <label class="block text-[11px] text-[#94A3B8] mb-1">Yer toifasi / Maqsadi</label>
           <select id="attrLandUse"
-            class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+            class="gis-input w-full px-2.5 py-1.5 rounded-xl border text-xs">
             <option value="Uy-joy / Tomorqa">Uy-joy / Tomorqa</option>
             <option value="Qishloq xo‘jaligi">Qishloq xo‘jaligi</option>
             <option value="Tijorat / Xizmat">Tijorat / Xizmat</option>
@@ -113,67 +258,67 @@
           </select>
         </div>
         <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Egasining F.I.Sh.</label>
+          <label class="block text-[11px] text-[#94A3B8] mb-1">Egasining F.I.Sh.</label>
           <input id="attrOwner" type="text" placeholder="Ixtiyoriy"
-            class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            class="gis-input w-full px-2.5 py-1.5 rounded-xl border text-xs" />
         </div>
       </div>
 
       <div class="flex gap-2 items-center">
         <input id="attrNote" type="text" placeholder="Qo‘shimcha izoh (mas: chegara qoziq o‘rnatilgan)..."
-          class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+          class="gis-input flex-1 px-2.5 py-1.5 rounded-xl border text-xs" />
         <button id="btnSaveAttr" type="button"
-          class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-medium text-white shrink-0">
+          class="btn-emerald px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0">
           ✓ Saqlash
         </button>
       </div>
     </section>
 
-    <div class="grid grid-cols-2 gap-3 bg-slate-900 p-3 rounded-xl border border-slate-800">
+    <div class="grid grid-cols-2 gap-3 gis-panel p-3 rounded-2xl border">
       <div>
-        <label class="block text-xs text-slate-400 mb-1">Bo‘laklar soni</label>
+        <label class="block text-xs text-[#94A3B8] mb-1">Bo‘laklar soni</label>
         <input id="partsCount" type="number" min="2" max="20" value="2"
-          class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          class="gis-input w-full px-3 py-2 rounded-xl border text-sm font-medium" />
       </div>
       <div>
-        <label class="block text-xs text-slate-400 mb-1">Kesish yo‘nalishi</label>
+        <label class="block text-xs text-[#94A3B8] mb-1">Kesish yo‘nalishi</label>
         <select id="splitAxis"
-          class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+          class="gis-input w-full px-3 py-2 rounded-xl border text-sm font-medium">
           <option value="vertical">Vertikal (Chap → O‘ng)</option>
           <option value="horizontal">Gorizontal (Past → Yuqori)</option>
         </select>
       </div>
     </div>
 
-    <div id="statsBox" class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-xs space-y-1">
+    <div id="statsBox" class="gis-panel p-3 rounded-2xl border text-xs space-y-1.5">
       <div class="flex justify-between">
-        <span class="text-slate-400">Umumiy maydon:</span>
-        <span id="totalAreaText" class="font-semibold text-emerald-400">0 m² (0.00 sotix)</span>
+        <span class="text-[#94A3B8]">Umumiy maydon:</span>
+        <span id="totalAreaText" class="font-semibold text-[#10D982]">0 m² (0.00 sotix)</span>
       </div>
       <div class="flex justify-between">
-        <span class="text-slate-400">Har bir bo‘lak (taxminiy):</span>
-        <span id="eachAreaText" class="font-semibold text-sky-400">0 m² (0.00 sotix)</span>
+        <span class="text-[#94A3B8]">Har bir bo‘lak (taxminiy):</span>
+        <span id="eachAreaText" class="font-semibold text-[#22D3EE]">0 m² (0.00 sotix)</span>
       </div>
-      <p id="statusMsg" class="text-[11px] text-amber-400 pt-1">Kadastr raqami yoki hudud kiriting, poligon chizing yoki KML/SHP yuklang.</p>
+      <p id="statusMsg" class="text-[11px] text-[#F59E0B] pt-1">Kadastr raqami yoki hudud kiriting, poligon chizing yoki KML/SHP yuklang.</p>
     </div>
 
     <!-- Vektor yuklab olish tugmalari -->
-    <div class="grid grid-cols-2 gap-2 text-xs font-medium">
+    <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
       <button id="btnDownloadGeoJSON" type="button"
-        class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-700/70 text-emerald-300">
+        class="btn-slate-dark py-2.5 px-3 rounded-xl border-[#10D982] text-[#10D982]">
         ⬇️ GeoJSON yuklash
       </button>
       <button id="btnDownloadKML" type="button"
-        class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-700/70 text-amber-300">
+        class="btn-slate-dark py-2.5 px-3 rounded-xl border-[#F59E0B] text-[#F59E0B]">
         ⬇️ KML yuklash
       </button>
     </div>
 
     <div class="grid grid-cols-2 gap-2.5 pt-0.5">
-      <button id="btnSplit" type="button" class="py-3 rounded-xl bg-sky-600 hover:bg-sky-500 font-semibold text-sm text-white">
+      <button id="btnSplit" type="button" class="btn-blue py-3 rounded-xl font-semibold text-sm">
         ✂️ Bo‘laklarga bo‘lish
       </button>
-      <button id="btnSendBot" type="button" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-semibold text-sm text-slate-950">
+      <button id="btnSendBot" type="button" class="btn-emerald py-3 rounded-xl font-semibold text-sm">
         📤 Botga yuborish
       </button>
     </div>
@@ -233,7 +378,7 @@
           setBasemap(fallbackKey);
           const statusEl = document.getElementById("statusMsg");
           statusEl.textContent = `${key} karolari yuklanmadi — zaxira altlikka o‘tildi.`;
-          statusEl.className = "text-[11px] text-amber-400 pt-1";
+          statusEl.className = "text-[11px] text-[#F59E0B] pt-1";
         }
       });
     }
@@ -297,8 +442,6 @@
         console.warn("Kadastr reestri yuklanmadi:", e);
       }
     }
-    // Agar repo'da cadastre_parcels.geojson bo'lsa, shu qatorni oching:
-    // loadCadastreRegistry("./cadastre_parcels.geojson");
 
     let modeAddPoint = true;
     let points = [];
@@ -320,11 +463,11 @@
     let splitsLayer = L.layerGroup().addTo(map);
     let boundaryLayer = L.geoJSON(null, {
       style: {
-        color: "#38bdf8",
+        color: "#22D3EE",
         weight: 2,
         opacity: 0.9,
         dashArray: "6, 4",
-        fillColor: "#38bdf8",
+        fillColor: "#22D3EE",
         fillOpacity: 0.06
       },
       onEachFeature: (feature, layer) => {
@@ -334,7 +477,7 @@
       }
     }).addTo(map);
 
-    const colors = ["#38bdf8", "#facc15", "#f472b6", "#a78bfa", "#fb923c", "#4ade80"];
+    const colors = ["#22D3EE", "#F59E0B", "#10D982", "#159BFA", "#f472b6", "#a78bfa"];
 
     function formatArea(m2) {
       const sotix = m2 / 100;
@@ -366,10 +509,10 @@
       const badge = document.getElementById("attrStateBadge");
       if (points.length >= 3) {
         badge.textContent = "Atribut qo‘shish mumkin";
-        badge.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60";
+        badge.className = "text-[11px] font-medium px-2 py-0.5 rounded-lg bg-[#1E293B] text-[#10D982] border border-[#10D982]/60";
       } else {
         badge.textContent = "Poligon kutilmoqda";
-        badge.className = "text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400";
+        badge.className = "text-[11px] font-medium px-2 py-0.5 rounded-lg bg-[#1E293B] text-[#94A3B8] border border-[#334155]";
       }
     }
 
@@ -476,9 +619,9 @@
       }
       userMarker = L.circleMarker([lat, lon], {
         radius: 8,
-        color: "#ffffff",
+        color: "#F8FAFC",
         weight: 2,
-        fillColor: "#10b981",
+        fillColor: "#10D982",
         fillOpacity: 0.95
       }).addTo(map).bindPopup(label).openPopup();
     }
@@ -526,7 +669,7 @@
     function locateUser(showStatus = true) {
       if (showStatus) {
         document.getElementById("statusMsg").textContent = "Joylashuvingiz aniqlanmoqda...";
-        document.getElementById("statusMsg").className = "text-[11px] text-sky-300 pt-1";
+        document.getElementById("statusMsg").className = "text-[11px] text-[#22D3EE] pt-1";
       }
 
       if (navigator.geolocation) {
@@ -574,11 +717,10 @@
 
       if (!query) {
         statusEl.textContent = "Kadastr raqami yoki hudud/manzil nomini kiriting.";
-        statusEl.className = "text-[11px] text-amber-400 pt-1";
+        statusEl.className = "text-[11px] text-[#F59E0B] pt-1";
         return;
       }
 
-      // 1. Avval kadastr reestridan tekshirish
       const cadMatch = findCadastreInRegistry(query);
       if (cadMatch && Array.isArray(cadMatch.coords) && cadMatch.coords.length >= 3) {
         points = cadMatch.coords.map(([lon, lat]) => [Number(lon), Number(lat)]);
@@ -597,21 +739,19 @@
         loadAdminBoundaries(true);
 
         statusEl.textContent = `Kadastr topildi: ${cadMatch.cadastre_number} (${formatArea(turf.area(poly))})`;
-        statusEl.className = "text-[11px] text-emerald-400 pt-1";
+        statusEl.className = "text-[11px] text-[#10D982] pt-1";
         return;
       }
 
-      // 2. Agar kadastr raqami kiritilgan bo'lsa, lekin reestrda yo'q bo'lsa
       if (isCadastreFormat(query)) {
         document.getElementById("attrCadastre").value = query;
         statusEl.textContent = `«${query}» kadastr raqami kiritildi — xaritadan poligon chizing yoki KML/SHP yuklang.`;
-        statusEl.className = "text-[11px] text-amber-400 pt-1";
+        statusEl.className = "text-[11px] text-[#F59E0B] pt-1";
         return;
       }
 
-      // 3. Nominatim orqali hudud/manzil qidirish
       statusEl.textContent = `«${query}» qidirilmoqda...`;
-      statusEl.className = "text-[11px] text-sky-300 pt-1";
+      statusEl.className = "text-[11px] text-[#22D3EE] pt-1";
 
       try {
         const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=uz,ru,en&q=${encodeURIComponent(query)}`;
@@ -622,7 +762,7 @@
 
         if (!Array.isArray(results) || results.length === 0) {
           statusEl.textContent = `«${query}» bo‘yicha hudud yoki kadastr topilmadi.`;
-          statusEl.className = "text-[11px] text-rose-400 pt-1";
+          statusEl.className = "text-[11px] text-[#FB7185] pt-1";
           return;
         }
 
@@ -644,11 +784,11 @@
         loadAdminBoundaries(true);
 
         statusEl.textContent = `Topildi: ${shortName}`;
-        statusEl.className = "text-[11px] text-emerald-400 pt-1";
+        statusEl.className = "text-[11px] text-[#10D982] pt-1";
       } catch (err) {
         console.error("Qidiruv xatosi:", err);
         statusEl.textContent = "Qidiruvda xatolik yuz berdi. Internetni tekshiring.";
-        statusEl.className = "text-[11px] text-rose-400 pt-1";
+        statusEl.className = "text-[11px] text-[#FB7185] pt-1";
       }
     }
 
@@ -700,7 +840,7 @@
 
       try {
         statusEl.textContent = `«${file.name}» o‘qilmoqda...`;
-        statusEl.className = "text-[11px] text-sky-300 pt-1";
+        statusEl.className = "text-[11px] text-[#22D3EE] pt-1";
 
         let gj = null;
 
@@ -717,14 +857,14 @@
           gj = JSON.parse(text);
         } else {
           statusEl.textContent = "Faqat .kml, .zip (SHP) yoki .geojson fayl yuklang.";
-          statusEl.className = "text-[11px] text-rose-400 pt-1";
+          statusEl.className = "text-[11px] text-[#FB7185] pt-1";
           return;
         }
 
         const extracted = extractPolygonCoordsFromGeoJSON(gj);
         if (!extracted || extracted.length < 3) {
           statusEl.textContent = "Fayldan kamida 3 nuqtali uchastka poligoni topilmadi.";
-          statusEl.className = "text-[11px] text-rose-400 pt-1";
+          statusEl.className = "text-[11px] text-[#FB7185] pt-1";
           return;
         }
 
@@ -748,11 +888,11 @@
         loadAdminBoundaries(true);
 
         statusEl.textContent = `«${file.name}» yuklandi (${points.length} nuqta).`;
-        statusEl.className = "text-[11px] text-emerald-400 pt-1";
+        statusEl.className = "text-[11px] text-[#10D982] pt-1";
       } catch (err) {
         console.error("Fayl o‘qish xatosi:", err);
         statusEl.textContent = "Faylni o‘qishda xatolik: .kml yoki .zip (.shp+.shx+.dbf) faylni tekshiring.";
-        statusEl.className = "text-[11px] text-rose-400 pt-1";
+        statusEl.className = "text-[11px] text-[#FB7185] pt-1";
       }
     }
 
@@ -766,9 +906,9 @@
       points.forEach(([lng, lat], idx) => {
         L.circleMarker([lat, lng], {
           radius: 6,
-          color: "#ffffff",
+          color: "#F8FAFC",
           weight: 2,
-          fillColor: "#10b981",
+          fillColor: "#10D982",
           fillOpacity: 1
         }).bindTooltip(`${idx + 1}`, { permanent: true, direction: "top" }).addTo(markersLayer);
       });
@@ -785,18 +925,18 @@
         const label = customAttributes.name || customAttributes.cadastre_number || "Uchastka";
 
         L.geoJSON(poly, {
-          style: { color: "#10b981", weight: 2.5, fillColor: "#10b981", fillOpacity: 0.18 }
+          style: { color: "#22D3EE", weight: 2.5, fillColor: "#10D982", fillOpacity: 0.2 }
         }).bindPopup(`<b>${label}</b><br>${formatArea(areaM2)}`).addTo(polygonLayer);
 
         totalEl.textContent = formatArea(areaM2);
         eachEl.textContent = formatArea(areaM2 / n);
         statusEl.textContent = "Poligon tayyor: atribut kiriting, vektor yuklang yoki bo‘laklarga bo‘ling.";
-        statusEl.className = "text-[11px] text-emerald-400 pt-1";
+        statusEl.className = "text-[11px] text-[#10D982] pt-1";
       } else {
         totalEl.textContent = "0 m² (0.00 sotix)";
         eachEl.textContent = "0 m² (0.00 sotix)";
         statusEl.textContent = `Yana ${Math.max(0, 3 - points.length)} ta nuqta belgilang yoki KML / ZIP yuklang.`;
-        statusEl.className = "text-[11px] text-amber-400 pt-1";
+        statusEl.className = "text-[11px] text-[#F59E0B] pt-1";
       }
     }
 
@@ -827,7 +967,7 @@
       redraw();
       const statusEl = document.getElementById("statusMsg");
       statusEl.textContent = `Atribut saqlandi: ${attrs.name || attrs.cadastre_number || "Obyekt"} (${attrs.land_use}).`;
-      statusEl.className = "text-[11px] text-emerald-400 pt-1";
+      statusEl.className = "text-[11px] text-[#10D982] pt-1";
     });
 
     document.getElementById("btnDownloadGeoJSON").addEventListener("click", () => {
@@ -938,7 +1078,7 @@
 
             const color = colors[i % colors.length];
             L.geoJSON(clipped, {
-              style: { color: "#ffffff", weight: 1.5, fillColor: color, fillOpacity: 0.45 }
+              style: { color: "#F8FAFC", weight: 1.5, fillColor: color, fillOpacity: 0.45 }
             })
               .bindPopup(`<b>${i + 1}-bo‘lak</b> (${attrs.land_use})<br>${formatArea(area)}`)
               .addTo(splitsLayer);
@@ -954,7 +1094,7 @@
           .map((p, idx) => `#${idx + 1}: ${(p.properties.area_m2 / 100).toFixed(2)} sotix`)
           .join(" | ");
         document.getElementById("statusMsg").textContent = `${pieces.length} ta bo‘lak hosil bo‘ldi: ${summary}`;
-        document.getElementById("statusMsg").className = "text-[11px] text-sky-300 pt-1";
+        document.getElementById("statusMsg").className = "text-[11px] text-[#22D3EE] pt-1";
       }
     });
 
