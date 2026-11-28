@@ -21,22 +21,34 @@
       left: 10px;
       right: 10px;
       z-index: 1000;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.93);
       backdrop-filter: blur(8px);
       color: #f8fafc;
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 14px;
       padding: 10px 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
     .hud-title {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: 13px;
       font-weight: 700;
       color: #38bdf8;
       margin-bottom: 4px;
+    }
+    .hud-left { display: flex; align-items: center; gap: 8px; }
+    .menu-btn {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
     }
     .hud-stats {
       font-size: 12.5px;
@@ -45,7 +57,79 @@
     }
     .hud-stats b { color: #22d3ee; }
 
-    /* Xarita markazidagi nishon (+) */
+    /* Yon menyu (Drawer) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: 1900;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: -295px;
+      width: 285px;
+      height: 100%;
+      z-index: 2000;
+      background: #0f172a;
+      color: #f8fafc;
+      border-right: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 16px 14px;
+      transition: left 0.22s ease;
+      overflow-y: auto;
+    }
+    .drawer.open { left: 0; }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: #38bdf8;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 12px;
+    }
+    .drawer-section {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin: 12px 0 6px;
+    }
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .drawer-item:hover { border-color: #38bdf8; }
+    .coord-jump {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .coord-jump input {
+      width: 100%;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 12px;
+    }
+
+    /* Markaz nishoni (+) */
     .crosshair {
       position: fixed;
       top: 50%;
@@ -66,7 +150,7 @@
     .crosshair::before { left: 10px; top: 0; width: 2px; height: 22px; }
     .crosshair::after { top: 10px; left: 0; width: 22px; height: 2px; }
 
-    /* Jonli razmer yorlig'i */
+    /* Razmer yorliqlari */
     .seg-label {
       background: rgba(15, 23, 42, 0.9);
       color: #38bdf8;
@@ -88,7 +172,7 @@
       white-space: nowrap;
     }
 
-    /* Pastki boshqaruv paneli */
+    /* Pastki panel */
     .panel-bottom {
       position: fixed;
       bottom: 10px;
@@ -103,10 +187,8 @@
       padding: 10px 12px;
       box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.45);
     }
-
-    /* Xronologik slayder */
     .timeline-box {
-      background: rgba(30, 41, 59, 0.75);
+      background: rgba(30, 41, 59, 0.78);
       border-radius: 10px;
       padding: 8px 10px;
       margin-bottom: 8px;
@@ -115,8 +197,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
       font-size: 12px;
       margin-bottom: 4px;
+    }
+    .timeline-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     .timeline-badge {
       background: #0ea5e9;
@@ -125,14 +213,28 @@
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .compare-btn {
+      background: #1e293b;
+      color: #facc15;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .compare-btn.active {
+      background: #facc15;
+      color: #0f172a;
     }
     input[type="range"] {
       width: 100%;
       accent-color: #38bdf8;
       cursor: pointer;
     }
-
-    /* Tugmalar qatori */
     .btn-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -151,7 +253,6 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.15s ease;
     }
     button:active { transform: scale(0.97); }
     .btn-primary { background: #0284c7; color: #fff; }
@@ -163,25 +264,58 @@
 </head>
 <body>
   <div id="map"></div>
-  <div class="crosshair" title="Xarita markazi"></div>
+  <div class="crosshair"></div>
 
-  <!-- Yuqori jonli o'lchov HUD -->
+  <!-- Yon menyu -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <span>☰ GeoKadastr Menyu</span>
+      <button class="menu-btn" onclick="toggleDrawer(false)">✕</button>
+    </div>
+
+    <div class="drawer-section">Asosiy xarita qatlami</div>
+    <button class="drawer-item" onclick="setBaseMap('esri_current')">🛰 ESRI World Imagery (HD)</button>
+    <button class="drawer-item" onclick="setBaseMap('osm')">🗺 OpenStreetMap (Sxema)</button>
+
+    <div class="drawer-section">Kadastr va tahlil vositalari</div>
+    <button class="drawer-item" onclick="showSidesAndAzimuth(); toggleDrawer(false);">🧭 Tomonlar, azimut va nuqtalar</button>
+    <button class="drawer-item" onclick="showVerticesAndCentroid(); toggleDrawer(false);">📍 Burchaklar va markaz koordinatasi</button>
+    <button class="drawer-item" onclick="checkRightAngles(); toggleDrawer(false);">📐 90° burchak tekshiruvi</button>
+    <button class="drawer-item" onclick="toggleBuffer(50); toggleDrawer(false);">🛡 50 m muhofaza/masofa zonasi</button>
+    <button class="drawer-item" onclick="toggleBuffer(100); toggleDrawer(false);">🛡 100 m muhofaza/masofa zonasi</button>
+    <button class="drawer-item" onclick="clearOverlays(); toggleDrawer(false);">🧹 Zonalar va belgilarni o‘chirish</button>
+
+    <div class="drawer-section">Koordinataga o‘tish (lat, lon)</div>
+    <div class="coord-jump">
+      <input id="jump-input" type="text" placeholder="38.9899, 66.7953" />
+      <button class="btn-primary" onclick="jumpToCoord()">Go</button>
+    </div>
+  </aside>
+
+  <!-- Yuqori jonli HUD -->
   <div class="hud-top">
     <div class="hud-title">
-      <span>🛰 GeoKadastr Pro</span>
-      <span id="coord-readout">38.9899, 66.7953</span>
+      <div class="hud-left">
+        <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+        <span>GeoKadastr Pro</span>
+      </div>
+      <span id="coord-readout">38.98990, 66.79530</span>
     </div>
     <div class="hud-stats" id="hud-stats">
-      Xaritaga bosing yoki <b>«+ Nuqta»</b> tugmasi orqali 1-nuqtani qo‘ying — keyingi nuqtagacha razmer jonli ko‘rinadi.
+      Xaritaga bosing yoki <b>«+ Nuqta»</b> orqali 1-nuqtani qo‘ying — keyingi nuqtagacha razmer jonli ko‘rinadi.
     </div>
   </div>
 
-  <!-- Pastki xronologiya va eksport paneli -->
+  <!-- Pastki xronologiya va boshqaruv paneli -->
   <div class="panel-bottom">
     <div class="timeline-box">
       <div class="timeline-header">
-        <span>🕒 Sun’iy yo‘ldosh arxivi (Xronologiya):</span>
-        <span class="timeline-badge" id="era-label">2026 · Joriy</span>
+        <span>🕒 Sun’iy yo‘ldosh arxivi:</span>
+        <div class="timeline-controls">
+          <button class="compare-btn" id="btn-compare" onclick="toggleCompareEras()">⚖️ Solishtir</button>
+          <span class="timeline-badge" id="era-label">2026 · Joriy</span>
+        </div>
       </div>
       <input type="range" id="era-slider" min="0" max="6" step="1" value="6" />
     </div>
@@ -207,39 +341,21 @@
       tg.expand();
     }
 
-    // Xronologik sun'iy yo'ldosh davrlari (ESRI World Imagery Wayback qatlamlari)
+    function toggleDrawer(open) {
+      document.getElementById("drawer").classList.toggle("open", open);
+      document.getElementById("drawer-backdrop").classList.toggle("open", open);
+    }
+
     const SATELLITE_ERAS = [
-      {
-        label: "2014-02 · Arxiv",
-        url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/10/{z}/{y}/{x}"
-      },
-      {
-        label: "2016-06 · Arxiv",
-        url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/3794/{z}/{y}/{x}"
-      },
-      {
-        label: "2018-08 · Arxiv",
-        url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/11135/{z}/{y}/{x}"
-      },
-      {
-        label: "2020-07 · Arxiv",
-        url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/23001/{z}/{y}/{x}"
-      },
-      {
-        label: "2022-07 · Arxiv",
-        url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/41468/{z}/{y}/{x}"
-      },
-      {
-        label: "2024-07 · Arxiv",
-        url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47963/{z}/{y}/{x}"
-      },
-      {
-        label: "2026 · Joriy (HD)",
-        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-      }
+      { label: "2014-02 · Arxiv", url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/10/{z}/{y}/{x}" },
+      { label: "2016-06 · Arxiv", url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/3794/{z}/{y}/{x}" },
+      { label: "2018-08 · Arxiv", url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/11135/{z}/{y}/{x}" },
+      { label: "2020-07 · Arxiv", url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/23001/{z}/{y}/{x}" },
+      { label: "2022-07 · Arxiv", url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/41468/{z}/{y}/{x}" },
+      { label: "2024-07 · Arxiv", url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47963/{z}/{y}/{x}" },
+      { label: "2026 · Joriy (HD)", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" }
     ];
 
-    // Xaritani boshlash (Qashqadaryo / Yakkabog' hududi)
     const map = L.map("map", { zoomControl: false }).setView([38.9899, 66.7953], 16);
 
     let activeTileLayer = L.tileLayer(SATELLITE_ERAS[SATELLITE_ERAS.length - 1].url, {
@@ -247,23 +363,83 @@
       attribution: "ESRI World Imagery"
     }).addTo(map);
 
-    // Xronologiya slayderi hodisasi
-    const eraSlider = document.getElementById("era-slider");
-    const eraLabel = document.getElementById("era-label");
-    eraSlider.addEventListener("input", () => {
-      const era = SATELLITE_ERAS[Number(eraSlider.value)];
-      eraLabel.textContent = era.label;
-      if (activeTileLayer) map.removeLayer(activeTileLayer);
-      activeTileLayer = L.tileLayer(era.url, {
-        maxZoom: 20,
-        attribution: "ESRI Wayback Imagery"
-      }).addTo(map);
-    });
+    let compareLayer = null;
+    let compareActive = false;
+    let compareTimer = null;
 
-    // Chizish qatlamlari
-    let points = []; // [[lat, lng], ...]
+    function applyEraLayer() {
+      const idx = Number(document.getElementById("era-slider").value);
+      const era = SATELLITE_ERAS[idx];
+      document.getElementById("era-label").textContent = era.label;
+
+      if (activeTileLayer) map.removeLayer(activeTileLayer);
+      activeTileLayer = L.tileLayer(era.url, { maxZoom: 20, attribution: "ESRI Wayback" }).addTo(map);
+
+      if (compareLayer) {
+        map.removeLayer(compareLayer);
+        compareLayer = null;
+      }
+      if (compareActive) {
+        const prevEra = SATELLITE_ERAS[Math.max(0, idx - 2)];
+        compareLayer = L.tileLayer(prevEra.url, { maxZoom: 20, opacity: 0.55 }).addTo(map);
+      }
+    }
+
+    function toggleCompareEras() {
+      compareActive = !compareActive;
+      const btn = document.getElementById("btn-compare");
+      btn.classList.toggle("active", compareActive);
+
+      if (compareTimer) {
+        clearInterval(compareTimer);
+        compareTimer = null;
+      }
+
+      if (compareActive) {
+        const idx = Number(document.getElementById("era-slider").value);
+        const prevEra = SATELLITE_ERAS[Math.max(0, idx - 2)];
+        const currEra = SATELLITE_ERAS[idx];
+        let showPrev = true;
+        compareLayer = L.tileLayer(prevEra.url, { maxZoom: 20, opacity: 0.75 }).addTo(map);
+        compareTimer = setInterval(() => {
+          if (!compareActive || !compareLayer) return;
+          showPrev = !showPrev;
+          compareLayer.setUrl(showPrev ? prevEra.url : currEra.url);
+        }, 1200);
+        alert(`⚖️ Solishtirish yoqildi: ${prevEra.label} ↔ ${currEra.label}`);
+      } else {
+        applyEraLayer();
+      }
+    }
+
+    function setBaseMap(mode) {
+      if (compareTimer) {
+        clearInterval(compareTimer);
+        compareTimer = null;
+        compareActive = false;
+        document.getElementById("btn-compare").classList.remove("active");
+      }
+      if (compareLayer) { map.removeLayer(compareLayer); compareLayer = null; }
+      if (activeTileLayer) map.removeLayer(activeTileLayer);
+
+      if (mode === "osm") {
+        activeTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(map);
+      } else {
+        applyEraLayer();
+      }
+      toggleDrawer(false);
+    }
+
+    document.getElementById("era-slider").addEventListener("input", applyEraLayer);
+
+    let points = [];
     const markersLayer = L.layerGroup().addTo(map);
     const segmentsLabelLayer = L.layerGroup().addTo(map);
+    const extraAnalysisLayer = L.layerGroup().addTo(map);
+
     let fixedPolygon = null;
     let fixedPolyline = null;
     let liveLine = null;
@@ -273,6 +449,28 @@
     function formatDist(meters) {
       if (meters >= 1000) return `${(meters / 1000).toFixed(2)} km (${Math.round(meters)} m)`;
       return `${meters.toFixed(1)} m`;
+    }
+
+    function normalizeBearing(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function interiorAngleDeg(prevPt, currPt, nextPt) {
+      const b1 = normalizeBearing(turf.bearing(turf.point([currPt[1], currPt[0]]), turf.point([prevPt[1], prevPt[0]])));
+      const b2 = normalizeBearing(turf.bearing(turf.point([currPt[1], currPt[0]]), turf.point([nextPt[1], nextPt[0]])));
+      let diff = Math.abs(b2 - b1);
+      if (diff > 180) diff = 360 - diff;
+      return diff;
+    }
+
+    function getPolygonCentroid() {
+      if (points.length < 3) return null;
+      const ring = [...points.map(p => [p[1], p[0]]), [points[0][1], points[0][0]]];
+      const c = turf.centroid(turf.polygon([ring]));
+      return {
+        lat: Number(c.geometry.coordinates[1].toFixed(7)),
+        lon: Number(c.geometry.coordinates[0].toFixed(7))
+      };
     }
 
     function addPoint(lat, lng) {
@@ -294,19 +492,14 @@
           weight: 2,
           fillColor: idx === 0 ? "#22c55e" : "#0ea5e9",
           fillOpacity: 1
-        }).addTo(markersLayer);
+        }).bindPopup(`<b>P${idx + 1}:</b> ${pt[0]}, ${pt[1]}`).addTo(markersLayer);
 
         if (idx > 0) {
           const prev = points[idx - 1];
           const d = turf.distance(turf.point([prev[1], prev[0]]), turf.point([pt[1], pt[0]]), { units: "meters" });
-          const midLat = (prev[0] + pt[0]) / 2;
-          const midLng = (prev[1] + pt[1]) / 2;
-          L.marker([midLat, midLng], {
+          L.marker([(prev[0] + pt[0]) / 2, (prev[1] + pt[1]) / 2], {
             interactive: false,
-            icon: L.divIcon({
-              className: "",
-              html: `<div class="seg-label">${formatDist(d)}</div>`
-            })
+            icon: L.divIcon({ className: "", html: `<div class="seg-label">${formatDist(d)}</div>` })
           }).addTo(segmentsLabelLayer);
         }
       });
@@ -328,7 +521,7 @@
     function refreshStatsOnly(previewLatLng = null) {
       const hud = document.getElementById("hud-stats");
       if (points.length === 0) {
-        hud.innerHTML = "Xaritaga bosing yoki <b>«+ Nuqta»</b> tugmasi orqali 1-nuqtani qo‘ying — keyingi nuqtagacha razmer jonli ko‘rinadi.";
+        hud.innerHTML = "Xaritaga bosing yoki <b>«+ Nuqta»</b> orqali 1-nuqtani qo‘ying — keyingi nuqtagacha razmer jonli ko‘rinadi.";
         return;
       }
 
@@ -342,13 +535,16 @@
           turf.point([previewLatLng.lng, previewLatLng.lat]),
           { units: "meters" }
         );
-        liveSegHtml = `📏 Keyingi nuqtagacha: <b>${formatDist(segMeters)}</b><br>`;
+        const az = normalizeBearing(
+          turf.bearing(turf.point([last[1], last[0]]), turf.point([previewLatLng.lng, previewLatLng.lat]))
+        );
+        liveSegHtml = `📏 Razmer: <b>${formatDist(segMeters)}</b> · Azimut: <b>${az.toFixed(1)}°</b><br>`;
       }
 
       if (activePts.length < 3) {
         const line = turf.lineString(activePts.map(p => [p[1], p[0]]));
         const totalM = activePts.length >= 2 ? turf.length(line, { units: "meters" }) : 0;
-        hud.innerHTML = `${liveSegHtml}Nuqtalar: <b>${points.length}</b> · Umumiy uzunlik: <b>${formatDist(totalM)}</b>`;
+        hud.innerHTML = `${liveSegHtml}Nuqtalar: <b>${points.length}</b> · Uzunlik: <b>${formatDist(totalM)}</b>`;
         return;
       }
 
@@ -419,16 +615,144 @@
       if (liveTooltipMarker) { map.removeLayer(liveTooltipMarker); liveTooltipMarker = null; }
     }
 
-    // Xaritaga bosganda nuqta qo'shish
+    function clearOverlays() {
+      extraAnalysisLayer.clearLayers();
+    }
+
+    // 1) Har bir tomon uzunligi va azimuti
+    function showSidesAndAzimuth() {
+      if (points.length < 2) {
+        alert("Tomonlar va azimutni hisoblash uchun kamida 2 ta nuqta belgilang!");
+        return;
+      }
+      extraAnalysisLayer.clearLayers();
+
+      const closed = points.length >= 3 ? [...points, points[0]] : [...points];
+      const lines = [];
+
+      for (let i = 0; i < closed.length - 1; i++) {
+        const a = closed[i];
+        const b = closed[i + 1];
+        const distM = turf.distance(turf.point([a[1], a[0]]), turf.point([b[1], b[0]]), { units: "meters" });
+        const az = normalizeBearing(turf.bearing(turf.point([a[1], a[0]]), turf.point([b[1], b[0]])));
+        const fromLabel = `P${i + 1}`;
+        const toLabel = (points.length >= 3 && i === closed.length - 2) ? "P1" : `P${i + 2}`;
+
+        lines.push(`${fromLabel} → ${toLabel}: ${distM.toFixed(1)} m | Az: ${az.toFixed(1)}°`);
+        L.marker([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], {
+          interactive: false,
+          icon: L.divIcon({
+            className: "",
+            html: `<div class="seg-label">${fromLabel}→${toLabel}: ${distM.toFixed(1)}m (${az.toFixed(0)}°)</div>`
+          })
+        }).addTo(extraAnalysisLayer);
+      }
+
+      alert(`🧭 Uchastka tomonlari:\n\n${lines.join("\n")}`);
+    }
+
+    // 2) Burchaklar (P1..Pn) va markaz (centroid) koordinatalari
+    function showVerticesAndCentroid() {
+      if (points.length === 0) {
+        alert("Avval kamida 1 ta nuqta belgilang!");
+        return;
+      }
+      extraAnalysisLayer.clearLayers();
+
+      const vLines = points.map((p, i) => `P${i + 1}: ${p[0]}, ${p[1]}`);
+      const c = getPolygonCentroid();
+      if (c) {
+        L.circleMarker([c.lat, c.lon], {
+          radius: 7,
+          color: "#0f172a",
+          weight: 2,
+          fillColor: "#facc15",
+          fillOpacity: 1
+        }).bindPopup(`<b>Markaz:</b> ${c.lat}, ${c.lon}`).addTo(extraAnalysisLayer);
+        vLines.push(`\n🎯 Markaz: ${c.lat}, ${c.lon}`);
+      }
+
+      alert(`📍 Nuqtalar koordinatalari:\n\n${vLines.join("\n")}`);
+    }
+
+    // 3) Burchaklarning 90° ga yaqinligini tekshirish
+    function checkRightAngles() {
+      if (points.length < 3) {
+        alert("Burchaklarni tekshirish uchun kamida 3 ta nuqta belgilang!");
+        return;
+      }
+      extraAnalysisLayer.clearLayers();
+
+      const n = points.length;
+      const report = [];
+
+      for (let i = 0; i < n; i++) {
+        const prev = points[(i - 1 + n) % n];
+        const curr = points[i];
+        const next = points[(i + 1) % n];
+        const ang = interiorAngleDeg(prev, curr, next);
+        const diff90 = Math.abs(ang - 90);
+        const status = diff90 <= 2.0 ? "✅ ~90°" : `⚠️ farq ${diff90.toFixed(1)}°`;
+
+        report.push(`P${i + 1}: ${ang.toFixed(1)}° (${status})`);
+        L.marker(curr, {
+          interactive: false,
+          icon: L.divIcon({
+            className: "",
+            html: `<div class="seg-label">P${i + 1}: ${ang.toFixed(1)}°</div>`
+          })
+        }).addTo(extraAnalysisLayer);
+      }
+
+      alert(`📐 Burchaklar (90° tekshiruvi):\n\n${report.join("\n")}`);
+    }
+
+    // 4) 50m / 100m bufer zona
+    function toggleBuffer(meters) {
+      if (points.length === 0) {
+        alert("Avval kamida 1 ta nuqta belgilang!");
+        return;
+      }
+      extraAnalysisLayer.clearLayers();
+      let geom;
+      if (points.length === 1) {
+        geom = turf.point([points[0][1], points[0][0]]);
+      } else if (points.length === 2) {
+        geom = turf.lineString(points.map(p => [p[1], p[0]]));
+      } else {
+        const ring = [...points.map(p => [p[1], p[0]]), [points[0][1], points[0][0]]];
+        geom = turf.polygon([ring]);
+      }
+
+      const buf = turf.buffer(geom, meters, { units: "meters" });
+      if (buf) {
+        L.geoJSON(buf, {
+          style: {
+            color: "#eab308",
+            weight: 2,
+            dashArray: "5, 5",
+            fillColor: "#eab308",
+            fillOpacity: 0.14
+          }
+        }).bindPopup(`🛡 ${meters} m zona`).addTo(extraAnalysisLayer);
+      }
+    }
+
+    function jumpToCoord() {
+      const raw = (document.getElementById("jump-input").value || "").trim();
+      const parts = raw.split(/[,\s]+/).map(Number).filter(n => !Number.isNaN(n));
+      if (parts.length < 2) {
+        alert("Koordinatani '38.9899, 66.7953' ko‘rinishida kiriting.");
+        return;
+      }
+      map.setView([parts[0], parts[1]], 17);
+      toggleDrawer(false);
+    }
+
     map.on("click", (e) => addPoint(e.latlng.lat, e.latlng.lng));
-
-    // Sichqoncha harakatida (PC) jonli razmer
     map.on("mousemove", (e) => updateLivePreview(e.latlng));
-
-    // Xarita surilganda (mobil markaz nishoni) jonli razmer
     map.on("move", () => updateLivePreview(map.getCenter()));
 
-    // Tugmalar
     document.getElementById("btn-add-center").addEventListener("click", () => {
       const c = map.getCenter();
       addPoint(c.lat, c.lng);
@@ -444,6 +768,7 @@
     document.getElementById("btn-clear").addEventListener("click", () => {
       points = [];
       clearLivePreview();
+      clearOverlays();
       redrawGeometry();
     });
 
@@ -462,7 +787,6 @@
       );
     });
 
-    // Telegram botga eksport yuborish
     function exportData(format) {
       if (points.length < 3) {
         alert("Eksport qilish uchun kamida 3 ta nuqta (yopiq uchastka) belgilang!");
@@ -473,17 +797,36 @@
       const poly = turf.polygon([ring]);
       const areaM2 = turf.area(poly);
       const perimM = turf.length(turf.lineString(ring), { units: "meters" });
+      const centroid = getPolygonCentroid();
+
+      const sides = [];
+      for (let i = 0; i < ring.length - 1; i++) {
+        const a = ring[i];
+        const b = ring[i + 1];
+        const dM = turf.distance(turf.point(a), turf.point(b), { units: "meters" });
+        const az = normalizeBearing(turf.bearing(turf.point(a), turf.point(b)));
+        sides.push({
+          side: `P${i + 1}->P${i === ring.length - 2 ? 1 : i + 2}`,
+          length_m: Number(dM.toFixed(2)),
+          azimuth_deg: Number(az.toFixed(1))
+        });
+      }
+
+      const eraLabel = SATELLITE_ERAS[Number(document.getElementById("era-slider").value)].label;
 
       const payload = {
         action: "export_vector",
-        format: format, // "geojson" | "kml" | "shp"
-        era: SATELLITE_ERAS[Number(eraSlider.value)].label,
+        format: format,
+        era: eraLabel,
         metrics: {
           area_m2: Number(areaM2.toFixed(2)),
           area_sotix: Number((areaM2 / 100).toFixed(2)),
           area_ha: Number((areaM2 / 10000).toFixed(4)),
           perimeter_m: Number(perimM.toFixed(2)),
-          points_count: points.length
+          points_count: points.length,
+          centroid: centroid,
+          vertices: points.map((p, idx) => ({ name: `P${idx + 1}`, lat: p[0], lon: p[1] })),
+          sides: sides
         },
         geojson: {
           type: "FeatureCollection",
@@ -495,7 +838,7 @@
                 area_m2: Number(areaM2.toFixed(2)),
                 area_sotix: Number((areaM2 / 100).toFixed(2)),
                 perimeter_m: Number(perimM.toFixed(2)),
-                satellite_era: SATELLITE_ERAS[Number(eraSlider.value)].label
+                satellite_era: eraLabel
               },
               geometry: {
                 type: "Polygon",
