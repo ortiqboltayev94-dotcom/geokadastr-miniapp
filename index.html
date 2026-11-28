@@ -2,1187 +2,284 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GeoKadastr Pro · Mini App</title>
-
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoKadastr Pro · Butun O‘zbekiston GIS Analytics</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    html, body { width: 100%; height: 100%; background: #0b1120; color: #f8fafc; overflow-y: auto; }
-
-    .top-header {
-      padding: 10px 12px;
-      background: #0f172a;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    body {
+      background: #0b1120;
+      color: #f8fafc;
+      padding: 14px;
+      line-height: 1.45;
     }
-    .header-bar {
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    .topbar {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
+      gap: 12px;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
     }
-    .brand-title { font-size: 16px; font-weight: 800; color: #22c55e; }
-    .brand-sub { font-size: 11.5px; color: #94a3b8; }
-    .menu-btn {
-      background: #1e293b;
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    .title-group h1 { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    .title-group p { font-size: 12.5px; color: #94a3b8; }
 
-    .search-row {
+    .filter-group {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 8px;
+      align-items: center;
     }
-    .search-row input, .layer-select, .attr-input, .ai-input {
+    select, button {
       background: #1e293b;
       color: #f8fafc;
       border: 1px solid rgba(148, 163, 184, 0.3);
       border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12.5px;
-      outline: none;
-    }
-    .search-row input { flex: 1; }
-    .layer-select { width: 100%; margin-bottom: 6px; }
-
-    /* Yon menyu (Drawer) */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.65);
-      z-index: 1900;
-      display: none;
-    }
-    .drawer-backdrop.open { display: block; }
-    .drawer {
-      position: fixed;
-      top: 0;
-      left: -310px;
-      width: 300px;
-      height: 100%;
-      z-index: 2000;
-      background: #0f172a;
-      border-right: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 16px 14px;
-      transition: left 0.22s ease;
-      overflow-y: auto;
-    }
-    .drawer.open { left: 0; }
-    .drawer-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 15px;
-      font-weight: 800;
-      color: #38bdf8;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-      margin-bottom: 10px;
-    }
-    .drawer-section {
-      font-size: 11px;
-      text-transform: uppercase;
-      color: #94a3b8;
-      margin: 12px 0 6px;
-    }
-    .drawer-item {
-      width: 100%;
-      text-align: left;
-      background: #1e293b;
-      color: #f1f5f9;
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 10px;
-      padding: 9px 11px;
+      padding: 8px 12px;
       font-size: 12.5px;
       font-weight: 600;
-      margin-bottom: 6px;
       cursor: pointer;
     }
-    .drawer-item:hover { border-color: #38bdf8; }
-
-    .project-list {
-      margin-top: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .project-card {
-      background: #1e293b;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-    }
-    .project-card-title { font-weight: 700; color: #38bdf8; margin-bottom: 3px; }
-    .project-card-meta { color: #cbd5e1; font-size: 11px; margin-bottom: 6px; }
-    .project-card-actions { display: flex; gap: 6px; }
-
-    /* Xarita */
-    .map-wrap {
-      position: relative;
-      width: 100%;
-      height: 320px;
-      background: #020617;
-    }
-    #map { width: 100%; height: 100%; }
-    .leaflet-control-attribution { display: none !important; }
-
-    .crosshair {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 22px;
-      height: 22px;
-      margin-left: -11px;
-      margin-top: -11px;
-      z-index: 800;
-      pointer-events: none;
-    }
-    .crosshair::before, .crosshair::after {
-      content: "";
-      position: absolute;
-      background: #00e5ff;
-      box-shadow: 0 0 4px #000;
-    }
-    .crosshair::before { left: 10px; top: 0; width: 2px; height: 22px; }
-    .crosshair::after { top: 10px; left: 0; width: 22px; height: 2px; }
-
-    .seg-label {
-      background: rgba(15, 23, 42, 0.92);
-      color: #38bdf8;
-      border: 1px solid #38bdf8;
-      border-radius: 6px;
-      padding: 2px 6px;
-      font-size: 10.5px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .live-tip {
+    .btn-accent {
       background: #0284c7;
+      border-color: #38bdf8;
       color: #fff;
-      border-radius: 8px;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: 700;
-      border: 1px solid #bae6fd;
-      white-space: nowrap;
     }
 
-    /* Pastki boshqaruv */
-    .controls-wrap {
-      padding: 10px 12px 22px;
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
       background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 14px;
     }
-    .hud-box {
-      background: #1e293b;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 12px;
-      line-height: 1.45;
-      margin-bottom: 8px;
-    }
-    .hud-box b { color: #22d3ee; }
+    .kpi-label { font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+    .kpi-value { font-size: 20px; font-weight: 800; color: #22d3ee; }
+    .kpi-sub { font-size: 11.5px; color: #cbd5e1; margin-top: 4px; }
 
-    .timeline-box {
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
     }
-    .timeline-header {
+    .card {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      margin-bottom: 4px;
     }
-    .timeline-badge {
-      background: #0ea5e9;
-      color: #082f49;
-      font-weight: 800;
+    .badge {
+      font-size: 11px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 11px;
     }
-    .compare-btn {
-      background: #0f172a;
-      color: #facc15;
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      border-radius: 8px;
-      padding: 2px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .compare-btn.active { background: #facc15; color: #0f172a; }
-    input[type="range"] { width: 100%; accent-color: #38bdf8; }
+    .chart-box { position: relative; height: 255px; }
 
-    .grid-3 {
+    .bottom-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      margin-bottom: 7px;
+      grid-template-columns: 1fr 1.55fr;
+      gap: 12px;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-      margin-bottom: 7px;
+    @media (max-width: 860px) {
+      .bottom-grid { grid-template-columns: 1fr; }
     }
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 7px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button:active { transform: scale(0.98); }
-    .btn-green { background: #16a34a; color: #fff; }
-    .btn-amber { background: #d97706; color: #fff; }
-    .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.25); }
-    .btn-red { background: #9f1239; color: #fff; }
-    .btn-blue { background: #0284c7; color: #fff; }
-    .btn-orange { background: #c2410c; color: #fff; }
-    .btn-purple { background: #6d28d9; color: #fff; }
 
-    .card {
-      background: #1e293b;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 8px;
-    }
-    .card-head {
+    .land-type-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
       font-size: 12.5px;
-      font-weight: 700;
     }
-    .status-pill {
-      background: #0f172a;
-      color: #94a3b8;
-      padding: 3px 8px;
-      border-radius: 8px;
+    .land-type-row:last-child { border-bottom: none; }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    th { color: #94a3b8; font-weight: 700; font-size: 11.5px; text-transform: uppercase; }
+    .tag {
+      padding: 2px 7px;
+      border-radius: 6px;
       font-size: 11px;
+      font-weight: 700;
+      background: #1e293b;
+      color: #38bdf8;
     }
-    .attr-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .attr-label { font-size: 11.5px; color: #cbd5e1; margin-bottom: 4px; display: block; }
-    .ai-row { display: flex; gap: 6px; margin-top: 6px; }
-    .ai-input { flex: 1; }
-    .ai-output {
-      margin-top: 8px;
-      background: #0f172a;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 11.5px;
-      line-height: 1.45;
-      color: #e2e8f0;
-      display: none;
-      white-space: pre-line;
+    .growth-pill {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(250, 204, 21, 0.15);
+      color: #facc15;
     }
   </style>
 </head>
 <body>
-  <!-- Yon menyu -->
-  <div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
-  <aside class="drawer" id="drawer">
-    <div class="drawer-head">
-      <span>☰ GeoKadastr Menyu</span>
-      <button class="menu-btn" onclick="toggleDrawer(false)">✕</button>
-    </div>
-
-    <div class="drawer-section">Chizish va tahlil</div>
-    <button class="drawer-item" onclick="toggleDrawingLock(); toggleDrawer(false);" id="drawer-lock-btn">🔒 Nuqta qo‘yishni yakunlash</button>
-    <button class="drawer-item" onclick="splitEqualArea(); toggleDrawer(false);">⚖️ Teng maydonlarga bo‘lish (2 qism)</button>
-    <button class="drawer-item" onclick="runTopologyCheck(); toggleDrawer(false);">🩺 Topologik tekshiruv</button>
-    <button class="drawer-item" onclick="showSidesAndAzimuth(); toggleDrawer(false);">🧭 Tomonlar, azimut va nuqtalar</button>
-    <button class="drawer-item" onclick="showVerticesAndCentroid(); toggleDrawer(false);">📍 Burchaklar va markaz koordinatasi</button>
-    <button class="drawer-item" onclick="checkRightAngles(); toggleDrawer(false);">📐 90° burchak tekshiruvi</button>
-    <button class="drawer-item" onclick="toggleBuffer(50); toggleDrawer(false);">🛡 50 m muhofaza/masofa zonasi</button>
-    <button class="drawer-item" onclick="toggleBuffer(100); toggleDrawer(false);">🛡 100 m muhofaza/masofa zonasi</button>
-    <button class="drawer-item" onclick="clearOverlays(); toggleDrawer(false);">🧹 Zonalar va belgilarni o‘chirish</button>
-
-    <div class="drawer-section">Hisobot va eksport</div>
-    <button class="drawer-item" onclick="generatePdfReport(); toggleDrawer(false);">📄 PDF texnik hisobot</button>
-    <button class="drawer-item" onclick="exportData('geojson'); toggleDrawer(false);">📤 GeoJSON eksport</button>
-    <button class="drawer-item" onclick="exportData('kml'); toggleDrawer(false);">🌍 KML eksport</button>
-    <button class="drawer-item" onclick="exportData('shp'); toggleDrawer(false);">📦 SHP (ZIP) eksport</button>
-
-    <div class="drawer-section">📁 Project Manager (Loyihalar)</div>
-    <button class="drawer-item" onclick="saveCurrentProject()">💾 Joriy loyihani saqlash</button>
-    <div class="project-list" id="project-list"></div>
-  </aside>
-
-  <!-- Yuqori qism -->
-  <div class="top-header">
-    <div class="header-bar">
-      <div>
-        <div class="brand-title">GeoKadastr Pro</div>
-        <div class="brand-sub">Kadastr qidiruv, tahlil, AI va vektor eksport</div>
+  <div class="container">
+    <div class="topbar">
+      <div class="title-group">
+        <h1>🇺🇿 GeoKadastr Pro · Butun O‘zbekiston GIS Analytics</h1>
+        <p>Hududlar, yer maydonlari, yer turlari va 2014–2026 qurilishlar o‘zgarishi</p>
       </div>
-      <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+      <div class="filter-group">
+        <select id="region-filter" onchange="renderDashboard()">
+          <option value="ALL">Butun O‘zbekiston (14 hudud)</option>
+        </select>
+        <select id="land-filter" onchange="renderDashboard()">
+          <option value="ALL">Barcha yer turlari</option>
+          <option value="Sug‘oriladigan yer">Sug‘oriladigan yer</option>
+          <option value="Lalmi / Yaylov">Lalmi / Yaylov</option>
+          <option value="Tomorqa / Qurilish">Tomorqa / Qurilish</option>
+          <option value="Muhofaza / O‘rmon / Suv">Muhofaza / O‘rmon / Suv</option>
+        </select>
+        <button class="btn-accent" onclick="exportSummaryJson()">📤 Xulosa JSON</button>
+      </div>
     </div>
 
-    <div class="search-row">
-      <input id="cad-search-input" type="text" placeholder="Kadastr № (mas: 10:06:01:02:03:0045) yoki lat, lon" />
-      <button class="btn-blue" onclick="searchCadastreOrCoord()">🔍 Topish</button>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Umumiy yer maydoni</div>
+        <div class="kpi-value" id="kpi-area-ha">0 ga</div>
+        <div class="kpi-sub" id="kpi-area-detail">0 m² · 0 sotix</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Qurilishlar o‘zgarishi (2014→2026)</div>
+        <div class="kpi-value" id="kpi-build-growth" style="color:#facc15;">+0%</div>
+        <div class="kpi-sub" id="kpi-build-detail">Qurilish maydoni o‘sishi: +0 ga</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Qamrab olingan hudud / loyihalar</div>
+        <div class="kpi-value" id="kpi-count">0</div>
+        <div class="kpi-sub" id="kpi-sub-count">14 hudud + saqlangan loyihalar</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ustuvor yer turi</div>
+        <div class="kpi-value" id="kpi-top-land" style="font-size:15px;">—</div>
+        <div class="kpi-sub" id="kpi-top-share">Ulushi: 0%</div>
+      </div>
     </div>
 
-    <select id="base-layer-select" class="layer-select" onchange="changeBaseLayer()">
-      <option value="yandex_sat">🛰 Yandex Satellite</option>
-      <option value="esri_wayback">🕒 ESRI Wayback (Xronologiya)</option>
-      <option value="osm">🗺 OpenStreetMap</option>
-    </select>
-  </div>
+    <div class="charts-grid">
+      <div class="card">
+        <div class="card-title">
+          <span>Yer turlari taqsimoti</span>
+          <span class="badge">Gektar (ga) / %</span>
+        </div>
+        <div class="chart-box"><canvas id="landTypeChart"></canvas></div>
+      </div>
 
-  <!-- Xarita -->
-  <div class="map-wrap">
-    <div id="map"></div>
-    <div class="crosshair"></div>
-  </div>
+      <div class="card">
+        <div class="card-title">
+          <span>Hududlar bo‘yicha maydon</span>
+          <span class="badge">Gektar (ga)</span>
+        </div>
+        <div class="chart-box"><canvas id="regionBarChart"></canvas></div>
+      </div>
 
-  <!-- Pastki boshqaruv -->
-  <div class="controls-wrap">
-    <div class="hud-box" id="hud-stats">
-      📍 <span id="coord-readout">38.98990, 66.79530</span> · 1-nuqtani qo‘ying — ikkinchi nuqtagacha razmer jonli ko‘rinadi.
+      <div class="card">
+        <div class="card-title">
+          <span>2014–2026 qurilishlar o‘zgarishi</span>
+          <span class="badge">Qurilish maydoni (ga)</span>
+        </div>
+        <div class="chart-box"><canvas id="constructionChart"></canvas></div>
+      </div>
     </div>
 
-    <div class="timeline-box">
-      <div class="timeline-header">
-        <span>🕒 Sun’iy yo‘ldosh davri (2014–2026):</span>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button class="compare-btn" id="btn-compare" onclick="toggleCompareEras()">⚖️ Solishtir</button>
-          <span class="timeline-badge" id="era-label">2026 · Joriy</span>
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="card-title">
+          <span>Yer turlari tuzilmasi</span>
+          <span class="badge">Yer fondi</span>
+        </div>
+        <div id="land-type-breakdown"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Hududlar va qurilish o‘zgarishi</span>
+          <span class="badge" id="table-count-badge">0 ta</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Hudud / Loyiha</th>
+                <th>Yer turi</th>
+                <th>Maydon</th>
+                <th>Qurilish (2014→2026)</th>
+              </tr>
+            </thead>
+            <tbody id="regions-tbody"></tbody>
+          </table>
         </div>
       </div>
-      <input type="range" id="era-slider" min="0" max="6" step="1" value="6" />
-    </div>
-
-    <div class="grid-3">
-      <button class="btn-green" id="btn-add-point">+ Nuqta qo‘shish</button>
-      <button class="btn-amber" id="btn-finish-draw" onclick="toggleDrawingLock()">🔒 Yakunlash</button>
-      <button class="btn-dark" id="btn-undo">↩ Oxirgisini o‘chir</button>
-    </div>
-
-    <div class="grid-3">
-      <button class="btn-dark" id="btn-gps">📍 Joylashuvim</button>
-      <button class="btn-dark" id="btn-boundaries" onclick="toggleBoundariesLayer()">🌐 Chegaralar</button>
-      <button class="btn-red" id="btn-clear">🗑 Tozalash</button>
-    </div>
-
-    <div class="grid-3">
-      <button class="btn-purple" onclick="splitEqualArea()">⚖️ Teng bo‘lish</button>
-      <button class="btn-dark" onclick="runTopologyCheck()">🩺 Topologiya</button>
-      <button class="btn-orange" onclick="exportData('shp')">📂 KML / SHP</button>
-    </div>
-
-    <div class="grid-2">
-      <button class="btn-blue" onclick="generatePdfReport()">📄 PDF Hisobot</button>
-      <button class="btn-dark" onclick="saveCurrentProject()">💾 Loyihani saqlash</button>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <span>🏷 Vektor atributlari</span>
-        <span class="status-pill" id="poly-status-pill">Poligon kutilmoqda</span>
-      </div>
-      <div class="attr-grid">
-        <div>
-          <label class="attr-label" for="cad-number-input">Kadastr raqami</label>
-          <input id="cad-number-input" class="attr-input" style="width:100%;" type="text" placeholder="10:06:01:..." />
-        </div>
-        <div>
-          <label class="attr-label" for="obj-name-input">Obyekt / Uchastka nomi</label>
-          <input id="obj-name-input" class="attr-input" style="width:100%;" type="text" placeholder="Mas: Tomorqa 1" />
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <span>🤖 AI GIS Assistant</span>
-        <span class="status-pill">Kadastr Ekspert</span>
-      </div>
-      <div class="ai-row">
-        <input id="ai-prompt-input" class="ai-input" type="text" placeholder="Savol yoki tahlil so‘rovi (mas: muhofaza zonasi va qurilish holati)" />
-        <button class="btn-blue" onclick="runAiAssistant(false)">Tahlil</button>
-        <button class="btn-purple" onclick="runAiAssistant(true)">Botga</button>
-      </div>
-      <div class="ai-output" id="ai-output"></div>
     </div>
   </div>
 
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    function toggleDrawer(open) {
-      document.getElementById("drawer").classList.toggle("open", open);
-      document.getElementById("drawer-backdrop").classList.toggle("open", open);
-      if (open) renderProjectList();
-    }
-
-    const SATELLITE_ERAS = [
-      { label: "2014-02 · Arxiv", url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/10/{z}/{y}/{x}" },
-      { label: "2016-06 · Arxiv", url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/3794/{z}/{y}/{x}" },
-      { label: "2018-08 · Arxiv", url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/11135/{z}/{y}/{x}" },
-      { label: "2020-07 · Arxiv", url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/23001/{z}/{y}/{x}" },
-      { label: "2022-07 · Arxiv", url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/41468/{z}/{y}/{x}" },
-      { label: "2024-07 · Arxiv", url: "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47963/{z}/{y}/{x}" },
-      { label: "2026 · Joriy (HD)", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" }
-    ];
-
-    const map = L.map("map", { zoomControl: true }).setView([38.9899, 66.7953], 16);
-
-    let activeTileLayer = null;
-    let compareLayer = null;
-    let compareActive = false;
-    let compareTimer = null;
-    let boundariesLayer = null;
-    let isDrawingLocked = false;
-
-    function getEraUrl() {
-      const idx = Number(document.getElementById("era-slider").value);
-      const era = SATELLITE_ERAS[idx];
-      document.getElementById("era-label").textContent = era.label;
-      return era.url;
-    }
-
-    function changeBaseLayer() {
-      const mode = document.getElementById("base-layer-select").value;
-      if (activeTileLayer) map.removeLayer(activeTileLayer);
-
-      if (mode === "yandex_sat") {
-        activeTileLayer = L.tileLayer("https://sat0{s}.maps.yandex.net/tiles?l=sat&v=3.1128.0&x={x}&y={y}&z={z}&lang=ru_RU", {
-          subdomains: ["1", "2", "3", "4"],
-          maxZoom: 19
-        }).addTo(map);
-      } else if (mode === "osm") {
-        activeTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19
-        }).addTo(map);
-      } else {
-        activeTileLayer = L.tileLayer(getEraUrl(), { maxZoom: 20 }).addTo(map);
-      }
-    }
-
-    document.getElementById("era-slider").addEventListener("input", () => {
-      const eraUrl = getEraUrl();
-      if (document.getElementById("base-layer-select").value === "esri_wayback") {
-        if (activeTileLayer) map.removeLayer(activeTileLayer);
-        activeTileLayer = L.tileLayer(eraUrl, { maxZoom: 20 }).addTo(map);
-      }
-    });
-
-    function toggleCompareEras() {
-      compareActive = !compareActive;
-      const btn = document.getElementById("btn-compare");
-      btn.classList.toggle("active", compareActive);
-
-      if (compareTimer) { clearInterval(compareTimer); compareTimer = null; }
-      if (compareLayer) { map.removeLayer(compareLayer); compareLayer = null; }
-
-      if (compareActive) {
-        const idx = Number(document.getElementById("era-slider").value);
-        const prevEra = SATELLITE_ERAS[Math.max(0, idx - 2)];
-        const currEra = SATELLITE_ERAS[idx];
-        let showPrev = true;
-        compareLayer = L.tileLayer(prevEra.url, { maxZoom: 20, opacity: 0.7 }).addTo(map);
-        compareTimer = setInterval(() => {
-          if (!compareActive || !compareLayer) return;
-          showPrev = !showPrev;
-          compareLayer.setUrl(showPrev ? prevEra.url : currEra.url);
-        }, 1200);
-      }
-    }
-
-    async function toggleBoundariesLayer() {
-      if (boundariesLayer) {
-        map.removeLayer(boundariesLayer);
-        boundariesLayer = null;
-        return;
-      }
-      try {
-        const resp = await fetch("uz_admin_boundaries.geojson");
-        if (!resp.ok) throw new Error("Fayl topilmadi");
-        const gj = await resp.json();
-        boundariesLayer = L.geoJSON(gj, {
-          style: { color: "#38bdf8", weight: 2, fillOpacity: 0.05 }
-        }).addTo(map);
-      } catch (e) {
-        alert("uz_admin_boundaries.geojson yuklanmadi.");
-      }
-    }
-
-    // Kadastr № yoki koordinata qidiruvi (to'ldirilgan)
-    function searchCadastreOrCoord() {
-      const val = (document.getElementById("cad-search-input").value || "").trim();
-      if (!val) {
-        alert("Kadastr raqami yoki 'lat, lon' koordinata kiriting.");
-        return;
-      }
-      const nums = val.match(/-?\d+(\.\d+)?/g);
-      if (nums && nums.length >= 2) {
-        const lat = Number(nums[0]);
-        const lon = Number(nums[1]);
-        if (!Number.isNaN(lat) && !Number.isNaN(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
-          map.setView([lat, lon], 18);
-          L.circleMarker([lat, lon], {
-            radius: 7, color: "#fff", weight: 2, fillColor: "#facc15", fillOpacity: 1
-          }).bindPopup(`<b>Topilgan nuqta:</b> ${lat}, ${lon}`).addTo(extraAnalysisLayer);
-          return;
-        }
-      }
-      document.getElementById("cad-number-input").value = val;
-      if (tg) {
-        tg.sendData(JSON.stringify({
-          action: "cadastre_lookup",
-          cadastre_number: val,
-          center: map.getCenter()
-        }));
-      } else {
-        alert(`Kadastr № qidiruvga yuborildi: ${val}`);
-      }
-    }
-
-    let points = [];
-    const markersLayer = L.layerGroup().addTo(map);
-    const segmentsLabelLayer = L.layerGroup().addTo(map);
-    const extraAnalysisLayer = L.layerGroup().addTo(map);
-    let fixedPolygon = null;
-    let fixedPolyline = null;
-    let liveLine = null;
-    let livePolygon = null;
-    let liveTooltipMarker = null;
-
-    function updateLockUI() {
-      const btn = document.getElementById("btn-finish-draw");
-      const drawerBtn = document.getElementById("drawer-lock-btn");
-      if (isDrawingLocked) {
-        btn.textContent = "✏️ Davom etish";
-        btn.classList.remove("btn-amber");
-        btn.classList.add("btn-blue");
-        if (drawerBtn) drawerBtn.textContent = "✏️ Nuqta qo‘yishni davom ettirish";
-        clearLivePreview();
-      } else {
-        btn.textContent = "🔒 Yakunlash";
-        btn.classList.remove("btn-blue");
-        btn.classList.add("btn-amber");
-        if (drawerBtn) drawerBtn.textContent = "🔒 Nuqta qo‘yishni yakunlash";
-      }
-      refreshStatsOnly(isDrawingLocked ? null : map.getCenter());
-    }
-
-    function toggleDrawingLock() {
-      isDrawingLocked = !isDrawingLocked;
-      updateLockUI();
-    }
-
-    function formatDist(meters) {
-      if (meters >= 1000) return `${(meters / 1000).toFixed(2)} km (${Math.round(meters)} m)`;
-      return `${meters.toFixed(1)} m`;
-    }
-
-    function normalizeBearing(deg) {
-      return ((deg % 360) + 360) % 360;
-    }
-
-    function interiorAngleDeg(prevPt, currPt, nextPt) {
-      const b1 = normalizeBearing(turf.bearing(turf.point([currPt[1], currPt[0]]), turf.point([prevPt[1], prevPt[0]])));
-      const b2 = normalizeBearing(turf.bearing(turf.point([currPt[1], currPt[0]]), turf.point([nextPt[1], nextPt[0]])));
-      let diff = Math.abs(b2 - b1);
-      if (diff > 180) diff = 360 - diff;
-      return diff;
-    }
-
-    function getPolygonCentroid() {
-      if (points.length < 3) return null;
-      const ring = [...points.map(p => [p[1], p[0]]), [points[0][1], points[0][0]]];
-      const c = turf.centroid(turf.polygon([ring]));
-      return {
-        lat: Number(c.geometry.coordinates[1].toFixed(7)),
-        lon: Number(c.geometry.coordinates[0].toFixed(7))
-      };
-    }
-
-    function getSidesList() {
-      if (points.length < 2) return [];
-      const closed = points.length >= 3 ? [...points, points[0]] : [...points];
-      const list = [];
-      for (let i = 0; i < closed.length - 1; i++) {
-        const a = closed[i], b = closed[i + 1];
-        const f = `P${i + 1}`;
-        const t = (points.length >= 3 && i === closed.length - 2) ? "P1" : `P${i + 2}`;
-        list.push({
-          side: `${f} -> ${t}`,
-          length_m: Number(turf.distance(turf.point([a[1], a[0]]), turf.point([b[1], b[0]]), { units: "meters" }).toFixed(2)),
-          azimuth_deg: Number(normalizeBearing(turf.bearing(turf.point([a[1], a[0]]), turf.point([b[1], b[0]]))).toFixed(1))
-        });
-      }
-      return list;
-    }
-
-    function addPoint(lat, lng) {
-      if (isDrawingLocked) return;
-      points.push([Number(lat.toFixed(7)), Number(lng.toFixed(7))]);
-      redrawGeometry();
-      updateLivePreview(L.latLng(lat, lng));
-    }
-
-    function redrawGeometry() {
-      markersLayer.clearLayers();
-      segmentsLabelLayer.clearLayers();
-      if (fixedPolygon) { map.removeLayer(fixedPolygon); fixedPolygon = null; }
-      if (fixedPolyline) { map.removeLayer(fixedPolyline); fixedPolyline = null; }
-
-      points.forEach((pt, idx) => {
-        L.circleMarker(pt, {
-          radius: 6,
-          color: "#ffffff",
-          weight: 2,
-          fillColor: idx === 0 ? "#22c55e" : "#0ea5e9",
-          fillOpacity: 1
-        }).bindPopup(`<b>P${idx + 1}:</b> ${pt[0]}, ${pt[1]}`).addTo(markersLayer);
-
-        if (idx > 0) {
-          const prev = points[idx - 1];
-          const d = turf.distance(turf.point([prev[1], prev[0]]), turf.point([pt[1], pt[0]]), { units: "meters" });
-          L.marker([(prev[0] + pt[0]) / 2, (prev[1] + pt[1]) / 2], {
-            interactive: false,
-            icon: L.divIcon({ className: "", html: `<div class="seg-label">${formatDist(d)}</div>` })
-          }).addTo(segmentsLabelLayer);
-        }
-      });
-
-      if (points.length === 2) {
-        fixedPolyline = L.polyline(points, { color: "#38bdf8", weight: 3 }).addTo(map);
-      } else if (points.length >= 3) {
-        fixedPolygon = L.polygon(points, {
-          color: "#38bdf8",
-          weight: 3,
-          fillColor: "#0ea5e9",
-          fillOpacity: 0.22
-        }).addTo(map);
-      }
-
-      document.getElementById("poly-status-pill").textContent =
-        points.length >= 3 ? `Poligon tayyor (${points.length} nuqta)` : "Poligon kutilmoqda";
-
-      refreshStatsOnly(isDrawingLocked ? null : map.getCenter());
-    }
-
-    function refreshStatsOnly(previewLatLng = null) {
-      const hud = document.getElementById("hud-stats");
-      const coordText = document.getElementById("coord-readout").textContent;
-      const lockBadge = isDrawingLocked ? " · 🔒 Yakunlangan" : "";
-
-      if (points.length === 0) {
-        hud.innerHTML = `📍 <b>${coordText}</b> · 1-nuqtani qo‘ying — razmer jonli ko‘rinadi.${lockBadge}`;
-        return;
-      }
-
-      const activePts = (!isDrawingLocked && previewLatLng) ? [...points, [previewLatLng.lat, previewLatLng.lng]] : [...points];
-      let liveSeg = "";
-      if (!isDrawingLocked && previewLatLng && points.length >= 1) {
-        const last = points[points.length - 1];
-        const segMeters = turf.distance(
-          turf.point([last[1], last[0]]),
-          turf.point([previewLatLng.lng, previewLatLng.lat]),
-          { units: "meters" }
-        );
-        const az = normalizeBearing(
-          turf.bearing(turf.point([last[1], last[0]]), turf.point([previewLatLng.lng, previewLatLng.lat]))
-        );
-        liveSeg = `📏 Razmer: <b>${formatDist(segMeters)}</b> · Az: <b>${az.toFixed(1)}°</b><br>`;
-      }
-
-      if (activePts.length < 3) {
-        const line = turf.lineString(activePts.map(p => [p[1], p[0]]));
-        const totalM = activePts.length >= 2 ? turf.length(line, { units: "meters" }) : 0;
-        hud.innerHTML = `${liveSeg}Nuqtalar: <b>${points.length}</b> · Uzunlik: <b>${formatDist(totalM)}</b>${lockBadge}`;
-        return;
-      }
-
-      const ring = [...activePts.map(p => [p[1], p[0]]), [activePts[0][1], activePts[0][0]]];
-      const poly = turf.polygon([ring]);
-      const areaM2 = turf.area(poly);
-      const perimM = turf.length(turf.lineString(ring), { units: "meters" });
-      hud.innerHTML =
-        `${liveSeg}📐 Maydon: <b>${areaM2.toFixed(1)} m²</b> (<b>${(areaM2 / 100).toFixed(2)} sotix</b>) · Perimetr: <b>${formatDist(perimM)}</b>${lockBadge}`;
-    }
-
-    function updateLivePreview(targetLatLng) {
-      document.getElementById("coord-readout").textContent =
-        `${targetLatLng.lat.toFixed(5)}, ${targetLatLng.lng.toFixed(5)}`;
-
-      if (isDrawingLocked || points.length === 0) {
-        clearLivePreview();
-        refreshStatsOnly(null);
-        return;
-      }
-
-      const last = points[points.length - 1];
-      const segMeters = turf.distance(
-        turf.point([last[1], last[0]]),
-        turf.point([targetLatLng.lng, targetLatLng.lat]),
-        { units: "meters" }
-      );
-
-      if (liveLine) map.removeLayer(liveLine);
-      liveLine = L.polyline([last, [targetLatLng.lat, targetLatLng.lng]], {
-        color: "#facc15",
-        weight: 2.5,
-        dashArray: "6, 6"
-      }).addTo(map);
-
-      if (livePolygon) { map.removeLayer(livePolygon); livePolygon = null; }
-      if (points.length >= 2) {
-        livePolygon = L.polygon([...points, [targetLatLng.lat, targetLatLng.lng]], {
-          color: "#facc15",
-          weight: 1.5,
-          dashArray: "4, 4",
-          fillColor: "#facc15",
-          fillOpacity: 0.1
-        }).addTo(map);
-      }
-
-      if (liveTooltipMarker) map.removeLayer(liveTooltipMarker);
-      liveTooltipMarker = L.marker([(last[0] + targetLatLng.lat) / 2, (last[1] + targetLatLng.lng) / 2], {
-        interactive: false,
-        icon: L.divIcon({ className: "", html: `<div class="live-tip">📏 ${formatDist(segMeters)}</div>` })
-      }).addTo(map);
-
-      refreshStatsOnly(targetLatLng);
-    }
-
-    function clearLivePreview() {
-      if (liveLine) { map.removeLayer(liveLine); liveLine = null; }
-      if (livePolygon) { map.removeLayer(livePolygon); livePolygon = null; }
-      if (liveTooltipMarker) { map.removeLayer(liveTooltipMarker); liveTooltipMarker = null; }
-    }
-
-    function clearOverlays() {
-      extraAnalysisLayer.clearLayers();
-    }
-
-    // Teng maydonlarga bo'lish (2 qismga binar qidiruv orqali teng maydon)
-    function splitEqualArea() {
-      if (points.length < 3) {
-        alert("Teng maydonlarga bo‘lish uchun kamida 3 ta nuqta belgilang!");
-        return;
-      }
-      extraAnalysisLayer.clearLayers();
-      const ring = [...points.map(p => [p[1], p[0]]), [points[0][1], points[0][0]]];
-      const poly = turf.polygon([ring]);
-      const totalArea = turf.area(poly);
-      const bbox = turf.bbox(poly); // [minX, minY, maxX, maxY]
-
-      let lo = bbox[0], hi = bbox[2];
-      let bestMid = (lo + hi) / 2;
-      let bestLeft = null, bestRight = null;
-
-      for (let iter = 0; iter < 24; iter++) {
-        const mid = (lo + hi) / 2;
-        const leftBox = turf.bboxPolygon([bbox[0], bbox[1] - 0.001, mid, bbox[3] + 0.001]);
-        const rightBox = turf.bboxPolygon([mid, bbox[1] - 0.001, bbox[2], bbox[3] + 0.001]);
-        const leftPart = turf.intersect(poly, leftBox);
-        const rightPart = turf.intersect(poly, rightBox);
-        if (!leftPart || !rightPart) break;
-
-        const leftA = turf.area(leftPart);
-        bestMid = mid;
-        bestLeft = leftPart;
-        bestRight = rightPart;
-
-        if (leftA < totalArea / 2) lo = mid;
-        else hi = mid;
-      }
-
-      if (bestLeft && bestRight) {
-        const a1 = turf.area(bestLeft);
-        const a2 = turf.area(bestRight);
-        L.geoJSON(bestLeft, {
-          style: { color: "#22c55e", weight: 2.5, fillColor: "#22c55e", fillOpacity: 0.25 }
-        }).bindPopup(`<b>1-qism:</b> ${a1.toFixed(1)} m² (${(a1 / 100).toFixed(2)} sotix)`).addTo(extraAnalysisLayer);
-
-        L.geoJSON(bestRight, {
-          style: { color: "#f97316", weight: 2.5, fillColor: "#f97316", fillOpacity: 0.25 }
-        }).bindPopup(`<b>2-qism:</b> ${a2.toFixed(1)} m² (${(a2 / 100).toFixed(2)} sotix)`).addTo(extraAnalysisLayer);
-
-        L.polyline([[bbox[1], bestMid], [bbox[3], bestMid]], {
-          color: "#ffffff", weight: 2, dashArray: "5, 5"
-        }).addTo(extraAnalysisLayer);
-
-        alert(
-          `⚖️ Teng maydonlarga bo‘lish (2 qism):\n\n` +
-          `1-qism: ${a1.toFixed(1)} m² (${(a1 / 100).toFixed(2)} sotix)\n` +
-          `2-qism: ${a2.toFixed(1)} m² (${(a2 / 100).toFixed(2)} sotix)`
-        );
-      } else {
-        alert("Ushbu poligon shaklini teng 2 qismga bo‘lishning imkoni bo‘lmadi.");
-      }
-    }
-
-    // Topologik tekshiruv
-    function runTopologyCheck() {
-      if (points.length < 3) {
-        alert("Topologik tekshiruv uchun kamida 3 ta nuqta belgilang!");
-        return;
-      }
-      const ring = [...points.map(p => [p[1], p[0]]), [points[0][1], points[0][0]]];
-      const poly = turf.polygon([ring]);
-      const kinks = turf.kinks(poly);
-      const sides = getSidesList();
-      const shortSides = sides.filter(s => s.length_m < 1.0);
-
-      const n = points.length;
-      const sharpAngles = [];
-      for (let i = 0; i < n; i++) {
-        const ang = interiorAngleDeg(points[(i - 1 + n) % n], points[i], points[(i + 1) % n]);
-        if (ang < 15) sharpAngles.push(`P${i + 1} (${ang.toFixed(1)}°)`);
-      }
-
-      const issues = [];
-      if (kinks.features.length > 0) issues.push(`❌ O‘z-o‘zini kesish: ${kinks.features.length} ta nuqta`);
-      if (shortSides.length > 0) issues.push(`⚠️ Juda qisqa tomon (<1m): ${shortSides.map(s => s.side).join(", ")}`);
-      if (sharpAngles.length > 0) issues.push(`⚠️ O‘tkir burchak (<15°): ${sharpAngles.join(", ")}`);
-
-      if (issues.length === 0) {
-        alert("🩺 Topologik tekshiruv: ✅ Xatolar aniqlanmadi. Poligon geometriyasi to‘g‘ri.");
-      } else {
-        alert(`🩺 Topologik tekshiruv natijasi:\n\n${issues.join("\n")}`);
-      }
-    }
-
-    function showSidesAndAzimuth() {
-      const sides = getSidesList();
-      if (sides.length === 0) { alert("Kamida 2 ta nuqta belgilang!"); return; }
-      alert(`🧭 Tomonlar va azimut:\n\n${sides.map(s => `${s.side}: ${s.length_m} m | Az: ${s.azimuth_deg}°`).join("\n")}`);
-    }
-
-    function showVerticesAndCentroid() {
-      if (points.length === 0) { alert("Avval 1-nuqtani qo‘ying!"); return; }
-      const vLines = points.map((p, i) => `P${i + 1}: ${p[0]}, ${p[1]}`);
-      const c = getPolygonCentroid();
-      if (c) vLines.push(`\n🎯 Markaz: ${c.lat}, ${c.lon}`);
-      alert(`📍 Koordinatalar:\n\n${vLines.join("\n")}`);
-    }
-
-    function checkRightAngles() {
-      if (points.length < 3) { alert("Kamida 3 ta nuqta belgilang!"); return; }
-      const n = points.length;
-      const report = [];
-      for (let i = 0; i < n; i++) {
-        const ang = interiorAngleDeg(points[(i - 1 + n) % n], points[i], points[(i + 1) % n]);
-        const diff = Math.abs(ang - 90);
-        report.push(`P${i + 1}: ${ang.toFixed(1)}° (${diff <= 2 ? "✅ ~90°" : `⚠️ ${diff.toFixed(1)}° farq`})`);
-      }
-      alert(`📐 90° tekshiruvi:\n\n${report.join("\n")}`);
-    }
-
-    function toggleBuffer(meters) {
-      if (points.length === 0) { alert("Avval 1-nuqtani qo‘ying!"); return; }
-      extraAnalysisLayer.clearLayers();
-      let geom = points.length === 1
-        ? turf.point([points[0][1], points[0][0]])
-        : points.length === 2
-          ? turf.lineString(points.map(p => [p[1], p[0]]))
-          : turf.polygon([[...points.map(p => [p[1], p[0]]), [points[0][1], points[0][0]]]]);
-      const buf = turf.buffer(geom, meters, { units: "meters" });
-      if (buf) {
-        L.geoJSON(buf, {
-          style: { color: "#eab308", weight: 2, dashArray: "5, 5", fillColor: "#eab308", fillOpacity: 0.14 }
-        }).addTo(extraAnalysisLayer);
-      }
-    }
-
-    // Project Manager (localStorage)
     const STORAGE_KEY = "geokadastr_pro_projects_v1";
 
-    function getSavedProjects() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-      catch (e) { return []; }
-    }
+    const LAND_COLORS = {
+      "Sug‘oriladigan yer": "#22c55e",
+      "Lalmi / Yaylov": "#eab308",
+      "Tomorqa / Qurilish": "#38bdf8",
+      "Muhofaza / O‘rmon / Suv": "#f97316"
+    };
 
-    function saveCurrentProject() {
-      if (points.length < 3) {
-        alert("Loyihani saqlash uchun kamida 3 ta nuqta belgilang!");
-        return;
-      }
-      const ring = [...points.map(p => [p[1], p[0]]), [points[0][1], points[0][0]]];
-      const areaM2 = turf.area(turf.polygon([ring]));
-      const objName = (document.getElementById("obj-name-input").value || "").trim() || `Uchastka ${getSavedProjects().length + 1}`;
-      const cadNum = (document.getElementById("cad-number-input").value || "").trim();
+    const YEARS = ["2014", "2016", "2018", "2020", "2022", "2024", "2026"];
+    const BUILD_CURVE = [0.55, 0.62, 0.70, 0.78, 0.86, 0.94, 1.00];
 
-      const projects = getSavedProjects();
-      projects.unshift({
-        id: Date.now(),
-        name: objName,
-        cadastre_number: cadNum,
-        area_m2: Number(areaM2.toFixed(1)),
-        sotix: Number((areaM2 / 100).toFixed(2)),
-        points: [...points],
-        saved_at: new Date().toLocaleString()
-      });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects.slice(0, 25)));
-      renderProjectList();
-      alert(`💾 Loyiha saqlandi: ${objName}`);
-    }
-
-    function loadProject(id) {
-      const proj = getSavedProjects().find(p => p.id === id);
-      if (!proj || !Array.isArray(proj.points)) return;
-      points = proj.points.map(p => [p[0], p[1]]);
-      document.getElementById("obj-name-input").value = proj.name || "";
-      document.getElementById("cad-number-input").value = proj.cadastre_number || "";
-      redrawGeometry();
-      if (points.length > 0) map.setView(points[0], 17);
-      toggleDrawer(false);
-    }
-
-    function deleteProject(id) {
-      const next = getSavedProjects().filter(p => p.id !== id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      renderProjectList();
-    }
-
-    function renderProjectList() {
-      const container = document.getElementById("project-list");
-      if (!container) return;
-      const projects = getSavedProjects();
-      if (projects.length === 0) {
-        container.innerHTML = `<div class="project-card-meta">Hali saqlangan loyihalar yo‘q.</div>`;
-        return;
-      }
-      container.innerHTML = projects.map(p => `
-        <div class="project-card">
-          <div class="project-card-title">${p.name}</div>
-          <div class="project-card-meta">${p.area_m2} m² (${p.sotix} sotix) · ${p.points.length} nuqta</div>
-          <div class="project-card-actions">
-            <button class="btn-blue" onclick="loadProject(${p.id})">Ochish</button>
-            <button class="btn-red" onclick="deleteProject(${p.id})">O‘chirish</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    // PDF texnik hisobot (chop etish / PDF saqlash)
-    function generatePdfReport() {
-      if (points.length < 3) {
-        alert("Hisobot tayyorlash uchun kamida 3 ta nuqta belgilang!");
-        return;
-      }
-      const ring = [...points.map(p => [p[1], p[0]]), [points[0][1], points[0][0]]];
-      const poly = turf.polygon([ring]);
-      const areaM2 = turf.area(poly);
-      const perimM = turf.length(turf.lineString(ring), { units: "meters" });
-      const centroid = getPolygonCentroid();
-      const sides = getSidesList();
-      const objName = (document.getElementById("obj-name-input").value || "GeoKadastr_Pro_Uchastka").trim();
-      const cadNum = (document.getElementById("cad-number-input").value || "Ko‘rsatilmagan").trim();
-      const eraLabel = SATELLITE_ERAS[Number(document.getElementById("era-slider").value)].label;
-
-      const win = window.open("", "_blank");
-      if (!win) {
-        alert("Brauzer yangi oynani blokladi. Pop-up ruxsatini bering.");
-        return;
-      }
-      win.document.write(`
-        <html><head><title>Texnik Hisobot - ${objName}</title>
-        <style>
-          body { font-family: Arial, sans-serif; padding: 24px; color: #111827; }
-          h1 { font-size: 20px; margin-bottom: 6px; }
-          table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-          th, td { border: 1px solid #cbd5e1; padding: 8px; font-size: 13px; text-align: left; }
-          th { background: #f1f5f9; }
-        </style></head><body>
-        <h1>GeoKadastr Pro — Texnik Hisobot</h1>
-        <p><b>Obyekt:</b> ${objName} | <b>Kadastr №:</b> ${cadNum} | <b>Davr:</b> ${eraLabel}</p>
-        <p><b>Maydon:</b> ${areaM2.toFixed(2)} m² (${(areaM2 / 100).toFixed(2)} sotix · ${(areaM2 / 10000).toFixed(4)} ga)</p>
-        <p><b>Perimetr:</b> ${perimM.toFixed(2)} m | <b>Markaz:</b> ${centroid ? `${centroid.lat}, ${centroid.lon}` : "-"}</p>
-        <h3>Tomonlar va azimutlar</h3>
-        <table><tr><th>Tomon</th><th>Uzunlik (m)</th><th>Azimut (°)</th></tr>
-        ${sides.map(s => `<tr><td>${s.side}</td><td>${s.length_m}</td><td>${s.azimuth_deg}°</td></tr>`).join("")}
-        </table>
-        <h3>Nuqtalar koordinatalari</h3>
-        <table><tr><th>Nuqta</th><th>Kenglik (Lat)</th><th>Uzunlik (Lon)</th></tr>
-        ${points.map((p, i) => `<tr><td>P${i + 1}</td><td>${p[0]}</td><td>${p[1]}</td></tr>`).join("")}
-        </table>
-        <script>window.onload = () => window.print();<\/script>
-        </body></html>
-      `);
-      win.document.close();
-    }
-
-    // AI GIS Assistant
-    function runAiAssistant(sendToBot) {
-      const q = (document.getElementById("ai-prompt-input").value || "Uchastka bo‘yicha kadastr va foydalanish tahlilini bering").trim();
-      const out = document.getElementById("ai-output");
-      const eraLabel = SATELLITE_ERAS[Number(document.getElementById("era-slider").value)].label;
-      const centroid = getPolygonCentroid();
-
-      let areaSummary = "Poligon chizilmagan";
-      if (points.length >= 3) {
-        const ring = [...points.map(p => [p[1], p[0]]), [points[0][1], points[0][0]]];
-        const a = turf.area(turf.polygon([ring]));
-        areaSummary = `${a.toFixed(1)} m² (${(a / 100).toFixed(2)} sotix)`;
-      }
-
-      const summary =
-        `Savol: ${q}\n` +
-        `Maydon: ${areaSummary} · Nuqtalar: ${points.length}\n` +
-        `Markaz: ${centroid ? `${centroid.lat}, ${centroid.lon}` : map.getCenter().lat.toFixed(5) + ", " + map.getCenter().lng.toFixed(5)}\n` +
-        `Sun’iy yo‘ldosh davri: ${eraLabel}`;
-
-      out.style.display = "block";
-      out.textContent = summary;
-
-      if (sendToBot && tg) {
-        tg.sendData(JSON.stringify({
-          action: "ai_gis_assistant",
-          question: q,
-          era: eraLabel,
-          centroid: centroid,
-          points: points
-        }));
-      }
-    }
-
-    map.on("click", (e) => addPoint(e.latlng.lat, e.latlng.lng));
-    map.on("mousemove", (e) => updateLivePreview(e.latlng));
-    map.on("move", () => updateLivePreview(map.getCenter()));
-
-    document.getElementById("btn-add-point").addEventListener("click", () => {
-      if (isDrawingLocked) {
-        isDrawingLocked = false;
-        updateLockUI();
-      }
-      const c = map.getCenter();
-      addPoint(c.lat, c.lng);
-    });
-
-    document.getElementById("btn-undo").addEventListener("click", () => {
-      points.pop();
-      clearLivePreview();
-      redrawGeometry();
-      updateLivePreview(map.getCenter());
-    });
-
-    document.getElementById("btn-clear").addEventListener("click", () => {
-      points = [];
-      isDrawingLocked = false;
-      updateLockUI();
-      clearLivePreview();
-      clearOverlays();
-      redrawGeometry();
-    });
-
-    document.getElementById("btn-gps").addEventListener("click", () => {
-      if (!navigator.geolocation) { alert("GPS qo‘llab-quvvatlanmaydi."); return; }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          map.setView([pos.coords.latitude, pos.coords.longitude], 18);
-          if (!isDrawingLocked) addPoint(pos.coords.latitude, pos.coords.longitude);
-        },
-        () => alert("GPS signalini olishning imkoni bo‘lmadi.")
-      );
-    });
-
-    function triggerBrowserDownload(filename, content, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function exportData(format) {
-      if (points.length < 3) {
-        alert("Eksport qilish uchun kamida 3 ta nuqta belgilang!");
-        return;
-      }
-      const ring = [...points.map(p => [p[1], p[0]]), [points[0][1], points[0][0]]];
-      const poly = turf.polygon([ring]);
-      const areaM2 = turf.area(poly);
-      const perimM = turf.length(turf.lineString(ring), { units: "meters" });
-      const cadNum = (document.getElementById("cad-number-input").value || "").trim();
-      const objName = (document.getElementById("obj-name-input").value || "GeoKadastr_Pro_Uchastka").trim();
-      const eraLabel = SATELLITE_ERAS[Number(document.getElementById("era-slider").value)].label;
-      const sides = getSidesList();
-
-      const geojson = {
-        type: "FeatureCollection",
-        features: [{
-          type: "Feature",
-          properties: {
-            name: objName,
-            cadastre_number: cadNum,
-            area_m2: Number(areaM2.toFixed(2)),
-            area_sotix: Number((areaM2 / 100).toFixed(2)),
-            perimeter_m: Number(perimM.toFixed(2)),
-            satellite_era: eraLabel
-          },
-          geometry: { type: "Polygon", coordinates: [ring] }
-        }]
-      };
-
-      const payload = {
-        action: "export_vector",
-        format: format,
-        era: eraLabel,
-        cadastre_number: cadNum,
-        object_name: objName,
-        metrics: {
-          area_m2: Number(areaM2.toFixed(2)),
-          area_sotix: Number((areaM2 / 100).toFixed(2)),
-          area_ha: Number((areaM2 / 10000).toFixed(4)),
-          perimeter_m: Number(perimM.toFixed(2)),
-          points_count: points.length,
-          centroid: getPolygonCentroid(),
-          vertices: points.map((p, idx) => ({ name: `P${idx + 1}`, lat: p[0], lon: p[1] })),
-          sides: sides
-        },
-        geojson: geojson
-      };
-
-      if (tg) {
-        tg.sendData(JSON.stringify(payload));
-      } else if (format === "kml") {
-        const coordsStr = ring.map(c => `${c[0]},${c[1]},0`).join(" ");
-        const kml = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>${objName}</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${coordsStr}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`;
-        triggerBrowserDownload(`${objName}.kml`, kml, "application/vnd.google-earth.kml+xml");
-      } else {
-        triggerBrowserDownload(`${objName}.geojson`, JSON.stringify(geojson, null, 2), "application/geo+json");
-      }
-    }
-
-    changeBaseLayer();
-    renderProjectList();
-  </script>
-</body>
-</html>
+    // Butun O'zbekiston (14 ma'muriy hudud) bo'yicha kadastr va qurilish o'zgarishi ko'rsatkichlari (ga)
+    const UZ_REGIONS_DATA = [
+      { id: "qqr", name: "Qoraqalpog‘iston Resp.", land_type: "Muhofaza / O‘rmon / Suv", area_ha: 166500, build_2026_ha: 4200, build_2014_ha: 2650, source: "uz_admin_boundaries.geojson" },
+      { id: "and", name: "Andijon viloyati", land_type: "Sug‘oriladigan yer", area_ha: 4300, build_2026_ha: 1850, build_2014_ha: 1220, source: "uz_admin_boundaries.geojson" },
+      { id: "bux", name: "Buxoro viloyati", land_type: "Lalmi / Yaylov", area_ha: 40200, build_2026_ha: 2450, build_2014_ha: 1580, source: "uz_admin_boundaries.geojson" },
+      { id: "jiz", name: "Jizzax viloyati", land_type: "Lalmi / Yaylov", area_ha: 21200, build_2026_ha: 1640, build_2014_ha: 1010, source: "uz_admin_boundaries.geojson" },
+      { id: "qash", name: "Qashqadaryo viloyati (Yakkabog‘ / Qarshi)", land_type: "Sug‘oriladigan yer", area_ha: 28570, build_2026_ha: 3120, build_2014_ha: 1940, source: "uz_admin_boundaries.geojson" },
+      { id: "nav", name: "Navoiy viloyati", land_type: "Lalmi / Yaylov", area_ha: 111000, build_2026_ha: 1980, build_2014_ha: 1290, source: "uz_admin_boundaries.geojson" },
+      { id: "nam", name: "Namangan viloyati", land_type: "Sug‘oriladigan yer", area_ha: 7440, build_2026_ha: 2140, build_2014_ha: 1410, source: "uz_admin_boundaries.geojson" },
+      { id: "sam", name: "Samarqand viloyati", land_type: "Sug‘oriladigan yer", area_ha: 16770, build_2026_ha: 3680, build_2014_ha: 2350, source: "uz_admin_boundaries.geojson" },
+      { id: "sur", name: "Surxondaryo viloyati", land_type: "Sug‘oriladigan yer", area_ha: 20100, build_2026_ha: 2290, build_2014_ha: 1460, source: "uz_admin_boundaries.geojson" },
+      { id: "sir", name: "Sirdaryo viloyati", land_type: "Sug‘oriladigan yer", area_ha: 4280, build_2026_ha: 1190, build_2014_ha: 760, source: "uz_admin_boundaries.geojson" },
+      { id: "tosh_v", name: "Toshkent viloyati (Zangiota)", land_type: "Tomorqa / Qurilish", area_ha: 15250, build_2026_ha: 4890, build_2014_ha: 2840, source: "uz_admin_boundaries.geojson" },
+      { id: "farg", name: "Farg‘ona viloyati", land_type: "Sug‘oriladigan yer", area_ha: 6760, build_2026_ha: 2760, build_2014_ha: 1820, source: "uz_admin_boundaries.geojson" },
+      { id: "xor", name: "Xorazm viloyati", land_type: "Sug‘oriladigan yer", area_ha: 6050, build
