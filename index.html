@@ -11,7 +11,11 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-html,body{width:100%;height:100%;background:#0b1120;color:#f8fafc;overflow-y:auto}
+html,body{width:100%;height:100%;background:#0b1120;color:#f8fafc;overflow-y:auto;overflow-x:hidden}
+select,input{max-width:100%;min-width:0;text-overflow:ellipsis}
+.card,.kpi-card,.analytics-bar>div{min-width:0}
+.analytics-bar select.filter-select{width:100%}
+.analytics-bar>div:last-child{width:100%}
 .top-header{padding:10px 12px;background:#0f172a;border-bottom:1px solid rgba(148,163,184,.2)}
 .header-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .brand-title{font-size:16px;font-weight:800;color:#22c55e}
@@ -75,12 +79,12 @@ button:active{transform:scale(.98)}
 #analytics-view{display:none;padding:12px;max-width:1200px;margin:0 auto}
 .notice{background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4);color:#fde68a;border-radius:12px;padding:8px 12px;font-size:12px;margin-bottom:12px;line-height:1.45}
 .analytics-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#0f172a;border:1px solid rgba(56,189,248,.25);border-radius:14px;padding:12px;margin-bottom:12px}
-.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;margin-bottom:12px}
 .kpi-card{background:#0f172a;border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:12px}
 .kpi-label{font-size:11.5px;color:#94a3b8;margin-bottom:3px}
 .kpi-value{font-size:18px;font-weight:800;color:#22d3ee}
 .kpi-sub{font-size:11px;color:#cbd5e1;margin-top:3px}
-.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-bottom:12px}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px;margin-bottom:12px}
 .chart-box{position:relative;height:240px}
 .badge{font-size:11px;background:rgba(56,189,248,.15);color:#38bdf8;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .land-type-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.12);font-size:12px}
