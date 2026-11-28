@@ -10,9 +10,11 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
   <script src="https://unpkg.com/osmtogeojson@3.0.0-beta.5/osmtogeojson.js"></script>
+  <script src="https://unpkg.com/@tmcw/togeojson@5.8.1/dist/togeojson.umd.js"></script>
+  <script src="https://unpkg.com/shpjs@6.1.0/dist/shp.min.js"></script>
   <style>
     body { margin: 0; padding: 0; background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
-    #map { height: 47vh; width: 100%; z-index: 1; }
+    #map { height: 46vh; width: 100%; z-index: 1; }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -20,7 +22,7 @@
   <header class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
     <div>
       <h1 class="text-base font-bold text-emerald-400">GeoKadastr Pro</h1>
-      <p class="text-xs text-slate-400">Poligon chizing va teng bo‘laklarga bo‘ling</p>
+      <p class="text-xs text-slate-400">Poligon chizing, KML/SHP yuklang va bo‘ling</p>
     </div>
     <span id="userBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Mehmon</span>
   </header>
@@ -30,7 +32,7 @@
       id="searchInput"
       type="text"
       placeholder="Hudud yoki manzilni qidiring (mas: Yakkabogʻ, Qarshi)..."
-      class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+      class="flex-1 min-w-[150px] px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
     />
     <button
       id="btnSearch"
@@ -45,8 +47,6 @@
     >
       <option value="esri">🛰 Esri Satellite</option>
       <option value="osm">🗺 OpenStreetMap</option>
-      <option value="carto_light">☀️ Carto Voyager</option>
-      <option value="carto_dark">🌑 Carto Dark</option>
     </select>
   </div>
 
@@ -65,13 +65,17 @@
       </button>
     </div>
 
-    <div class="grid grid-cols-2 gap-2 text-xs font-medium">
-      <button id="btnLocate" type="button" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300">
+    <div class="grid grid-cols-3 gap-2 text-xs font-medium">
+      <button id="btnLocate" type="button" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300">
         📍 Joylashuvim
       </button>
-      <button id="btnBoundaries" type="button" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-700/70 text-sky-300">
-        🗺 Chegaralar (Yoqilgan)
+      <button id="btnBoundaries" type="button" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-700/70 text-sky-300">
+        🗺 Chegaralar
       </button>
+      <button id="btnImportFile" type="button" class="py-2 px-2 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-white">
+        📂 KML / SHP
+      </button>
+      <input id="fileInput" type="file" accept=".kml,.zip,.geojson,.json" class="hidden" />
     </div>
 
     <div class="grid grid-cols-2 gap-3 bg-slate-900 p-3 rounded-xl border border-slate-800">
@@ -99,7 +103,7 @@
         <span class="text-slate-400">Har bir bo‘lak (taxminiy):</span>
         <span id="eachAreaText" class="font-semibold text-sky-400">0 m² (0.00 sotix)</span>
       </div>
-      <p id="statusMsg" class="text-[11px] text-amber-400 pt-1">Xaritada kamida 3 ta nuqta belgilang.</p>
+      <p id="statusMsg" class="text-[11px] text-amber-400 pt-1">Xaritada kamida 3 ta nuqta belgilang yoki KML / ZIP (SHP) yuklang.</p>
     </div>
 
     <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -134,14 +138,6 @@
       osm: L.tileLayer(
         "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
         { maxZoom: 19, attribution: "© OpenStreetMap" }
-      ),
-      carto_light: L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-        { maxZoom: 20, attribution: "© Carto" }
-      ),
-      carto_dark: L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-        { maxZoom: 20, attribution: "© Carto" }
       )
     };
 
@@ -159,10 +155,10 @@
 
       currentBaseLayer.on("tileerror", () => {
         tileErrorCount += 1;
-        if (key === "esri" && tileErrorCount >= 4) {
+        if (key === "esri" && tileErrorCount >= 2) {
           setBasemap("osm");
           const statusEl = document.getElementById("statusMsg");
-          statusEl.textContent = "Esri karolari topilmadi — OpenStreetMap altligiga o‘tildi.";
+          statusEl.textContent = "Esri tasviri topilmadi — OpenStreetMap altligiga o‘tildi.";
           statusEl.className = "text-[11px] text-amber-400 pt-1";
         }
       });
@@ -339,6 +335,99 @@
       }
     }
 
+    function extractPolygonCoordsFromGeoJSON(gj) {
+      const features = gj.type === "FeatureCollection"
+        ? gj.features
+        : gj.type === "Feature"
+          ? [gj]
+          : [{ type: "Feature", geometry: gj }];
+
+      for (const feat of features) {
+        const geom = feat?.geometry;
+        if (!geom) continue;
+
+        if (geom.type === "Polygon" && Array.isArray(geom.coordinates?.[0])) {
+          const ring = geom.coordinates[0];
+          const clean = ring.length > 1 &&
+            ring[0][0] === ring[ring.length - 1][0] &&
+            ring[0][1] === ring[ring.length - 1][1]
+            ? ring.slice(0, -1)
+            : ring;
+          if (clean.length >= 3) {
+            return clean.map(([lon, lat]) => [Number(lon), Number(lat)]);
+          }
+        }
+
+        if (geom.type === "MultiPolygon" && Array.isArray(geom.coordinates?.[0]?.[0])) {
+          const ring = geom.coordinates[0][0];
+          const clean = ring.length > 1 &&
+            ring[0][0] === ring[ring.length - 1][0] &&
+            ring[0][1] === ring[ring.length - 1][1]
+            ? ring.slice(0, -1)
+            : ring;
+          if (clean.length >= 3) {
+            return clean.map(([lon, lat]) => [Number(lon), Number(lat)]);
+          }
+        }
+
+        if (geom.type === "LineString" && Array.isArray(geom.coordinates) && geom.coordinates.length >= 3) {
+          return geom.coordinates.map(([lon, lat]) => [Number(lon), Number(lat)]);
+        }
+      }
+      return null;
+    }
+
+    async function handleImportedFile(file) {
+      const statusEl = document.getElementById("statusMsg");
+      const name = (file.name || "").toLowerCase();
+
+      try {
+        statusEl.textContent = `«${file.name}» o‘qilmoqda...`;
+        statusEl.className = "text-[11px] text-sky-300 pt-1";
+
+        let gj = null;
+
+        if (name.endsWith(".kml")) {
+          const text = await file.text();
+          const xml = new DOMParser().parseFromString(text, "text/xml");
+          gj = toGeoJSON.kml(xml);
+        } else if (name.endsWith(".zip")) {
+          const buf = await file.arrayBuffer();
+          gj = await shp(buf);
+          if (Array.isArray(gj)) gj = gj[0];
+        } else if (name.endsWith(".geojson") || name.endsWith(".json")) {
+          const text = await file.text();
+          gj = JSON.parse(text);
+        } else {
+          statusEl.textContent = "Faqat .kml, .zip (SHP) yoki .geojson fayl yuklang.";
+          statusEl.className = "text-[11px] text-rose-400 pt-1";
+          return;
+        }
+
+        const extracted = extractPolygonCoordsFromGeoJSON(gj);
+        if (!extracted || extracted.length < 3) {
+          statusEl.textContent = "Fayldan kamida 3 nuqtali uchastka poligoni topilmadi.";
+          statusEl.className = "text-[11px] text-rose-400 pt-1";
+          return;
+        }
+
+        points = extracted;
+        redraw();
+
+        const poly = turf.polygon([[...points, points[0]]]);
+        const bbox = turf.bbox(poly);
+        map.fitBounds([[bbox[1], bbox[0]], [bbox[3], bbox[2]]], { padding: [24, 24] });
+        loadAdminBoundaries(true);
+
+        statusEl.textContent = `«${file.name}» yuklandi (${points.length} nuqta).`;
+        statusEl.className = "text-[11px] text-emerald-400 pt-1";
+      } catch (err) {
+        console.error("Fayl o‘qish xatosi:", err);
+        statusEl.textContent = "Faylni o‘qishda xatolik: .kml yoki .zip (.shp+.shx+.dbf) faylni tekshiring.";
+        statusEl.className = "text-[11px] text-rose-400 pt-1";
+      }
+    }
+
     function redraw() {
       markersLayer.clearLayers();
       polygonLayer.clearLayers();
@@ -376,7 +465,7 @@
       } else {
         totalEl.textContent = "0 m² (0.00 sotix)";
         eachEl.textContent = "0 m² (0.00 sotix)";
-        statusEl.textContent = `Yana ${Math.max(0, 3 - points.length)} ta nuqta belgilang.`;
+        statusEl.textContent = `Yana ${Math.max(0, 3 - points.length)} ta nuqta belgilang yoki KML / ZIP yuklang.`;
         statusEl.className = "text-[11px] text-amber-400 pt-1";
       }
     }
@@ -435,11 +524,23 @@
       }
     });
 
+    document.getElementById("btnImportFile").addEventListener("click", () => {
+      document.getElementById("fileInput").click();
+    });
+
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        handleImportedFile(file);
+      }
+      e.target.value = "";
+    });
+
     document.getElementById("partsCount").addEventListener("input", redraw);
 
     document.getElementById("btnSplit").addEventListener("click", () => {
       if (points.length < 3) {
-        alert("Avval kamida 3 ta nuqta bilan uchastka poligonini chizing.");
+        alert("Avval kamida 3 ta nuqta bilan uchastka poligonini chizing yoki KML / ZIP yuklang.");
         return;
       }
       splitsLayer.clearLayers();
