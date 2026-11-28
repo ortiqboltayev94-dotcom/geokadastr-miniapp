@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GeoKadastr Pro · Mini App & GIS Analytics</title>
+  <title>GeoKadastr Pro · Mini App & 8 Yer Toifasi Analytics</title>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -15,7 +15,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { width: 100%; height: 100%; background: #0b1120; color: #f8fafc; overflow-y: auto; }
 
-    /* Yuqori sarlavha va rejim almashtirgich */
     .top-header {
       padding: 10px 12px;
       background: #0f172a;
@@ -30,7 +29,6 @@
     }
     .brand-title { font-size: 16px; font-weight: 800; color: #22c55e; }
     .brand-sub { font-size: 11px; color: #94a3b8; }
-    .header-actions { display: flex; gap: 6px; align-items: center; }
 
     .mode-switch {
       display: grid;
@@ -51,10 +49,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .mode-tab.active {
-      background: #0284c7;
-      color: #ffffff;
-    }
+    .mode-tab.active { background: #0284c7; color: #ffffff; }
 
     .menu-btn {
       background: #1e293b;
@@ -67,11 +62,7 @@
       cursor: pointer;
     }
 
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
+    .search-row { display: flex; gap: 8px; margin-bottom: 8px; }
     .search-row input, .layer-select, .attr-input, .ai-input, select.filter-select {
       background: #1e293b;
       color: #f8fafc;
@@ -84,7 +75,6 @@
     .search-row input { flex: 1; }
     .layer-select { width: 100%; margin-bottom: 4px; }
 
-    /* Yon menyu (Drawer) */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -151,7 +141,6 @@
     .project-card-meta { color: #cbd5e1; font-size: 11px; margin-bottom: 6px; }
     .project-card-actions { display: flex; gap: 6px; }
 
-    /* Xarita */
     .map-wrap {
       position: relative;
       width: 100%;
@@ -202,7 +191,6 @@
       white-space: nowrap;
     }
 
-    /* Boshqaruv va kartochkalar */
     .controls-wrap { padding: 10px 12px 24px; background: #0f172a; }
     .hud-box {
       background: #1e293b;
@@ -307,8 +295,7 @@
       white-space: pre-line;
     }
 
-    /* GIS Analytics Dashboard qismi */
-    #analytics-view { display: none; padding: 12px; max-width: 1180px; margin: 0 auto; }
+    #analytics-view { display: none; padding: 12px; max-width: 1200px; margin: 0 auto; }
     .analytics-bar {
       display: flex;
       flex-wrap: wrap;
@@ -343,7 +330,7 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-    .chart-box { position: relative; height: 235px; }
+    .chart-box { position: relative; height: 240px; }
     .badge {
       font-size: 11px;
       background: rgba(56, 189, 248, 0.15);
@@ -355,12 +342,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       padding: 7px 0;
       border-bottom: 1px solid rgba(148, 163, 184, 0.12);
       font-size: 12px;
     }
     .land-type-row:last-child { border-bottom: none; }
-    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; flex-shrink: 0; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
     th { color: #94a3b8; font-size: 11px; text-transform: uppercase; }
@@ -404,16 +392,14 @@
     <div class="header-bar">
       <div>
         <div class="brand-title">GeoKadastr Pro</div>
-        <div class="brand-sub">Kadastr xarita, tahlil, AI, eksport va Respublika analitikasi</div>
+        <div class="brand-sub">Kadastr xarita, tahlil, AI, eksport va 8 yer toifasi analitikasi</div>
       </div>
-      <div class="header-actions">
-        <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
-      </div>
+      <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
     </div>
 
     <div class="mode-switch">
       <button class="mode-tab active" id="tab-map" onclick="switchView('map')">🗺 Xarita va Kadastr</button>
-      <button class="mode-tab" id="tab-analytics" onclick="switchView('analytics')">📊 O‘zbekiston Analytics</button>
+      <button class="mode-tab" id="tab-analytics" onclick="switchView('analytics')">📊 Yer Toifalari (8)</button>
     </div>
 
     <div id="map-top-tools">
@@ -478,8 +464,21 @@
 
       <div class="card">
         <div class="card-head">
-          <span>🏷 Vektor atributlari</span>
+          <span>🏷 Vektor atributlari va yer toifasi</span>
           <span class="status-pill" id="poly-status-pill">Poligon kutilmoqda</span>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label class="attr-label" for="parcel-land-category">Yer toifasi (8 toifa)</label>
+          <select id="parcel-land-category" class="layer-select">
+            <option value="1. Qishloq xo‘jaligiga mo‘ljallangan yerlar">1. Qishloq xo‘jaligiga mo‘ljallangan yerlar</option>
+            <option value="2. Aholi punktlari yerlari">2. Aholi punktlari yerlari</option>
+            <option value="3. Sanoat, transport, aloqa, mudofaa va boshqa yerlar">3. Sanoat, transport, aloqa, mudofaa va boshqa yerlar</option>
+            <option value="4. Tabiatni muhofaza, sog‘lomlashtirish va rekreatsiya yerlari">4. Tabiatni muhofaza, sog‘lomlashtirish va rekreatsiya yerlari</option>
+            <option value="5. Tarixiy-madaniy ahamiyatga molik yerlar">5. Tarixiy-madaniy ahamiyatga molik yerlar</option>
+            <option value="6. O‘rmon fondi yerlari">6. O‘rmon fondi yerlari</option>
+            <option value="7. Suv fondi yerlari">7. Suv fondi yerlari</option>
+            <option value="8. Zahira yerlar">8. Zahira yerlar</option>
+          </select>
         </div>
         <div class="attr-grid">
           <div>
@@ -508,23 +507,24 @@
     </div>
   </div>
 
-  <!-- 2-REJIM: BUTUN O'ZBEKISTON GIS ANALYTICS DASHBOARD -->
+  <!-- 2-REJIM: 8 YER TOIFASI BO'YICHA ANALYTICS DASHBOARD -->
   <div id="analytics-view">
     <div class="analytics-bar">
       <div>
-        <div style="font-size:15px;font-weight:800;color:#38bdf8;">🇺🇿 Butun O‘zbekiston GIS Analytics</div>
-        <div style="font-size:11.5px;color:#94a3b8;">Hududlar, yer maydonlari, yer turlari va 2014–2026 qurilishlar o‘zgarishi</div>
+        <div style="font-size:15px;font-weight:800;color:#38bdf8;">🏷 8 Yer Toifasi bo‘yicha GIS Analytics</div>
+        <div style="font-size:11.5px;color:#94a3b8;">Yer toifalari kesimida maydonlar, hududlar va 2014–2026 qurilishlar o‘zgarishi</div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <select id="region-filter" class="filter-select" onchange="renderDashboard()">
-          <option value="ALL">Butun O‘zbekiston</option>
-        </select>
-        <select id="land-filter" class="filter-select" onchange="renderDashboard()">
-          <option value="ALL">Barcha yer turlari</option>
-          <option value="Sug‘oriladigan yer">Sug‘oriladigan yer</option>
-          <option value="Lalmi / Yaylov">Lalmi / Yaylov</option>
-          <option value="Tomorqa / Qurilish">Tomorqa / Qurilish</option>
-          <option value="Muhofaza / O‘rmon / Suv">Muhofaza / O‘rmon / Suv</option>
+        <select id="category-filter" class="filter-select" onchange="renderDashboard()">
+          <option value="ALL">Barcha yer toifalari (8)</option>
+          <option value="1. Qishloq xo‘jaligiga mo‘ljallangan yerlar">1. Qishloq xo‘jaligiga mo‘ljallangan yerlar</option>
+          <option value="2. Aholi punktlari yerlari">2. Aholi punktlari yerlari</option>
+          <option value="3. Sanoat, transport, aloqa, mudofaa va boshqa yerlar">3. Sanoat, transport, aloqa, mudofaa va boshqa yerlar</option>
+          <option value="4. Tabiatni muhofaza, sog‘lomlashtirish va rekreatsiya yerlari">4. Tabiatni muhofaza, sog‘lomlashtirish va rekreatsiya yerlari</option>
+          <option value="5. Tarixiy-madaniy ahamiyatga molik yerlar">5. Tarixiy-madaniy ahamiyatga molik yerlar</option>
+          <option value="6. O‘rmon fondi yerlari">6. O‘rmon fondi yerlari</option>
+          <option value="7. Suv fondi yerlari">7. Suv fondi yerlari</option>
+          <option value="8. Zahira yerlar">8. Zahira yerlar</option>
         </select>
         <button class="btn-blue" onclick="exportSummaryJson()">📤 Xulosa JSON</button>
       </div>
@@ -532,35 +532,35 @@
 
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Umumiy yer maydoni</div>
+        <div class="kpi-label">Tanlangan toifa maydoni</div>
         <div class="kpi-value" id="kpi-area-ha">0 ga</div>
         <div class="kpi-sub" id="kpi-area-detail">0 m² · 0 sotix</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Qurilishlar o‘zgarishi (2014→2026)</div>
         <div class="kpi-value" id="kpi-build-growth" style="color:#facc15;">+0%</div>
-        <div class="kpi-sub" id="kpi-build-detail">Qurilish maydoni o‘sishi: +0 ga</div>
+        <div class="kpi-sub" id="kpi-build-detail">Qurilish o‘sishi: +0 ga</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Qamrab olingan hudud / loyihalar</div>
+        <div class="kpi-label">Faol toifalar / obyektlar</div>
         <div class="kpi-value" id="kpi-count">0</div>
-        <div class="kpi-sub" id="kpi-sub-count">14 hudud + saqlangan loyihalar</div>
+        <div class="kpi-sub" id="kpi-sub-count">8 yer toifasi + saqlangan loyihalar</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Ustuvor yer turi</div>
-        <div class="kpi-value" id="kpi-top-land" style="font-size:15px;">—</div>
+        <div class="kpi-label">Eng katta yer toifasi</div>
+        <div class="kpi-value" id="kpi-top-cat" style="font-size:13.5px;">—</div>
         <div class="kpi-sub" id="kpi-top-share">Ulushi: 0%</div>
       </div>
     </div>
 
     <div class="charts-grid">
       <div class="card">
-        <div class="card-head"><span>Yer turlari taqsimoti</span><span class="badge">Gektar (ga)</span></div>
-        <div class="chart-box"><canvas id="landTypeChart"></canvas></div>
+        <div class="card-head"><span>8 yer toifasi ulushi</span><span class="badge">Gektar (ga)</span></div>
+        <div class="chart-box"><canvas id="categoryDoughnutChart"></canvas></div>
       </div>
       <div class="card">
-        <div class="card-head"><span>Hududlar bo‘yicha maydon</span><span class="badge">Gektar (ga)</span></div>
-        <div class="chart-box"><canvas id="regionBarChart"></canvas></div>
+        <div class="card-head"><span>Toifalar bo‘yicha maydon</span><span class="badge">Gektar (ga)</span></div>
+        <div class="chart-box"><canvas id="categoryBarChart"></canvas></div>
       </div>
       <div class="card">
         <div class="card-head"><span>2014–2026 qurilishlar o‘zgarishi</span><span class="badge">Qurilish (ga)</span></div>
@@ -570,22 +570,22 @@
 
     <div class="charts-grid">
       <div class="card">
-        <div class="card-head"><span>Yer turlari tuzilmasi</span><span class="badge">Yer fondi</span></div>
-        <div id="land-type-breakdown"></div>
+        <div class="card-head"><span>8 yer toifasi ko‘rsatkichlari</span><span class="badge">Yer fondi</span></div>
+        <div id="category-breakdown"></div>
       </div>
       <div class="card">
-        <div class="card-head"><span>Hududlar va qurilish o‘zgarishi</span><span class="badge" id="table-count-badge">0 ta</span></div>
+        <div class="card-head"><span>Toifalar tavsifi va qurilish o‘zgarishi</span><span class="badge" id="table-count-badge">8 toifa</span></div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>Hudud / Loyiha</th>
-                <th>Yer turi</th>
+                <th>Yer toifasi</th>
+                <th>Tavsif</th>
                 <th>Maydon</th>
                 <th>Qurilish (2014→2026)</th>
               </tr>
             </thead>
-            <tbody id="regions-tbody"></tbody>
+            <tbody id="category-tbody"></tbody>
           </table>
         </div>
       </div>
@@ -610,7 +610,6 @@
       if (isMap) {
         setTimeout(() => map.invalidateSize(), 80);
       } else {
-        populateRegionSelect();
         renderDashboard();
       }
     }
@@ -715,10 +714,7 @@
 
     function searchCadastreOrCoord() {
       const val = (document.getElementById("cad-search-input").value || "").trim();
-      if (!val) {
-        alert("Kadastr raqami yoki 'lat, lon' koordinata kiriting.");
-        return;
-      }
+      if (!val) { alert("Kadastr raqami yoki 'lat, lon' koordinata kiriting."); return; }
       const nums = val.match(/-?\d+(\.\d+)?/g);
       if (nums && nums.length >= 2) {
         const lat = Number(nums[0]);
@@ -733,11 +729,7 @@
       }
       document.getElementById("cad-number-input").value = val;
       if (tg) {
-        tg.sendData(JSON.stringify({
-          action: "cadastre_lookup",
-          cadastre_number: val,
-          center: map.getCenter()
-        }));
+        tg.sendData(JSON.stringify({ action: "cadastre_lookup", cadastre_number: val, center: map.getCenter() }));
       } else {
         alert(`Kadastr № qidiruvga yuborildi: ${val}`);
       }
@@ -797,10 +789,7 @@
       if (points.length < 3) return null;
       const ring = [...points.map(p => [p[1], p[0]]), [points[0][1], points[0][0]]];
       const c = turf.centroid(turf.polygon([ring]));
-      return {
-        lat: Number(c.geometry.coordinates[1].toFixed(7)),
-        lon: Number(c.geometry.coordinates[0].toFixed(7))
-      };
+      return { lat: Number(c.geometry.coordinates[1].toFixed(7)), lon: Number(c.geometry.coordinates[0].toFixed(7)) };
     }
 
     function getSidesList() {
@@ -835,11 +824,8 @@
 
       points.forEach((pt, idx) => {
         L.circleMarker(pt, {
-          radius: 6,
-          color: "#ffffff",
-          weight: 2,
-          fillColor: idx === 0 ? "#22c55e" : "#0ea5e9",
-          fillOpacity: 1
+          radius: 6, color: "#ffffff", weight: 2,
+          fillColor: idx === 0 ? "#22c55e" : "#0ea5e9", fillOpacity: 1
         }).bindPopup(`<b>P${idx + 1}:</b> ${pt[0]}, ${pt[1]}`).addTo(markersLayer);
 
         if (idx > 0) {
@@ -855,12 +841,7 @@
       if (points.length === 2) {
         fixedPolyline = L.polyline(points, { color: "#38bdf8", weight: 3 }).addTo(map);
       } else if (points.length >= 3) {
-        fixedPolygon = L.polygon(points, {
-          color: "#38bdf8",
-          weight: 3,
-          fillColor: "#0ea5e9",
-          fillOpacity: 0.22
-        }).addTo(map);
+        fixedPolygon = L.polygon(points, { color: "#38bdf8", weight: 3, fillColor: "#0ea5e9", fillOpacity: 0.22 }).addTo(map);
       }
 
       document.getElementById("poly-status-pill").textContent =
@@ -883,14 +864,8 @@
       let liveSeg = "";
       if (!isDrawingLocked && previewLatLng && points.length >= 1) {
         const last = points[points.length - 1];
-        const segMeters = turf.distance(
-          turf.point([last[1], last[0]]),
-          turf.point([previewLatLng.lng, previewLatLng.lat]),
-          { units: "meters" }
-        );
-        const az = normalizeBearing(
-          turf.bearing(turf.point([last[1], last[0]]), turf.point([previewLatLng.lng, previewLatLng.lat]))
-        );
+        const segMeters = turf.distance(turf.point([last[1], last[0]]), turf.point([previewLatLng.lng, previewLatLng.lat]), { units: "meters" });
+        const az = normalizeBearing(turf.bearing(turf.point([last[1], last[0]]), turf.point([previewLatLng.lng, previewLatLng.lat])));
         liveSeg = `📏 Razmer: <b>${formatDist(segMeters)}</b> · Az: <b>${az.toFixed(1)}°</b><br>`;
       }
 
@@ -905,14 +880,11 @@
       const poly = turf.polygon([ring]);
       const areaM2 = turf.area(poly);
       const perimM = turf.length(turf.lineString(ring), { units: "meters" });
-      hud.innerHTML =
-        `${liveSeg}📐 Maydon: <b>${areaM2.toFixed(1)} m²</b> (<b>${(areaM2 / 100).toFixed(2)} sotix</b>) · Perimetr: <b>${formatDist(perimM)}</b>${lockBadge}`;
+      hud.innerHTML = `${liveSeg}📐 Maydon: <b>${areaM2.toFixed(1)} m²</b> (<b>${(areaM2 / 100).toFixed(2)} sotix</b>) · Perimetr: <b>${formatDist(perimM)}</b>${lockBadge}`;
     }
 
     function updateLivePreview(targetLatLng) {
-      document.getElementById("coord-readout").textContent =
-        `${targetLatLng.lat.toFixed(5)}, ${targetLatLng.lng.toFixed(5)}`;
-
+      document.getElementById("coord-readout").textContent = `${targetLatLng.lat.toFixed(5)}, ${targetLatLng.lng.toFixed(5)}`;
       if (isDrawingLocked || points.length === 0) {
         clearLivePreview();
         refreshStatsOnly(null);
@@ -920,27 +892,15 @@
       }
 
       const last = points[points.length - 1];
-      const segMeters = turf.distance(
-        turf.point([last[1], last[0]]),
-        turf.point([targetLatLng.lng, targetLatLng.lat]),
-        { units: "meters" }
-      );
+      const segMeters = turf.distance(turf.point([last[1], last[0]]), turf.point([targetLatLng.lng, targetLatLng.lat]), { units: "meters" });
 
       if (liveLine) map.removeLayer(liveLine);
-      liveLine = L.polyline([last, [targetLatLng.lat, targetLatLng.lng]], {
-        color: "#facc15",
-        weight: 2.5,
-        dashArray: "6, 6"
-      }).addTo(map);
+      liveLine = L.polyline([last, [targetLatLng.lat, targetLatLng.lng]], { color: "#facc15", weight: 2.5, dashArray: "6, 6" }).addTo(map);
 
       if (livePolygon) { map.removeLayer(livePolygon); livePolygon = null; }
       if (points.length >= 2) {
         livePolygon = L.polygon([...points, [targetLatLng.lat, targetLatLng.lng]], {
-          color: "#facc15",
-          weight: 1.5,
-          dashArray: "4, 4",
-          fillColor: "#facc15",
-          fillOpacity: 0.1
+          color: "#facc15", weight: 1.5, dashArray: "4, 4", fillColor: "#facc15", fillOpacity: 0.1
         }).addTo(map);
       }
 
@@ -959,9 +919,7 @@
       if (liveTooltipMarker) { map.removeLayer(liveTooltipMarker); liveTooltipMarker = null; }
     }
 
-    function clearOverlays() {
-      extraAnalysisLayer.clearLayers();
-    }
+    function clearOverlays() { extraAnalysisLayer.clearLayers(); }
 
     function splitEqualArea() {
       if (points.length < 3) { alert("Kamida 3 ta nuqta belgilang!"); return; }
@@ -971,10 +929,7 @@
       const totalArea = turf.area(poly);
       const bbox = turf.bbox(poly);
 
-      let lo = bbox[0], hi = bbox[2];
-      let bestMid = (lo + hi) / 2;
-      let bestLeft = null, bestRight = null;
-
+      let lo = bbox[0], hi = bbox[2], bestMid = (lo + hi) / 2, bestLeft = null, bestRight = null;
       for (let iter = 0; iter < 24; iter++) {
         const mid = (lo + hi) / 2;
         const leftBox = turf.bboxPolygon([bbox[0], bbox[1] - 0.001, mid, bbox[3] + 0.001]);
@@ -982,38 +937,19 @@
         const leftPart = turf.intersect(poly, leftBox);
         const rightPart = turf.intersect(poly, rightBox);
         if (!leftPart || !rightPart) break;
-
         const leftA = turf.area(leftPart);
-        bestMid = mid;
-        bestLeft = leftPart;
-        bestRight = rightPart;
-
-        if (leftA < totalArea / 2) lo = mid;
-        else hi = mid;
+        bestMid = mid; bestLeft = leftPart; bestRight = rightPart;
+        if (leftA < totalArea / 2) lo = mid; else hi = mid;
       }
 
       if (bestLeft && bestRight) {
-        const a1 = turf.area(bestLeft);
-        const a2 = turf.area(bestRight);
-        L.geoJSON(bestLeft, {
-          style: { color: "#22c55e", weight: 2.5, fillColor: "#22c55e", fillOpacity: 0.25 }
-        }).bindPopup(`<b>1-qism:</b> ${a1.toFixed(1)} m² (${(a1 / 100).toFixed(2)} sotix)`).addTo(extraAnalysisLayer);
-
-        L.geoJSON(bestRight, {
-          style: { color: "#f97316", weight: 2.5, fillColor: "#f97316", fillOpacity: 0.25 }
-        }).bindPopup(`<b>2-qism:</b> ${a2.toFixed(1)} m² (${(a2 / 100).toFixed(2)} sotix)`).addTo(extraAnalysisLayer);
-
-        L.polyline([[bbox[1], bestMid], [bbox[3], bestMid]], {
-          color: "#ffffff", weight: 2, dashArray: "5, 5"
-        }).addTo(extraAnalysisLayer);
-
-        alert(
-          `⚖️ Teng maydonlarga bo‘lish (2 qism):\n\n` +
-          `1-qism: ${a1.toFixed(1)} m² (${(a1 / 100).toFixed(2)} sotix)\n` +
-          `2-qism: ${a2.toFixed(1)} m² (${(a2 / 100).toFixed(2)} sotix)`
-        );
-      } else {
-        alert("Ushbu poligon shaklini teng 2 qismga bo‘lishning imkoni bo‘lmadi.");
+        const a1 = turf.area(bestLeft), a2 = turf.area(bestRight);
+        L.geoJSON(bestLeft, { style: { color: "#22c55e", weight: 2.5, fillColor: "#22c55e", fillOpacity: 0.25 } })
+          .bindPopup(`<b>1-qism:</b> ${a1.toFixed(1)} m² (${(a1 / 100).toFixed(2)} sotix)`).addTo(extraAnalysisLayer);
+        L.geoJSON(bestRight, { style: { color: "#f97316", weight: 2.5, fillColor: "#f97316", fillOpacity: 0.25 } })
+          .bindPopup(`<b>2-qism:</b> ${a2.toFixed(1)} m² (${(a2 / 100).toFixed(2)} sotix)`).addTo(extraAnalysisLayer);
+        L.polyline([[bbox[1], bestMid], [bbox[3], bestMid]], { color: "#ffffff", weight: 2, dashArray: "5, 5" }).addTo(extraAnalysisLayer);
+        alert(`⚖️ Teng maydonlarga bo‘lish (2 qism):\n\n1-qism: ${a1.toFixed(1)} m² (${(a1 / 100).toFixed(2)} sotix)\n2-qism: ${a2.toFixed(1)} m² (${(a2 / 100).toFixed(2)} sotix)`);
       }
     }
 
@@ -1024,24 +960,16 @@
       const kinks = turf.kinks(poly);
       const sides = getSidesList();
       const shortSides = sides.filter(s => s.length_m < 1.0);
-
-      const n = points.length;
       const sharpAngles = [];
-      for (let i = 0; i < n; i++) {
-        const ang = interiorAngleDeg(points[(i - 1 + n) % n], points[i], points[(i + 1) % n]);
+      for (let i = 0; i < points.length; i++) {
+        const ang = interiorAngleDeg(points[(i - 1 + points.length) % points.length], points[i], points[(i + 1) % points.length]);
         if (ang < 15) sharpAngles.push(`P${i + 1} (${ang.toFixed(1)}°)`);
       }
-
       const issues = [];
-      if (kinks.features.length > 0) issues.push(`❌ O‘z-o‘zini kesish: ${kinks.features.length} ta nuqta`);
-      if (shortSides.length > 0) issues.push(`⚠️ Juda qisqa tomon (<1m): ${shortSides.map(s => s.side).join(", ")}`);
+      if (kinks.features.length > 0) issues.push(`❌ O‘z-o‘zini kesish: ${kinks.features.length} ta`);
+      if (shortSides.length > 0) issues.push(`⚠️ Qisqa tomon (<1m): ${shortSides.map(s => s.side).join(", ")}`);
       if (sharpAngles.length > 0) issues.push(`⚠️ O‘tkir burchak (<15°): ${sharpAngles.join(", ")}`);
-
-      if (issues.length === 0) {
-        alert("🩺 Topologik tekshiruv: ✅ Xatolar aniqlanmadi. Poligon geometriyasi to‘g‘ri.");
-      } else {
-        alert(`🩺 Topologik tekshiruv natijasi:\n\n${issues.join("\n")}`);
-      }
+      alert(issues.length === 0 ? "🩺 Topologik tekshiruv: ✅ Xatolar aniqlanmadi." : `🩺 Topologik tekshiruv:\n\n${issues.join("\n")}`);
     }
 
     function showSidesAndAzimuth() {
@@ -1060,10 +988,9 @@
 
     function checkRightAngles() {
       if (points.length < 3) { alert("Kamida 3 ta nuqta belgilang!"); return; }
-      const n = points.length;
       const report = [];
-      for (let i = 0; i < n; i++) {
-        const ang = interiorAngleDeg(points[(i - 1 + n) % n], points[i], points[(i + 1) % n]);
+      for (let i = 0; i < points.length; i++) {
+        const ang = interiorAngleDeg(points[(i - 1 + points.length) % points.length], points[i], points[(i + 1) % points.length]);
         const diff = Math.abs(ang - 90);
         report.push(`P${i + 1}: ${ang.toFixed(1)}° (${diff <= 2 ? "✅ ~90°" : `⚠️ ${diff.toFixed(1)}° farq`})`);
       }
@@ -1073,16 +1000,14 @@
     function toggleBuffer(meters) {
       if (points.length === 0) { alert("Avval 1-nuqtani qo‘ying!"); return; }
       extraAnalysisLayer.clearLayers();
-      let geom = points.length === 1
+      const geom = points.length === 1
         ? turf.point([points[0][1], points[0][0]])
         : points.length === 2
           ? turf.lineString(points.map(p => [p[1], p[0]]))
           : turf.polygon([[...points.map(p => [p[1], p[0]]), [points[0][1], points[0][0]]]]);
       const buf = turf.buffer(geom, meters, { units: "meters" });
       if (buf) {
-        L.geoJSON(buf, {
-          style: { color: "#eab308", weight: 2, dashArray: "5, 5", fillColor: "#eab308", fillOpacity: 0.14 }
-        }).addTo(extraAnalysisLayer);
+        L.geoJSON(buf, { style: { color: "#eab308", weight: 2, dashArray: "5, 5", fillColor: "#eab308", fillOpacity: 0.14 } }).addTo(extraAnalysisLayer);
       }
     }
 
@@ -1099,12 +1024,14 @@
       const areaM2 = turf.area(turf.polygon([ring]));
       const objName = (document.getElementById("obj-name-input").value || "").trim() || `Uchastka ${getSavedProjects().length + 1}`;
       const cadNum = (document.getElementById("cad-number-input").value || "").trim();
+      const landCategory = document.getElementById("parcel-land-category").value;
 
       const projects = getSavedProjects();
       projects.unshift({
         id: Date.now(),
         name: objName,
         cadastre_number: cadNum,
+        land_category: landCategory,
         area_m2: Number(areaM2.toFixed(1)),
         sotix: Number((areaM2 / 100).toFixed(2)),
         points: [...points],
@@ -1112,7 +1039,7 @@
       });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(projects.slice(0, 25)));
       renderProjectList();
-      alert(`💾 Loyiha saqlandi: ${objName}`);
+      alert(`💾 Loyiha saqlandi: ${objName} (${landCategory})`);
     }
 
     function loadProject(id) {
@@ -1121,6 +1048,7 @@
       points = proj.points.map(p => [p[0], p[1]]);
       document.getElementById("obj-name-input").value = proj.name || "";
       document.getElementById("cad-number-input").value = proj.cadastre_number || "";
+      if (proj.land_category) document.getElementById("parcel-land-category").value = proj.land_category;
       redrawGeometry();
       if (points.length > 0) map.setView(points[0], 17);
       toggleDrawer(false);
@@ -1144,7 +1072,7 @@
       container.innerHTML = projects.map(p => `
         <div class="project-card">
           <div class="project-card-title">${p.name}</div>
-          <div class="project-card-meta">${p.area_m2} m² (${p.sotix} sotix) · ${p.points.length} nuqta</div>
+          <div class="project-card-meta">${p.land_category || "Yer toifasi"} · ${p.area_m2} m² (${p.sotix} sotix)</div>
           <div class="project-card-actions">
             <button class="btn-blue" onclick="loadProject(${p.id})">Ochish</button>
             <button class="btn-red" onclick="deleteProject(${p.id})">O‘chirish</button>
@@ -1163,41 +1091,32 @@
       const sides = getSidesList();
       const objName = (document.getElementById("obj-name-input").value || "GeoKadastr_Pro_Uchastka").trim();
       const cadNum = (document.getElementById("cad-number-input").value || "Ko‘rsatilmagan").trim();
+      const landCategory = document.getElementById("parcel-land-category").value;
       const eraLabel = SATELLITE_ERAS[Number(document.getElementById("era-slider").value)].label;
 
       const win = window.open("", "_blank");
       if (!win) { alert("Pop-up oynani blokladi. Ruxsat bering."); return; }
       win.document.write(`
         <html><head><title>Texnik Hisobot - ${objName}</title>
-        <style>
-          body { font-family: Arial, sans-serif; padding: 24px; color: #111827; }
-          h1 { font-size: 20px; margin-bottom: 6px; }
-          table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-          th, td { border: 1px solid #cbd5e1; padding: 8px; font-size: 13px; text-align: left; }
-          th { background: #f1f5f9; }
-        </style></head><body>
+        <style>body{font-family:Arial,sans-serif;padding:24px;color:#111827;}h1{font-size:20px;margin-bottom:6px;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #cbd5e1;padding:8px;font-size:13px;text-align:left;}th{background:#f1f5f9;}</style></head><body>
         <h1>GeoKadastr Pro — Texnik Hisobot</h1>
-        <p><b>Obyekt:</b> ${objName} | <b>Kadastr №:</b> ${cadNum} | <b>Davr:</b> ${eraLabel}</p>
-        <p><b>Maydon:</b> ${areaM2.toFixed(2)} m² (${(areaM2 / 100).toFixed(2)} sotix · ${(areaM2 / 10000).toFixed(4)} ga)</p>
+        <p><b>Obyekt:</b> ${objName} | <b>Kadastr №:</b> ${cadNum} | <b>Yer toifasi:</b> ${landCategory}</p>
+        <p><b>Davr:</b> ${eraLabel} | <b>Maydon:</b> ${areaM2.toFixed(2)} m² (${(areaM2 / 100).toFixed(2)} sotix · ${(areaM2 / 10000).toFixed(4)} ga)</p>
         <p><b>Perimetr:</b> ${perimM.toFixed(2)} m | <b>Markaz:</b> ${centroid ? `${centroid.lat}, ${centroid.lon}` : "-"}</p>
         <h3>Tomonlar va azimutlar</h3>
-        <table><tr><th>Tomon</th><th>Uzunlik (m)</th><th>Azimut (°)</th></tr>
-        ${sides.map(s => `<tr><td>${s.side}</td><td>${s.length_m}</td><td>${s.azimuth_deg}°</td></tr>`).join("")}
-        </table>
+        <table><tr><th>Tomon</th><th>Uzunlik (m)</th><th>Azimut (°)</th></tr>${sides.map(s => `<tr><td>${s.side}</td><td>${s.length_m}</td><td>${s.azimuth_deg}°</td></tr>`).join("")}</table>
         <h3>Nuqtalar koordinatalari</h3>
-        <table><tr><th>Nuqta</th><th>Kenglik (Lat)</th><th>Uzunlik (Lon)</th></tr>
-        ${points.map((p, i) => `<tr><td>P${i + 1}</td><td>${p[0]}</td><td>${p[1]}</td></tr>`).join("")}
-        </table>
-        <script>window.onload = () => window.print();<\/script>
-        </body></html>
+        <table><tr><th>Nuqta</th><th>Kenglik (Lat)</th><th>Uzunlik (Lon)</th></tr>${points.map((p, i) => `<tr><td>P${i + 1}</td><td>${p[0]}</td><td>${p[1]}</td></tr>`).join("")}</table>
+        <script>window.onload = () => window.print();<\/script></body></html>
       `);
       win.document.close();
     }
 
     function runAiAssistant(sendToBot) {
-      const q = (document.getElementById("ai-prompt-input").value || "Uchastka bo‘yicha kadastr va qurilish o‘zgarishi tahlilini bering").trim();
+      const q = (document.getElementById("ai-prompt-input").value || "Yer toifasi va qurilish o‘zgarishi bo‘yicha tahlil bering").trim();
       const out = document.getElementById("ai-output");
       const eraLabel = SATELLITE_ERAS[Number(document.getElementById("era-slider").value)].label;
+      const landCategory = document.getElementById("parcel-land-category").value;
       const centroid = getPolygonCentroid();
 
       let areaSummary = "Poligon chizilmagan";
@@ -1207,23 +1126,12 @@
         areaSummary = `${a.toFixed(1)} m² (${(a / 100).toFixed(2)} sotix)`;
       }
 
-      const summary =
-        `Savol: ${q}\n` +
-        `Maydon: ${areaSummary} · Nuqtalar: ${points.length}\n` +
-        `Markaz: ${centroid ? `${centroid.lat}, ${centroid.lon}` : map.getCenter().lat.toFixed(5) + ", " + map.getCenter().lng.toFixed(5)}\n` +
-        `Sun’iy yo‘ldosh davri: ${eraLabel}`;
-
+      const summary = `Savol: ${q}\nYer toifasi: ${landCategory}\nMaydon: ${areaSummary} · Nuqtalar: ${points.length}\nMarkaz: ${centroid ? `${centroid.lat}, ${centroid.lon}` : map.getCenter().lat.toFixed(5) + ", " + map.getCenter().lng.toFixed(5)}\nDavr: ${eraLabel}`;
       out.style.display = "block";
       out.textContent = summary;
 
       if (sendToBot && tg) {
-        tg.sendData(JSON.stringify({
-          action: "ai_gis_assistant",
-          question: q,
-          era: eraLabel,
-          centroid: centroid,
-          points: points
-        }));
+        tg.sendData(JSON.stringify({ action: "ai_gis_assistant", question: q, land_category: landCategory, era: eraLabel, centroid, points }));
       }
     }
 
@@ -1256,10 +1164,7 @@
     document.getElementById("btn-gps").addEventListener("click", () => {
       if (!navigator.geolocation) { alert("GPS qo‘llab-quvvatlanmaydi."); return; }
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          map.setView([pos.coords.latitude, pos.coords.longitude], 18);
-          if (!isDrawingLocked) addPoint(pos.coords.latitude, pos.coords.longitude);
-        },
+        (pos) => { map.setView([pos.coords.latitude, pos.coords.longitude], 18); if (!isDrawingLocked) addPoint(pos.coords.latitude, pos.coords.longitude); },
         () => alert("GPS signalini olishning imkoni bo‘lmadi.")
       );
     });
@@ -1268,9 +1173,7 @@
       const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
+      a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
     }
 
@@ -1282,8 +1185,8 @@
       const perimM = turf.length(turf.lineString(ring), { units: "meters" });
       const cadNum = (document.getElementById("cad-number-input").value || "").trim();
       const objName = (document.getElementById("obj-name-input").value || "GeoKadastr_Pro_Uchastka").trim();
+      const landCategory = document.getElementById("parcel-land-category").value;
       const eraLabel = SATELLITE_ERAS[Number(document.getElementById("era-slider").value)].label;
-      const sides = getSidesList();
 
       const geojson = {
         type: "FeatureCollection",
@@ -1292,6 +1195,7 @@
           properties: {
             name: objName,
             cadastre_number: cadNum,
+            land_category: landCategory,
             area_m2: Number(areaM2.toFixed(2)),
             area_sotix: Number((areaM2 / 100).toFixed(2)),
             perimeter_m: Number(perimM.toFixed(2)),
@@ -1303,10 +1207,11 @@
 
       const payload = {
         action: "export_vector",
-        format: format,
+        format,
         era: eraLabel,
         cadastre_number: cadNum,
         object_name: objName,
+        land_category: landCategory,
         metrics: {
           area_m2: Number(areaM2.toFixed(2)),
           area_sotix: Number((areaM2 / 100).toFixed(2)),
@@ -1315,9 +1220,9 @@
           points_count: points.length,
           centroid: getPolygonCentroid(),
           vertices: points.map((p, idx) => ({ name: `P${idx + 1}`, lat: p[0], lon: p[1] })),
-          sides: sides
+          sides: getSidesList()
         },
-        geojson: geojson
+        geojson
       };
 
       if (tg) {
@@ -1331,135 +1236,155 @@
       }
     }
 
-    // --- BUTUN O'ZBEKISTON GIS ANALYTICS ---
-    const LAND_COLORS = {
-      "Sug‘oriladigan yer": "#22c55e",
-      "Lalmi / Yaylov": "#eab308",
-      "Tomorqa / Qurilish": "#38bdf8",
-      "Muhofaza / O‘rmon / Suv": "#f97316"
-    };
+    // --- 8 YER TOIFASI BO'YICHA ANALYTICS ---
+    const EIGHT_LAND_CATEGORIES = [
+      {
+        name: "1. Qishloq xo‘jaligiga mo‘ljallangan yerlar",
+        short: "1. Qishloq xo‘jaligi",
+        desc: "Qishloq xo‘jaligi ehtiyojlari va shu maqsadlar uchun mo‘ljallangan yerlar",
+        color: "#22c55e",
+        area_ha: 24600,
+        build_2026_ha: 2650,
+        build_2014_ha: 1640
+      },
+      {
+        name: "2. Aholi punktlari yerlari",
+        short: "2. Aholi punktlari",
+        desc: "Shaharlar va qishloqlar chegara chizig‘i ichidagi yerlar",
+        color: "#38bdf8",
+        area_ha: 14800,
+        build_2026_ha: 6420,
+        build_2014_ha: 3890
+      },
+      {
+        name: "3. Sanoat, transport, aloqa, mudofaa va boshqa yerlar",
+        short: "3. Sanoat / Transport",
+        desc: "Sanoat, transport, aloqa, mudofaa va boshqa maqsadlarda berilgan yerlar",
+        color: "#a855f7",
+        area_ha: 9200,
+        build_2026_ha: 2840,
+        build_2014_ha: 1790
+      },
+      {
+        name: "4. Tabiatni muhofaza, sog‘lomlashtirish va rekreatsiya yerlari",
+        short: "4. Muhofaza / Rekreatsiya",
+        desc: "Alohida muhofaza etiladigan, davolash, dam olish va turizm yerlari",
+        color: "#14b8a6",
+        area_ha: 18400,
+        build_2026_ha: 590,
+        build_2014_ha: 380
+      },
+      {
+        name: "5. Tarixiy-madaniy ahamiyatga molik yerlar",
+        short: "5. Tarixiy-madaniy",
+        desc: "Tarixiy-madaniy yodgorliklar joylashgan yerlar",
+        color: "#f59e0b",
+        area_ha: 2150,
+        build_2026_ha: 145,
+        build_2014_ha: 105
+      },
+      {
+        name: "6. O‘rmon fondi yerlari",
+        short: "6. O‘rmon fondi",
+        desc: "O‘rmon bilan qoplangan yoki o‘rmon xo‘jaligi ehtiyojlari uchun berilgan yerlar",
+        color: "#84cc16",
+        area_ha: 112500,
+        build_2026_ha: 430,
+        build_2014_ha: 280
+      },
+      {
+        name: "7. Suv fondi yerlari",
+        short: "7. Suv fondi",
+        desc: "Suv havzalari, gidrotexnika va suv xo‘jaligi inshootlari egallagan yerlar",
+        color: "#0ea5e9",
+        area_ha: 16900,
+        build_2026_ha: 310,
+        build_2014_ha: 215
+      },
+      {
+        name: "8. Zahira yerlar",
+        short: "8. Zahira yerlar",
+        desc: "Egalikka, foydalanishga, ijaraga yoki mulkka berilmagan yerlar",
+        color: "#f97316",
+        area_ha: 64300,
+        build_2026_ha: 780,
+        build_2014_ha: 490
+      }
+    ];
+
     const YEARS = ["2014", "2016", "2018", "2020", "2022", "2024", "2026"];
     const BUILD_CURVE = [0.55, 0.62, 0.70, 0.78, 0.86, 0.94, 1.00];
 
-    const UZ_REGIONS_DATA = [
-      { id: "qqr", name: "Qoraqalpog‘iston Resp.", land_type: "Muhofaza / O‘rmon / Suv", area_ha: 166500, build_2026_ha: 4200, build_2014_ha: 2650 },
-      { id: "and", name: "Andijon viloyati", land_type: "Sug‘oriladigan yer", area_ha: 4300, build_2026_ha: 1850, build_2014_ha: 1220 },
-      { id: "bux", name: "Buxoro viloyati", land_type: "Lalmi / Yaylov", area_ha: 40200, build_2026_ha: 2450, build_2014_ha: 1580 },
-      { id: "jiz", name: "Jizzax viloyati", land_type: "Lalmi / Yaylov", area_ha: 21200, build_2026_ha: 1640, build_2014_ha: 1010 },
-      { id: "qash", name: "Qashqadaryo viloyati", land_type: "Sug‘oriladigan yer", area_ha: 28570, build_2026_ha: 3120, build_2014_ha: 1940 },
-      { id: "nav", name: "Navoiy viloyati", land_type: "Lalmi / Yaylov", area_ha: 111000, build_2026_ha: 1980, build_2014_ha: 1290 },
-      { id: "nam", name: "Namangan viloyati", land_type: "Sug‘oriladigan yer", area_ha: 7440, build_2026_ha: 2140, build_2014_ha: 1410 },
-      { id: "sam", name: "Samarqand viloyati", land_type: "Sug‘oriladigan yer", area_ha: 16770, build_2026_ha: 3680, build_2014_ha: 2350 },
-      { id: "sur", name: "Surxondaryo viloyati", land_type: "Sug‘oriladigan yer", area_ha: 20100, build_2026_ha: 2290, build_2014_ha: 1460 },
-      { id: "sir", name: "Sirdaryo viloyati", land_type: "Sug‘oriladigan yer", area_ha: 4280, build_2026_ha: 1190, build_2014_ha: 760 },
-      { id: "tosh_v", name: "Toshkent viloyati", land_type: "Tomorqa / Qurilish", area_ha: 15250, build_2026_ha: 4890, build_2014_ha: 2840 },
-      { id: "farg", name: "Farg‘ona viloyati", land_type: "Sug‘oriladigan yer", area_ha: 6760, build_2026_ha: 2760, build_2014_ha: 1820 },
-      { id: "xor", name: "Xorazm viloyati", land_type: "Sug‘oriladigan yer", area_ha: 6050, build_2026_ha: 1520, build_2014_ha: 1020 },
-      { id: "tosh_sh", name: "Toshkent shahri", land_type: "Tomorqa / Qurilish", area_ha: 438, build_2026_ha: 395, build_2014_ha: 265 }
-    ];
+    let doughnutChart = null, barChart = null, constructionChart = null;
 
-    function getAllAnalyticsItems() {
-      const saved = getSavedProjects().map((p, idx) => {
-        const areaM2 = Number(p.area_m2 || (p.sotix ? p.sotix * 100 : 0));
-        const areaHa = areaM2 > 0 ? Number((areaM2 / 10000).toFixed(4)) : 0.1;
-        const b26 = Number((areaHa * 0.35).toFixed(4));
-        const b14 = Number((b26 * 0.55).toFixed(4));
-        return {
-          id: `user-${p.id || idx}`,
-          name: `Loyiha: ${p.name || `Uchastka ${idx + 1}`}`,
-          land_type: "Tomorqa / Qurilish",
-          area_ha: areaHa,
-          build_2026_ha: b26,
-          build_2014_ha: b14
-        };
+    function getCategoriesWithProjects() {
+      const base = EIGHT_LAND_CATEGORIES.map(c => ({ ...c }));
+      getSavedProjects().forEach(p => {
+        const areaHa = Number(p.area_m2 || (p.sotix ? p.sotix * 100 : 0)) / 10000;
+        if (areaHa <= 0) return;
+        const target = base.find(x => x.name === p.land_category) || base[1];
+        target.area_ha = Number((target.area_ha + areaHa).toFixed(4));
+        target.build_2026_ha = Number((target.build_2026_ha + areaHa * 0.3).toFixed(4));
+        target.build_2014_ha = Number((target.build_2014_ha + areaHa * 0.18).toFixed(4));
       });
-      return [...UZ_REGIONS_DATA, ...saved];
+      return base;
     }
-
-    function populateRegionSelect() {
-      const all = getAllAnalyticsItems();
-      const sel = document.getElementById("region-filter");
-      const prev = sel.value;
-      sel.innerHTML = `<option value="ALL">Butun O‘zbekiston (${all.length})</option>`;
-      all.forEach(item => {
-        const opt = document.createElement("option");
-        opt.value = item.id;
-        opt.textContent = item.name;
-        sel.appendChild(opt);
-      });
-      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
-    }
-
-    let landChart = null, barChart = null, constructionChart = null;
 
     function renderDashboard() {
-      const all = getAllAnalyticsItems();
-      const regId = document.getElementById("region-filter").value;
-      const landType = document.getElementById("land-filter").value;
+      const allCats = getCategoriesWithProjects();
+      const selectedCat = document.getElementById("category-filter").value;
+      const items = selectedCat === "ALL" ? allCats : allCats.filter(x => x.name === selectedCat);
 
-      const items = all.filter(x => (regId === "ALL" || x.id === regId) && (landType === "ALL" || x.land_type === landType));
       const totalHa = items.reduce((s, x) => s + Number(x.area_ha || 0), 0);
       const totalB26 = items.reduce((s, x) => s + Number(x.build_2026_ha || 0), 0);
       const totalB14 = items.reduce((s, x) => s + Number(x.build_2014_ha || 0), 0);
       const diffB = totalB26 - totalB14;
       const growthPct = totalB14 > 0 ? ((diffB / totalB14) * 100).toFixed(1) : "0.0";
 
-      const byLand = {};
-      Object.keys(LAND_COLORS).forEach(k => { byLand[k] = 0; });
-      items.forEach(x => {
-        const k = byLand[x.land_type] !== undefined ? x.land_type : "Tomorqa / Qurilish";
-        byLand[k] += Number(x.area_ha || 0);
-      });
-
-      let topLand = "—", topVal = 0;
-      Object.entries(byLand).forEach(([k, v]) => { if (v > topVal) { topVal = v; topLand = k; } });
+      let topCat = "—", topVal = 0;
+      items.forEach(x => { if (x.area_ha > topVal) { topVal = x.area_ha; topCat = x.short; } });
       const topShare = totalHa > 0 ? ((topVal / totalHa) * 100).toFixed(1) : "0.0";
 
       document.getElementById("kpi-area-ha").textContent = `${totalHa.toLocaleString(undefined, { maximumFractionDigits: 2 })} ga`;
       document.getElementById("kpi-area-detail").textContent = `${Math.round(totalHa * 10000).toLocaleString()} m² · ${Math.round(totalHa * 100).toLocaleString()} sotix`;
       document.getElementById("kpi-build-growth").textContent = `+${growthPct}%`;
       document.getElementById("kpi-build-detail").textContent = `Qurilish o‘sishi: +${diffB.toLocaleString(undefined, { maximumFractionDigits: 1 })} ga`;
-      document.getElementById("kpi-count").textContent = String(items.length);
-      document.getElementById("kpi-sub-count").textContent = `14 hudud + ${getSavedProjects().length} ta loyiha`;
-      document.getElementById("kpi-top-land").textContent = topVal > 0 ? topLand : "—";
+      document.getElementById("kpi-count").textContent = `${items.length} / 8`;
+      document.getElementById("kpi-sub-count").textContent = `Saqlangan loyihalar: ${getSavedProjects().length} ta`;
+      document.getElementById("kpi-top-cat").textContent = topVal > 0 ? topCat : "—";
       document.getElementById("kpi-top-share").textContent = `Ulushi: ${topShare}%`;
 
-      document.getElementById("land-type-breakdown").innerHTML = Object.entries(byLand).map(([k, v]) => {
-        const pct = totalHa > 0 ? ((v / totalHa) * 100).toFixed(1) : "0.0";
-        return `<div class="land-type-row"><div><span class="dot" style="background:${LAND_COLORS[k]}"></span>${k}</div><div><b>${v.toLocaleString(undefined, { maximumFractionDigits: 1 })} ga</b> (${pct}%)</div></div>`;
+      document.getElementById("category-breakdown").innerHTML = items.map(x => {
+        const pct = totalHa > 0 ? ((x.area_ha / totalHa) * 100).toFixed(1) : "0.0";
+        return `<div class="land-type-row"><div><span class="dot" style="background:${x.color}"></span>${x.name}</div><div><b>${x.area_ha.toLocaleString(undefined, { maximumFractionDigits: 1 })} ga</b> (${pct}%)</div></div>`;
       }).join("");
 
-      document.getElementById("table-count-badge").textContent = `${items.length} ta`;
-      document.getElementById("regions-tbody").innerHTML = items.length
-        ? items.map(x => {
-            const b26 = Number(x.build_2026_ha || 0);
-            const b14 = Number(x.build_2014_ha || 0);
-            const pct = b14 > 0 ? (((b26 - b14) / b14) * 100).toFixed(0) : "0";
-            return `<tr><td><b>${x.name}</b></td><td><span class="tag">${x.land_type}</span></td><td>${Number(x.area_ha || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })} ga</td><td><span class="growth-pill">+${pct}% (+${(b26 - b14).toFixed(1)} ga)</span></td></tr>`;
-          }).join("")
-        : `<tr><td colspan="4" style="color:#94a3b8;">Ma’lumot topilmadi.</td></tr>`;
+      document.getElementById("table-count-badge").textContent = `${items.length} toifa`;
+      document.getElementById("category-tbody").innerHTML = items.map(x => {
+        const pct = x.build_2014_ha > 0 ? (((x.build_2026_ha - x.build_2014_ha) / x.build_2014_ha) * 100).toFixed(0) : "0";
+        return `<tr><td><b>${x.name}</b></td><td style="color:#cbd5e1;">${x.desc}</td><td>${x.area_ha.toLocaleString(undefined, { maximumFractionDigits: 2 })} ga</td><td><span class="growth-pill">+${pct}% (+${(x.build_2026_ha - x.build_2014_ha).toFixed(1)} ga)</span></td></tr>`;
+      }).join("");
 
-      if (landChart) landChart.destroy();
-      landChart = new Chart(document.getElementById("landTypeChart"), {
+      if (doughnutChart) doughnutChart.destroy();
+      doughnutChart = new Chart(document.getElementById("categoryDoughnutChart"), {
         type: "doughnut",
         data: {
-          labels: Object.keys(byLand),
-          datasets: [{ data: Object.values(byLand).map(v => Number(v.toFixed(2))), backgroundColor: Object.values(LAND_COLORS), borderWidth: 0 }]
+          labels: items.map(x => x.short),
+          datasets: [{ data: items.map(x => Number(x.area_ha.toFixed(2))), backgroundColor: items.map(x => x.color), borderWidth: 0 }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#e2e8f0", boxWidth: 12 } } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#e2e8f0", boxWidth: 10, font: { size: 10.5 } } } } }
       });
 
-      const topBar = [...items].sort((a, b) => b.area_ha - a.area_ha).slice(0, 10);
       if (barChart) barChart.destroy();
-      barChart = new Chart(document.getElementById("regionBarChart"), {
+      barChart = new Chart(document.getElementById("categoryBarChart"), {
         type: "bar",
         data: {
-          labels: topBar.map(x => x.name.replace(" viloyati", "").slice(0, 14)),
-          datasets: [{ label: "Maydon (ga)", data: topBar.map(x => Number(x.area_ha.toFixed(2))), backgroundColor: "#0284c7", borderRadius: 6 }]
+          labels: items.map(x => x.short),
+          datasets: [{ label: "Maydon (ga)", data: items.map(x => Number(x.area_ha.toFixed(2))), backgroundColor: "#0284c7", borderRadius: 6 }]
         },
         options: {
           responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
-          scales: { x: { ticks: { color: "#cbd5e1" }, grid: { display: false } }, y: { ticks: { color: "#cbd5e1" }, grid: { color: "rgba(148,163,184,0.12)" } } }
+          scales: { x: { ticks: { color: "#cbd5e1", font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: "#cbd5e1" }, grid: { color: "rgba(148,163,184,0.12)" } } }
         }
       });
 
@@ -1485,13 +1410,12 @@
     }
 
     function exportSummaryJson() {
-      const all = getAllAnalyticsItems();
-      const regId = document.getElementById("region-filter").value;
-      const landType = document.getElementById("land-filter").value;
-      const items = all.filter(x => (regId === "ALL" || x.id === regId) && (landType === "ALL" || x.land_type === landType));
+      const allCats = getCategoriesWithProjects();
+      const selectedCat = document.getElementById("category-filter").value;
+      const items = selectedCat === "ALL" ? allCats : allCats.filter(x => x.name === selectedCat);
       triggerBrowserDownload(
-        "uzbekistan_geokadastr_full_summary.json",
-        JSON.stringify({ exported_at: new Date().toISOString(), count: items.length, items }, null, 2),
+        "geokadastr_8_yer_toifasi_analytics.json",
+        JSON.stringify({ exported_at: new Date().toISOString(), categories_count: items.length, items }, null, 2),
         "application/json"
       );
     }
