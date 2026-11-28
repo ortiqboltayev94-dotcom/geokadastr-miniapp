@@ -302,15 +302,19 @@
       <p id="statusMsg" class="text-[11px] text-[#F59E0B] pt-1">Kadastr raqami yoki hudud kiriting, poligon chizing yoki KML/SHP yuklang.</p>
     </div>
 
-    <!-- Vektor yuklab olish tugmalari -->
-    <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+    <!-- Vektor yuklab olish tugmalari (chatga tashlash) -->
+    <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
       <button id="btnDownloadGeoJSON" type="button"
-        class="btn-slate-dark py-2.5 px-3 rounded-xl border-[#10D982] text-[#10D982]">
-        ⬇️ GeoJSON yuklash
+        class="btn-slate-dark py-2.5 px-2 rounded-xl border-[#10D982] text-[#10D982]">
+        ⬇️ GeoJSON
       </button>
       <button id="btnDownloadKML" type="button"
-        class="btn-slate-dark py-2.5 px-3 rounded-xl border-[#F59E0B] text-[#F59E0B]">
-        ⬇️ KML yuklash
+        class="btn-slate-dark py-2.5 px-2 rounded-xl border-[#F59E0B] text-[#F59E0B]">
+        ⬇️ KML
+      </button>
+      <button id="btnDownloadSHP" type="button"
+        class="btn-slate-dark py-2.5 px-2 rounded-xl border-[#22D3EE] text-[#22D3EE]">
+        ⬇️ SHP (.zip)
       </button>
     </div>
 
@@ -401,7 +405,6 @@
 
     setBasemap("yandex_sat");
 
-    // Kadastr reestri (xohlasangiz o'z .geojson faylingiz bilan to'ldiring)
     const cadastreRegistry = {
       "10:06:01:02:03:0045": {
         name: "Yakkabogʻ tajriba uchastkasi",
@@ -610,6 +613,38 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function sendExportToTelegramChat(format) {
+      const attrs = readAttributesFromForm();
+      const fc = buildCurrentFeatureCollection();
+      if (!fc) {
+        alert("Avval xaritada nuqta qo‘ying, poligon chizing yoki fayl yuklang.");
+        return;
+      }
+
+      const baseName = (attrs.cadastre_number || attrs.name || "geokadastr_vektor")
+        .replace(/[^a-zA-Z0-9_-]+/g, "_");
+
+      if (tg && tg.sendData) {
+        const payload = JSON.stringify({
+          action: "export_vector",
+          format: format,
+          filename: baseName,
+          attributes: attrs,
+          geojson: fc
+        });
+        tg.sendData(payload);
+        return;
+      }
+
+      if (format === "geojson") {
+        triggerFileDownload(JSON.stringify(fc, null, 2), `${baseName}.geojson`, "application/geo+json;charset=utf-8");
+      } else if (format === "kml") {
+        triggerFileDownload(geojsonToKML(fc), `${baseName}.kml`, "application/vnd.google-earth.kml+xml;charset=utf-8");
+      } else {
+        alert("SHP (.zip) fayl Telegram bot chatiga yuborish orqali yaratiladi.");
+      }
     }
 
     function flyToUser(lat, lon, zoom = 17, label = "📍 Turgan joyingiz") {
@@ -971,25 +1006,15 @@
     });
 
     document.getElementById("btnDownloadGeoJSON").addEventListener("click", () => {
-      const fc = buildCurrentFeatureCollection();
-      if (!fc) {
-        alert("Avval xaritada nuqta qo‘ying, poligon chizing yoki fayl yuklang.");
-        return;
-      }
-      const baseName = (customAttributes.cadastre_number || customAttributes.name || "geokadastr_vektor")
-        .replace(/[^a-zA-Z0-9_-]+/g, "_");
-      triggerFileDownload(JSON.stringify(fc, null, 2), `${baseName}.geojson`, "application/geo+json;charset=utf-8");
+      sendExportToTelegramChat("geojson");
     });
 
     document.getElementById("btnDownloadKML").addEventListener("click", () => {
-      const fc = buildCurrentFeatureCollection();
-      if (!fc) {
-        alert("Avval xaritada nuqta qo‘ying, poligon chizing yoki fayl yuklang.");
-        return;
-      }
-      const baseName = (customAttributes.cadastre_number || customAttributes.name || "geokadastr_vektor")
-        .replace(/[^a-zA-Z0-9_-]+/g, "_");
-      triggerFileDownload(geojsonToKML(fc), `${baseName}.kml`, "application/vnd.google-earth.kml+xml;charset=utf-8");
+      sendExportToTelegramChat("kml");
+    });
+
+    document.getElementById("btnDownloadSHP").addEventListener("click", () => {
+      sendExportToTelegramChat("shp_zip");
     });
 
     document.getElementById("btnAddPoint").addEventListener("click", () => {
