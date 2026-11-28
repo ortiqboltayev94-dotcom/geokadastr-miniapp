@@ -14,7 +14,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { width: 100%; height: 100%; background: #0b1120; color: #f8fafc; overflow-y: auto; }
 
-    /* Yuqori sarlavha va qidiruv */
     .top-header {
       padding: 10px 12px;
       background: #0f172a;
@@ -57,7 +56,6 @@
     .search-row input { flex: 1; }
     .layer-select { width: 100%; margin-bottom: 8px; }
 
-    /* Yon menyu (Drawer) */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -111,7 +109,6 @@
       cursor: pointer;
     }
 
-    /* Xarita konteyneri */
     .map-wrap {
       position: relative;
       width: 100%;
@@ -162,7 +159,6 @@
       white-space: nowrap;
     }
 
-    /* Pastki boshqaruv qismi */
     .controls-wrap {
       padding: 10px 12px 18px;
       background: #0f172a;
@@ -229,6 +225,7 @@
     }
     button:active { transform: scale(0.98); }
     .btn-green { background: #16a34a; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
     .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.25); }
     .btn-red { background: #9f1239; color: #fff; }
     .btn-blue { background: #0284c7; color: #fff; }
@@ -273,6 +270,9 @@
       <button class="menu-btn" onclick="toggleDrawer(false)">✕</button>
     </div>
 
+    <div class="drawer-section">Chizish rejimi</div>
+    <button class="drawer-item" onclick="toggleDrawingLock(); toggleDrawer(false);" id="drawer-lock-btn">🔒 Nuqta qo‘yishni yakunlash</button>
+
     <div class="drawer-section">Geodezik va tahlil vositalari</div>
     <button class="drawer-item" onclick="showSidesAndAzimuth(); toggleDrawer(false);">🧭 Tomonlar, azimut va nuqtalar</button>
     <button class="drawer-item" onclick="showVerticesAndCentroid(); toggleDrawer(false);">📍 Burchaklar va markaz koordinatasi</button>
@@ -287,7 +287,7 @@
     <button class="drawer-item" onclick="exportData('shp'); toggleDrawer(false);">📦 SHP (ZIP) yuborish</button>
   </aside>
 
-  <!-- Yuqori qism: Sarlavha, Kadastr qidiruv, Qatlam tanlash -->
+  <!-- Yuqori qism -->
   <div class="top-header">
     <div class="header-bar">
       <div>
@@ -334,14 +334,18 @@
 
     <div class="grid-3">
       <button class="btn-green" id="btn-add-point">+ Nuqta qo‘shish</button>
+      <button class="btn-amber" id="btn-finish-draw" onclick="toggleDrawingLock()">🔒 Yakunlash</button>
       <button class="btn-dark" id="btn-undo">↩ Oxirgisini o‘chir</button>
+    </div>
+
+    <div class="grid-3">
+      <button class="btn-gps" id="btn-gps">📍 Joylashuvim</button>
+      <button class="btn-dark" id="btn-boundaries" onclick="toggleBoundariesLayer()">🌐 Chegaralar</button>
       <button class="btn-red" id="btn-clear">🗑 Tozalash</button>
     </div>
 
     <div class="grid-3">
-      <button class="btn-dark" id="btn-gps">📍 Joylashuvim</button>
-      <button class="btn-dark" id="btn-boundaries" onclick="toggleBoundariesLayer()">🌐 Chegaralar</button>
-      <button class="btn-orange" onclick="exportData('shp')">📂 KML / SHP</button>
+      <button class="btn-orange" style="grid-column: span 3;" onclick="exportData('shp')">📂 KML / SHP Eksport</button>
     </div>
 
     <div class="attr-card">
@@ -391,7 +395,7 @@
     let compareActive = false;
     let compareTimer = null;
     let boundariesLayer = null;
-    let boundariesLoaded = false;
+    let isDrawingLocked = false;
 
     function getEraUrl() {
       const idx = Number(document.getElementById("era-slider").value);
@@ -461,7 +465,6 @@
         boundariesLayer = L.geoJSON(gj, {
           style: { color: "#38bdf8", weight: 2, fillOpacity: 0.05 }
         }).addTo(map);
-        boundariesLoaded = true;
       } catch (e) {
         alert("uz_admin_boundaries.geojson yuklanmadi.");
       }
@@ -483,7 +486,6 @@
       alert(`Kadastr № saqlandi: ${val}. Xaritadan uchastka nuqtalarini belgilang.`);
     }
 
-    // Chizish va jonli o'lchov
     let points = [];
     const markersLayer = L.layerGroup().addTo(map);
     const segmentsLabelLayer = L.layerGroup().addTo(map);
@@ -493,6 +495,29 @@
     let liveLine = null;
     let livePolygon = null;
     let liveTooltipMarker = null;
+
+    function updateLockUI() {
+      const btn = document.getElementById("btn-finish-draw");
+      const drawerBtn = document.getElementById("drawer-lock-btn");
+      if (isDrawingLocked) {
+        btn.textContent = "✏️ Davom etish";
+        btn.classList.remove("btn-amber");
+        btn.classList.add("btn-blue");
+        if (drawerBtn) drawerBtn.textContent = "✏️ Nuqta qo‘yishni davom ettirish";
+        clearLivePreview();
+      } else {
+        btn.textContent = "🔒 Yakunlash";
+        btn.classList.remove("btn-blue");
+        btn.classList.add("btn-amber");
+        if (drawerBtn) drawerBtn.textContent = "🔒 Nuqta qo‘yishni yakunlash";
+      }
+      refreshStatsOnly(isDrawingLocked ? null : map.getCenter());
+    }
+
+    function toggleDrawingLock() {
+      isDrawingLocked = !isDrawingLocked;
+      updateLockUI();
+    }
 
     function formatDist(meters) {
       if (meters >= 1000) return `${(meters / 1000).toFixed(2)} km (${Math.round(meters)} m)`;
@@ -522,6 +547,7 @@
     }
 
     function addPoint(lat, lng) {
+      if (isDrawingLocked) return;
       points.push([Number(lat.toFixed(7)), Number(lng.toFixed(7))]);
       redrawGeometry();
       updateLivePreview(L.latLng(lat, lng));
@@ -566,21 +592,22 @@
       document.getElementById("poly-status-pill").textContent =
         points.length >= 3 ? `Poligon tayyor (${points.length} nuqta)` : "Poligon kutilmoqda";
 
-      refreshStatsOnly();
+      refreshStatsOnly(isDrawingLocked ? null : map.getCenter());
     }
 
     function refreshStatsOnly(previewLatLng = null) {
       const hud = document.getElementById("hud-stats");
       const coordText = document.getElementById("coord-readout").textContent;
+      const lockBadge = isDrawingLocked ? " · 🔒 Yakunlangan" : "";
 
       if (points.length === 0) {
-        hud.innerHTML = `📍 <b>${coordText}</b> · 1-nuqtani qo‘ying — keyingi nuqtagacha razmer jonli ko‘rinadi.`;
+        hud.innerHTML = `📍 <b>${coordText}</b> · 1-nuqtani qo‘ying — razmer jonli ko‘rinadi.${lockBadge}`;
         return;
       }
 
-      const activePts = previewLatLng ? [...points, [previewLatLng.lat, previewLatLng.lng]] : [...points];
+      const activePts = (!isDrawingLocked && previewLatLng) ? [...points, [previewLatLng.lat, previewLatLng.lng]] : [...points];
       let liveSeg = "";
-      if (previewLatLng && points.length >= 1) {
+      if (!isDrawingLocked && previewLatLng && points.length >= 1) {
         const last = points[points.length - 1];
         const segMeters = turf.distance(
           turf.point([last[1], last[0]]),
@@ -596,7 +623,7 @@
       if (activePts.length < 3) {
         const line = turf.lineString(activePts.map(p => [p[1], p[0]]));
         const totalM = activePts.length >= 2 ? turf.length(line, { units: "meters" }) : 0;
-        hud.innerHTML = `${liveSeg}Nuqtalar: <b>${points.length}</b> · Uzunlik: <b>${formatDist(totalM)}</b>`;
+        hud.innerHTML = `${liveSeg}Nuqtalar: <b>${points.length}</b> · Uzunlik: <b>${formatDist(totalM)}</b>${lockBadge}`;
         return;
       }
 
@@ -605,14 +632,14 @@
       const areaM2 = turf.area(poly);
       const perimM = turf.length(turf.lineString(ring), { units: "meters" });
       hud.innerHTML =
-        `${liveSeg}📐 Maydon: <b>${areaM2.toFixed(1)} m²</b> (<b>${(areaM2 / 100).toFixed(2)} sotix</b>) · Perimetr: <b>${formatDist(perimM)}</b>`;
+        `${liveSeg}📐 Maydon: <b>${areaM2.toFixed(1)} m²</b> (<b>${(areaM2 / 100).toFixed(2)} sotix</b>) · Perimetr: <b>${formatDist(perimM)}</b>${lockBadge}`;
     }
 
     function updateLivePreview(targetLatLng) {
       document.getElementById("coord-readout").textContent =
         `${targetLatLng.lat.toFixed(5)}, ${targetLatLng.lng.toFixed(5)}`;
 
-      if (points.length === 0) {
+      if (isDrawingLocked || points.length === 0) {
         clearLivePreview();
         refreshStatsOnly(null);
         return;
@@ -663,10 +690,7 @@
     }
 
     function showSidesAndAzimuth() {
-      if (points.length < 2) {
-        alert("Kamida 2 ta nuqta belgilang!");
-        return;
-      }
+      if (points.length < 2) { alert("Kamida 2 ta nuqta belgilang!"); return; }
       extraAnalysisLayer.clearLayers();
       const closed = points.length >= 3 ? [...points, points[0]] : [...points];
       const lines = [];
@@ -721,6 +745,10 @@
     map.on("move", () => updateLivePreview(map.getCenter()));
 
     document.getElementById("btn-add-point").addEventListener("click", () => {
+      if (isDrawingLocked) {
+        isDrawingLocked = false;
+        updateLockUI();
+      }
       const c = map.getCenter();
       addPoint(c.lat, c.lng);
     });
@@ -734,6 +762,8 @@
 
     document.getElementById("btn-clear").addEventListener("click", () => {
       points = [];
+      isDrawingLocked = false;
+      updateLockUI();
       clearLivePreview();
       clearOverlays();
       redrawGeometry();
@@ -744,7 +774,7 @@
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           map.setView([pos.coords.latitude, pos.coords.longitude], 18);
-          addPoint(pos.coords.latitude, pos.coords.longitude);
+          if (!isDrawingLocked) addPoint(pos.coords.latitude, pos.coords.longitude);
         },
         () => alert("GPS signalini olishning imkoni bo‘lmadi.")
       );
@@ -814,7 +844,6 @@
       }
     }
 
-    // Dastlabki qatlamni yuklash
     changeBaseLayer();
   </script>
 </body>
