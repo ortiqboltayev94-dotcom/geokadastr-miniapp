@@ -12,7 +12,7 @@
   <script src="https://unpkg.com/osmtogeojson@3.0.0-beta.5/osmtogeojson.js"></script>
   <style>
     body { margin: 0; padding: 0; background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
-    #map { height: 48vh; width: 100%; z-index: 1; }
+    #map { height: 47vh; width: 100%; z-index: 1; }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -25,12 +25,12 @@
     <span id="userBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Mehmon</span>
   </header>
 
-  <div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex gap-2">
+  <div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex flex-wrap gap-2">
     <input
       id="searchInput"
       type="text"
-      placeholder="Hudud yoki manzilni qidiring (mas: Yakkabogʻ, Qarshi, Xiyobon)..."
-      class="flex-1 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+      placeholder="Hudud yoki manzilni qidiring (mas: Yakkabogʻ, Qarshi)..."
+      class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
     />
     <button
       id="btnSearch"
@@ -39,6 +39,15 @@
     >
       🔍 Qidirish
     </button>
+    <select
+      id="basemapSelect"
+      class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"
+    >
+      <option value="esri">🛰 Esri Satellite</option>
+      <option value="osm">🗺 OpenStreetMap</option>
+      <option value="carto_light">☀️ Carto Voyager</option>
+      <option value="carto_dark">🌑 Carto Dark</option>
+    </select>
   </div>
 
   <div id="map"></div>
@@ -117,10 +126,49 @@
     const FALLBACK_CENTER = [38.8612, 65.7847];
     const map = L.map("map").setView(FALLBACK_CENTER, 15);
 
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 19,
-      attribution: "Esri World Imagery"
-    }).addTo(map);
+    const basemaps = {
+      esri: L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 19, attribution: "Esri World Imagery" }
+      ),
+      osm: L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        { maxZoom: 19, attribution: "© OpenStreetMap" }
+      ),
+      carto_light: L.tileLayer(
+        "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+        { maxZoom: 20, attribution: "© Carto" }
+      ),
+      carto_dark: L.tileLayer(
+        "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+        { maxZoom: 20, attribution: "© Carto" }
+      )
+    };
+
+    let currentBaseLayer = null;
+    let tileErrorCount = 0;
+
+    function setBasemap(key) {
+      if (!basemaps[key]) return;
+      if (currentBaseLayer) {
+        map.removeLayer(currentBaseLayer);
+      }
+      currentBaseLayer = basemaps[key].addTo(map);
+      document.getElementById("basemapSelect").value = key;
+      tileErrorCount = 0;
+
+      currentBaseLayer.on("tileerror", () => {
+        tileErrorCount += 1;
+        if (key === "esri" && tileErrorCount >= 4) {
+          setBasemap("osm");
+          const statusEl = document.getElementById("statusMsg");
+          statusEl.textContent = "Esri karolari topilmadi — OpenStreetMap altligiga o‘tildi.";
+          statusEl.className = "text-[11px] text-amber-400 pt-1";
+        }
+      });
+    }
+
+    setBasemap("esri");
 
     let modeAddPoint = true;
     let points = [];
@@ -157,7 +205,7 @@
       return `${m2.toFixed(1)} m² (${sotix.toFixed(2)} sotix | ${ga.toFixed(4)} ga)`;
     }
 
-    function flyToUser(lat, lon, zoom = 17, label = "📍 Turgan joyingiz") {
+    function flyToUser(lat, lon, zoom = 16, label = "📍 Turgan joyingiz") {
       map.setView([lat, lon], zoom);
       if (userMarker) {
         map.removeLayer(userMarker);
@@ -220,7 +268,7 @@
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           (pos) => {
-            flyToUser(pos.coords.latitude, pos.coords.longitude, 17, "📍 Turgan joyingiz");
+            flyToUser(pos.coords.latitude, pos.coords.longitude, 16, "📍 Turgan joyingiz");
             loadAdminBoundaries(true);
             if (showStatus) redraw();
           },
@@ -341,6 +389,10 @@
 
     map.on("moveend", () => {
       loadAdminBoundaries(false);
+    });
+
+    document.getElementById("basemapSelect").addEventListener("change", (e) => {
+      setBasemap(e.target.value);
     });
 
     document.getElementById("btnSearch").addEventListener("click", searchLocation);
