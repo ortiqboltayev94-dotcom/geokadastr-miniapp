@@ -32,7 +32,7 @@
       id="searchInput"
       type="text"
       placeholder="Hudud yoki manzilni qidiring (mas: Yakkabogʻ, Qarshi)..."
-      class="flex-1 min-w-[150px] px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+      class="flex-1 min-w-[140px] px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
     />
     <button
       id="btnSearch"
@@ -45,6 +45,8 @@
       id="basemapSelect"
       class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"
     >
+      <option value="yandex_sat">🛰 Yandex Satellite</option>
+      <option value="yandex_map">🗺 Yandex Xarita</option>
       <option value="esri">🛰 Esri Satellite</option>
       <option value="osm">🗺 OpenStreetMap</option>
     </select>
@@ -128,16 +130,24 @@
     }
 
     const FALLBACK_CENTER = [38.8612, 65.7847];
-    const map = L.map("map").setView(FALLBACK_CENTER, 15);
+    const map = L.map("map", { maxZoom: 21 }).setView(FALLBACK_CENTER, 16);
 
     const basemaps = {
+      yandex_sat: L.tileLayer(
+        "https://sat0{s}.maps.yandex.net/tiles?l=sat&v=3.1112.0&x={x}&y={y}&z={z}&lang=ru_RU",
+        { subdomains: ["1", "2", "3", "4"], maxZoom: 21, maxNativeZoom: 19, attribution: "© Yandex" }
+      ),
+      yandex_map: L.tileLayer(
+        "https://vec0{s}.maps.yandex.net/tiles?l=map&v=24.08.12-0&x={x}&y={y}&z={z}&lang=uz_UZ",
+        { subdomains: ["1", "2", "3", "4"], maxZoom: 21, maxNativeZoom: 19, attribution: "© Yandex" }
+      ),
       esri: L.tileLayer(
         "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-        { maxZoom: 19, attribution: "Esri World Imagery" }
+        { maxZoom: 21, maxNativeZoom: 17, attribution: "Esri World Imagery" }
       ),
       osm: L.tileLayer(
         "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        { maxZoom: 19, attribution: "© OpenStreetMap" }
+        { maxZoom: 21, maxNativeZoom: 19, attribution: "© OpenStreetMap" }
       )
     };
 
@@ -155,16 +165,17 @@
 
       currentBaseLayer.on("tileerror", () => {
         tileErrorCount += 1;
-        if (key === "esri" && tileErrorCount >= 2) {
-          setBasemap("osm");
+        if (tileErrorCount >= 3) {
+          const fallbackKey = key.startsWith("yandex") ? "esri" : "osm";
+          setBasemap(fallbackKey);
           const statusEl = document.getElementById("statusMsg");
-          statusEl.textContent = "Esri tasviri topilmadi — OpenStreetMap altligiga o‘tildi.";
+          statusEl.textContent = `${key} karolari yuklanmadi — zaxira altlikka o‘tildi.`;
           statusEl.className = "text-[11px] text-amber-400 pt-1";
         }
       });
     }
 
-    setBasemap("esri");
+    setBasemap("yandex_sat");
 
     let modeAddPoint = true;
     let points = [];
@@ -201,7 +212,7 @@
       return `${m2.toFixed(1)} m² (${sotix.toFixed(2)} sotix | ${ga.toFixed(4)} ga)`;
     }
 
-    function flyToUser(lat, lon, zoom = 16, label = "📍 Turgan joyingiz") {
+    function flyToUser(lat, lon, zoom = 17, label = "📍 Turgan joyingiz") {
       map.setView([lat, lon], zoom);
       if (userMarker) {
         map.removeLayer(userMarker);
@@ -264,19 +275,19 @@
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           (pos) => {
-            flyToUser(pos.coords.latitude, pos.coords.longitude, 16, "📍 Turgan joyingiz");
+            flyToUser(pos.coords.latitude, pos.coords.longitude, 17, "📍 Turgan joyingiz");
             loadAdminBoundaries(true);
             if (showStatus) redraw();
           },
           () => {
-            flyToUser(FALLBACK_CENTER[0], FALLBACK_CENTER[1], 15, "📍 Standart hudud");
+            flyToUser(FALLBACK_CENTER[0], FALLBACK_CENTER[1], 16, "📍 Standart hudud");
             loadAdminBoundaries(true);
             if (showStatus) redraw();
           },
           { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 }
         );
       } else {
-        flyToUser(FALLBACK_CENTER[0], FALLBACK_CENTER[1], 15, "📍 Standart hudud");
+        flyToUser(FALLBACK_CENTER[0], FALLBACK_CENTER[1], 16, "📍 Standart hudud");
         loadAdminBoundaries(true);
         if (showStatus) redraw();
       }
@@ -314,7 +325,7 @@
         const lon = parseFloat(place.lon);
         const shortName = place.display_name.split(",").slice(0, 3).join(", ");
 
-        map.setView([lat, lon], 16);
+        map.setView([lat, lon], 17);
 
         if (searchMarker) {
           map.removeLayer(searchMarker);
@@ -516,7 +527,7 @@
       const btn = document.getElementById("btnBoundaries");
       if (boundariesEnabled) {
         map.addLayer(boundaryLayer);
-        btn.textContent = "🗺 Chegaralar (Yoqilgan)";
+        btn.textContent = "🗺 Chegaralar";
         loadAdminBoundaries(true);
       } else {
         map.removeLayer(boundaryLayer);
