@@ -74,9 +74,11 @@
       padding: 8px 10px;
       font-size: 12.5px;
       outline: none;
+      max-width: 100%;
     }
-    .search-row input { flex: 1; }
+    .search-row input { flex: 1; min-width: 0; }
     .layer-select { width: 100%; margin-bottom: 4px; }
+    select.filter-select { width: 100%; max-width: 280px; }
 
     .drawer-backdrop {
       position: fixed;
@@ -240,6 +242,14 @@
     }
     .compare-btn.active { background: #facc15; color: #0f172a; }
     input[type="range"] { width: 100%; accent-color: #38bdf8; }
+    .era-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 3px;
+      padding: 0 2px;
+    }
 
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 7px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 7px; }
@@ -285,7 +295,7 @@
     .attr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .attr-label { font-size: 11.5px; color: #cbd5e1; margin-bottom: 4px; display: block; }
     .ai-row { display: flex; gap: 6px; margin-top: 6px; }
-    .ai-input { flex: 1; }
+    .ai-input { flex: 1; min-width: 0; }
     .ai-output {
       margin-top: 8px;
       background: #0f172a;
@@ -333,7 +343,7 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-    .chart-box { position: relative; height: 240px; }
+    .chart-box { position: relative; height: 265px; }
     .badge {
       font-size: 11px;
       background: rgba(56, 189, 248, 0.15);
@@ -355,7 +365,6 @@
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
     th { color: #94a3b8; font-size: 11px; text-transform: uppercase; }
-    .tag { padding: 2px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: #0f172a; color: #38bdf8; }
     .growth-pill { padding: 2px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: rgba(250, 204, 21, 0.15); color: #facc15; }
   </style>
 </head>
@@ -364,28 +373,28 @@
   <div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
   <aside class="drawer" id="drawer">
     <div class="drawer-head">
-      <span>☰ GeoKadastr Menyu</span>
+      <span>🧭 GeoKadastr Menyu</span>
       <button class="menu-btn" onclick="toggleDrawer(false)">✕</button>
     </div>
 
     <div class="drawer-section">Chizish va tahlil</div>
     <button class="drawer-item" onclick="toggleDrawingLock(); toggleDrawer(false);" id="drawer-lock-btn">🔒 Nuqta qo‘yishni yakunlash</button>
-    <button class="drawer-item" onclick="splitEqualArea(); toggleDrawer(false);">⚖️ Teng maydonlarga bo‘lish (2 qism)</button>
-    <button class="drawer-item" onclick="runTopologyCheck(); toggleDrawer(false);">🩺 Topologik tekshiruv</button>
+    <button class="drawer-item" onclick="splitEqualArea(); toggleDrawer(false);">✂️ Teng maydonlarga bo‘lish (2 qism)</button>
+    <button class="drawer-item" onclick="runTopologyCheck(); toggleDrawer(false);">🛡️ Topologik tekshiruv</button>
     <button class="drawer-item" onclick="showSidesAndAzimuth(); toggleDrawer(false);">🧭 Tomonlar, azimut va nuqtalar</button>
-    <button class="drawer-item" onclick="showVerticesAndCentroid(); toggleDrawer(false);">📍 Burchaklar va markaz koordinatasi</button>
+    <button class="drawer-item" onclick="showVerticesAndCentroid(); toggleDrawer(false);">📌 Burchaklar va markaz koordinatasi</button>
     <button class="drawer-item" onclick="checkRightAngles(); toggleDrawer(false);">📐 90° burchak tekshiruvi</button>
-    <button class="drawer-item" onclick="toggleBuffer(50); toggleDrawer(false);">🛡 50 m muhofaza/masofa zonasi</button>
-    <button class="drawer-item" onclick="toggleBuffer(100); toggleDrawer(false);">🛡 100 m muhofaza/masofa zonasi</button>
-    <button class="drawer-item" onclick="clearOverlays(); toggleDrawer(false);">🧹 Zonalar va belgilarni o‘chirish</button>
+    <button class="drawer-item" onclick="toggleBuffer(50); toggleDrawer(false);">⭕ 50 m muhofaza/masofa zonasi</button>
+    <button class="drawer-item" onclick="toggleBuffer(100); toggleDrawer(false);">⭕ 100 m muhofaza/masofa zonasi</button>
+    <button class="drawer-item" onclick="clearOverlays(); toggleDrawer(false);">🧼 Zonalar va belgilarni o‘chirish</button>
 
     <div class="drawer-section">Hisobot va eksport</div>
-    <button class="drawer-item" onclick="generatePdfReport(); toggleDrawer(false);">📄 PDF texnik hisobot</button>
+    <button class="drawer-item" onclick="generatePdfReport(); toggleDrawer(false);">📑 PDF texnik hisobot</button>
     <button class="drawer-item" onclick="exportData('geojson'); toggleDrawer(false);">📤 GeoJSON eksport</button>
-    <button class="drawer-item" onclick="exportData('kml'); toggleDrawer(false);">🌍 KML eksport</button>
-    <button class="drawer-item" onclick="exportData('shp'); toggleDrawer(false);">📦 SHP (ZIP) eksport</button>
+    <button class="drawer-item" onclick="exportData('kml'); toggleDrawer(false);">🌐 KML eksport</button>
+    <button class="drawer-item" onclick="exportData('shp'); toggleDrawer(false);">📦 SHP eksport</button>
 
-    <div class="drawer-section">📁 Project Manager (Loyihalar)</div>
+    <div class="drawer-section">🗂 Project Manager (Loyihalar)</div>
     <button class="drawer-item" onclick="saveCurrentProject()">💾 Joriy loyihani saqlash</button>
     <div class="project-list" id="project-list"></div>
 
@@ -400,27 +409,27 @@
   <div class="top-header">
     <div class="header-bar">
       <div>
-        <div class="brand-title">GeoKadastr Pro(test rejim)</div>
-        <div class="brand-sub">Muallif: Ortiq Boltayev  · Kadastr va 8 yer toifasi</div>
+        <div class="brand-title">GeoKadastr Pro</div>
+        <div class="brand-sub">Muallif: Ortiq Boltayev (GIS_OLAMI) · Kadastr va 8 yer toifasi</div>
       </div>
       <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
     </div>
 
     <div class="mode-switch">
-      <button class="mode-tab active" id="tab-map" onclick="switchView('map')">🗺 Xarita va Kadastr</button>
+      <button class="mode-tab active" id="tab-map" onclick="switchView('map')">🗺️ Xarita va Kadastr</button>
       <button class="mode-tab" id="tab-analytics" onclick="switchView('analytics')">📊 Yer Toifalari (8)</button>
     </div>
 
     <div id="map-top-tools">
       <div class="search-row">
         <input id="cad-search-input" type="text" placeholder="Kadastr № (mas: 10:06:01:02:03:0045) yoki lat, lon" />
-        <button class="btn-blue" onclick="searchCadastreOrCoord()">🔍 Topish</button>
+        <button class="btn-blue" onclick="searchCadastreOrCoord()">🔎 Topish</button>
       </div>
 
       <select id="base-layer-select" class="layer-select" onchange="changeBaseLayer()">
-        <option value="yandex_sat">🛰 Yandex Satellite</option>
-        <option value="esri_wayback">🕒 ESRI Wayback (2014–2026 Xronologiya)</option>
-        <option value="osm">🗺 OpenStreetMap</option>
+        <option value="yandex_sat">🛰️ Yandex Satellite</option>
+        <option value="esri_wayback">⏳ ESRI Wayback (2014–2026 Xronologiya)</option>
+        <option value="osm">🗺️ OpenStreetMap</option>
       </select>
     </div>
   </div>
@@ -439,41 +448,44 @@
 
       <div class="timeline-box">
         <div class="timeline-header">
-          <span>🕒 Sun’iy yo‘ldosh davri (2014–2026):</span>
+          <span>⏳ Sun’iy yo‘ldosh davri (2014–2026):</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="compare-btn" id="btn-compare" onclick="toggleCompareEras()">⚖️ Solishtir</button>
-            <span class="timeline-badge" id="era-label">2026 · Joriy</span>
+            <span class="timeline-badge" id="era-label">2026 · Joriy (HD)</span>
           </div>
         </div>
         <input type="range" id="era-slider" min="0" max="6" step="1" value="6" />
+        <div class="era-ticks">
+          <span>2014</span><span>2016</span><span>2018</span><span>2020</span><span>2022</span><span>2024</span><span>2026</span>
+        </div>
       </div>
 
       <div class="grid-3">
-        <button class="btn-green" id="btn-add-point">+ Nuqta qo‘shish</button>
+        <button class="btn-green" id="btn-add-point">➕ Nuqta</button>
         <button class="btn-amber" id="btn-finish-draw" onclick="toggleDrawingLock()">🔒 Yakunlash</button>
-        <button class="btn-dark" id="btn-undo">↩ Oxirgisini o‘chir</button>
+        <button class="btn-dark" id="btn-undo">↩️ Bekor</button>
       </div>
 
       <div class="grid-3">
-        <button class="btn-dark" id="btn-gps">📍 Joylashuvim</button>
+        <button class="btn-dark" id="btn-gps">🎯 Joylashuvim</button>
         <button class="btn-dark" id="btn-boundaries" onclick="toggleBoundariesLayer()">🌐 Chegaralar</button>
-        <button class="btn-red" id="btn-clear">🗑 Tozalash</button>
+        <button class="btn-red" id="btn-clear">🗑️ Tozalash</button>
       </div>
 
       <div class="grid-3">
-        <button class="btn-purple" onclick="splitEqualArea()">⚖️ Teng bo‘lish</button>
-        <button class="btn-dark" onclick="runTopologyCheck()">🩺 Topologiya</button>
-        <button class="btn-orange" onclick="exportData('shp')">📂 KML / SHP</button>
+        <button class="btn-purple" onclick="splitEqualArea()">✂️ Teng bo‘lish</button>
+        <button class="btn-dark" onclick="runTopologyCheck()">🛡️ Topologiya</button>
+        <button class="btn-orange" onclick="exportData('shp')">📦 Eksport</button>
       </div>
 
       <div class="grid-2">
-        <button class="btn-blue" onclick="generatePdfReport()">📄 PDF Hisobot</button>
-        <button class="btn-dark" onclick="saveCurrentProject()">💾 Loyihani saqlash</button>
+        <button class="btn-blue" onclick="generatePdfReport()">📑 PDF Hisobot</button>
+        <button class="btn-dark" onclick="saveCurrentProject()">💾 Saqlash</button>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <span>🏷 Vektor atributlari va yer toifasi</span>
+          <span>🏷️ Vektor atributlari va yer toifasi</span>
           <span class="status-pill" id="poly-status-pill">Poligon kutilmoqda</span>
         </div>
         <div style="margin-bottom:8px;">
@@ -508,8 +520,8 @@
         </div>
         <div class="ai-row">
           <input id="ai-prompt-input" class="ai-input" type="text" placeholder="Savol yoki tahlil so‘rovi..." />
-          <button class="btn-blue" onclick="runAiAssistant(false)">Tahlil</button>
-          <button class="btn-purple" onclick="runAiAssistant(true)">Botga</button>
+          <button class="btn-blue" onclick="runAiAssistant(false)">✨ Tahlil</button>
+          <button class="btn-purple" onclick="runAiAssistant(true)">🚀 Botga</button>
         </div>
         <div class="ai-output" id="ai-output"></div>
       </div>
@@ -520,10 +532,10 @@
   <div id="analytics-view">
     <div class="analytics-bar">
       <div>
-        <div style="font-size:15px;font-weight:800;color:#38bdf8;">🏷 8 Yer Toifasi bo‘yicha GIS Analytics</div>
+        <div style="font-size:15px;font-weight:800;color:#38bdf8;">🏷️ 8 Yer Toifasi bo‘yicha GIS Analytics</div>
         <div style="font-size:11.5px;color:#94a3b8;">Yer toifalari kesimida maydonlar va 2014–2026 qurilishlar o‘zgarishi</div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
         <select id="category-filter" class="filter-select" onchange="renderDashboard()">
           <option value="ALL">Barcha yer toifalari (8)</option>
           <option value="1. Qishloq xo‘jaligiga mo‘ljallangan yerlar">1. Qishloq xo‘jaligiga mo‘ljallangan yerlar</option>
@@ -688,10 +700,12 @@
 
     document.getElementById("era-slider").addEventListener("input", () => {
       const eraUrl = getEraUrl();
-      if (document.getElementById("base-layer-select").value === "esri_wayback") {
-        if (activeTileLayer) map.removeLayer(activeTileLayer);
-        activeTileLayer = L.tileLayer(eraUrl, { maxZoom: 20 }).addTo(map);
+      const sel = document.getElementById("base-layer-select");
+      if (sel.value !== "esri_wayback") {
+        sel.value = "esri_wayback";
       }
+      if (activeTileLayer) map.removeLayer(activeTileLayer);
+      activeTileLayer = L.tileLayer(eraUrl, { maxZoom: 20 }).addTo(map);
     });
 
     function toggleCompareEras() {
@@ -989,7 +1003,7 @@
       if (kinks.features.length > 0) issues.push(`❌ O‘z-o‘zini kesish: ${kinks.features.length} ta`);
       if (shortSides.length > 0) issues.push(`⚠️ Qisqa tomon (<1m): ${shortSides.map(s => s.side).join(", ")}`);
       if (sharpAngles.length > 0) issues.push(`⚠️ O‘tkir burchak (<15°): ${sharpAngles.join(", ")}`);
-      alert(issues.length === 0 ? "🩺 Topologik tekshiruv: ✅ Xatolar aniqlanmadi." : `🩺 Topologik tekshiruv:\n\n${issues.join("\n")}`);
+      alert(issues.length === 0 ? "🛡️ Topologik tekshiruv: ✅ Xatolar aniqlanmadi." : `🛡️ Topologik tekshiruv:\n\n${issues.join("\n")}`);
     }
 
     function showSidesAndAzimuth() {
@@ -1003,7 +1017,7 @@
       const vLines = points.map((p, i) => `P${i + 1}: ${p[0]}, ${p[1]}`);
       const c = getPolygonCentroid();
       if (c) vLines.push(`\n🎯 Markaz: ${c.lat}, ${c.lon}`);
-      alert(`📍 Koordinatalar:\n\n${vLines.join("\n")}`);
+      alert(`📌 Koordinatalar:\n\n${vLines.join("\n")}`);
     }
 
     function checkRightAngles() {
@@ -1095,8 +1109,8 @@
           <div class="project-card-title">${p.name}</div>
           <div class="project-card-meta">${p.land_category || "Yer toifasi"} · ${p.area_m2} m² (${p.sotix} sotix)</div>
           <div class="project-card-actions">
-            <button class="btn-blue" onclick="loadProject(${p.id})">Ochish</button>
-            <button class="btn-red" onclick="deleteProject(${p.id})">O‘chirish</button>
+            <button class="btn-blue" onclick="loadProject(${p.id})">📂 Ochish</button>
+            <button class="btn-red" onclick="deleteProject(${p.id})">🗑️ O‘chirish</button>
           </div>
         </div>
       `).join("");
@@ -1192,10 +1206,58 @@
     });
 
     document.getElementById("btn-gps").addEventListener("click", () => {
-      if (!navigator.geolocation) { alert("GPS qo‘llab-quvvatlanmaydi."); return; }
+      if (!navigator.geolocation) {
+        alert("Bu qurilmada geolokatsiya qo‘llab-quvvatlanmaydi.");
+        return;
+      }
+
+      const hud = document.getElementById("hud-stats");
+      const prevHudHtml = hud.innerHTML;
+      hud.innerHTML = "📡 <b>Aniq GPS koordinata olinmoqda...</b> (ochiq joyda yoki GPS yoqilgan holda kuting)";
+
       navigator.geolocation.getCurrentPosition(
-        (pos) => { map.setView([pos.coords.latitude, pos.coords.longitude], 18); if (!isDrawingLocked) addPoint(pos.coords.latitude, pos.coords.longitude); },
-        () => alert("GPS signalini olishning imkoni bo‘lmadi.")
+        (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(7));
+          const lng = Number(pos.coords.longitude.toFixed(7));
+          const acc = Math.round(pos.coords.accuracy || 0);
+
+          map.setView([lat, lng], 18);
+          if (!isDrawingLocked) {
+            addPoint(lat, lng);
+          } else {
+            updateLivePreview(L.latLng(lat, lng));
+          }
+
+          extraAnalysisLayer.clearLayers();
+          L.circleMarker([lat, lng], {
+            radius: 7,
+            color: "#ffffff",
+            weight: 2,
+            fillColor: "#22c55e",
+            fillOpacity: 1
+          })
+            .bindPopup(`<b>Joylashuvim:</b> ${lat}, ${lng}<br><b>Aniqlik:</b> ±${acc} m`)
+            .addTo(extraAnalysisLayer);
+
+          alert(`🎯 Joylashuv aniqlandi:\nLat: ${lat}\nLon: ${lng}\nAniqlik: ±${acc} m`);
+        },
+        (err) => {
+          hud.innerHTML = prevHudHtml;
+          let reason = "Geolokatsiyani olishning imkoni bo‘lmadi.";
+          if (err.code === 1) {
+            reason = "Joylashuv ruxsati rad etilgan. Brauzer/Telegram sozlamalarida Location ruxsatini yoqing.";
+          } else if (err.code === 2) {
+            reason = "GPS/tarmoq signali topilmadi. Telefonda Location (GPS) ni yoqing.";
+          } else if (err.code === 3) {
+            reason = "GPS javob berish vaqti tugadi. Qayta urinib ko‘ring.";
+          }
+          alert(`⚠️ ${reason}\n(${err.message || ""})`);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 0
+        }
       );
     });
 
@@ -1269,79 +1331,79 @@
       }
     }
 
-    // --- 8 YER TOIFASI BO'YICHA ANALYTICS ---
+    // --- 8 YER TOIFASI BO'YICHA ANALYTICS (44 890 000 ga umumiy yer fondiga moslangan) ---
     const EIGHT_LAND_CATEGORIES = [
       {
         name: "1. Qishloq xo‘jaligiga mo‘ljallangan yerlar",
         short: "1. Qishloq xo‘jaligi",
         desc: "Qishloq xo‘jaligi ehtiyojlari va shu maqsadlar uchun mo‘ljallangan yerlar",
         color: "#22c55e",
-        area_ha: 24600,
-        build_2026_ha: 2650,
-        build_2014_ha: 1640
+        area_ha: 20200000,
+        build_2026_ha: 148000,
+        build_2014_ha: 112000
       },
       {
         name: "2. Aholi punktlari yerlari",
         short: "2. Aholi punktlari",
         desc: "Shaharlar va qishloqlar chegara chizig‘i ichidagi yerlar",
         color: "#38bdf8",
-        area_ha: 14800,
-        build_2026_ha: 6420,
-        build_2014_ha: 3890
+        area_ha: 225000,
+        build_2026_ha: 96000,
+        build_2014_ha: 64000
       },
       {
         name: "3. Sanoat, transport, aloqa, mudofaa va boshqa yerlar",
         short: "3. Sanoat / Transport",
         desc: "Sanoat, transport, aloqa, mudofaa va boshqa maqsadlarda berilgan yerlar",
         color: "#a855f7",
-        area_ha: 9200,
-        build_2026_ha: 2840,
-        build_2014_ha: 1790
+        area_ha: 1120000,
+        build_2026_ha: 42000,
+        build_2014_ha: 27000
       },
       {
         name: "4. Tabiatni muhofaza, sog‘lomlashtirish va rekreatsiya yerlari",
         short: "4. Muhofaza / Rekreatsiya",
         desc: "Alohida muhofaza etiladigan, davolash, dam olish va turizm yerlari",
         color: "#14b8a6",
-        area_ha: 18400,
-        build_2026_ha: 590,
-        build_2014_ha: 380
+        area_ha: 4150000,
+        build_2026_ha: 6500,
+        build_2014_ha: 4400
       },
       {
         name: "5. Tarixiy-madaniy ahamiyatga molik yerlar",
         short: "5. Tarixiy-madaniy",
         desc: "Tarixiy-madaniy yodgorliklar joylashgan yerlar",
         color: "#f59e0b",
-        area_ha: 2150,
-        build_2026_ha: 145,
-        build_2014_ha: 105
+        area_ha: 35000,
+        build_2026_ha: 1800,
+        build_2014_ha: 1300
       },
       {
         name: "6. O‘rmon fondi yerlari",
         short: "6. O‘rmon fondi",
         desc: "O‘rmon bilan qoplangan yoki o‘rmon xo‘jaligi ehtiyojlari uchun berilgan yerlar",
         color: "#84cc16",
-        area_ha: 112500,
-        build_2026_ha: 430,
-        build_2014_ha: 280
+        area_ha: 11890000,
+        build_2026_ha: 5200,
+        build_2014_ha: 3600
       },
       {
         name: "7. Suv fondi yerlari",
         short: "7. Suv fondi",
         desc: "Suv havzalari, gidrotexnika va suv xo‘jaligi inshootlari egallagan yerlar",
         color: "#0ea5e9",
-        area_ha: 16900,
-        build_2026_ha: 310,
-        build_2014_ha: 215
+        area_ha: 850000,
+        build_2026_ha: 4100,
+        build_2014_ha: 2900
       },
       {
         name: "8. Zahira yerlar",
         short: "8. Zahira yerlar",
         desc: "Egalikka, foydalanishga, ijaraga yoki mulkka berilmagan yerlar",
         color: "#f97316",
-        area_ha: 64300,
-        build_2026_ha: 780,
-        build_2014_ha: 490
+        area_ha: 6470000,
+        build_2026_ha: 9800,
+        build_2014_ha: 6500
       }
     ];
 
@@ -1405,7 +1467,11 @@
           labels: items.map(x => x.short),
           datasets: [{ data: items.map(x => Number(x.area_ha.toFixed(2))), backgroundColor: items.map(x => x.color), borderWidth: 0 }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#e2e8f0", boxWidth: 10, font: { size: 10.5 } } } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "top", labels: { color: "#e2e8f0", boxWidth: 10, padding: 8, font: { size: 10 } } } }
+        }
       });
 
       if (barChart) barChart.destroy();
