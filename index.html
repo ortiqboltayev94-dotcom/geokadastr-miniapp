@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
 <style>
-:root{--bg:#0b1220;--panel:#101a2b;--panel2:#152238;--line:#25354c;--text:#e8eef7;--muted:#91a3bb;--blue:#38bdf8;--green:#10d982;--purple:#a78bfa;--orange:#fbbf24;--red:#fb7185}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#17253a;color:var(--text);border-radius:10px;padding:9px 12px}button:hover{border-color:var(--green);background:#1d3049}.primary{background:#059669;border-color:#10d982;color:#f8fafc;font-weight:600}.primary:hover{background:#047857}.danger{color:#fda4af}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}.app{min-height:100vh}.top{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 22px;border-bottom:1px solid var(--line);background:#0b1220;position:sticky;top:0;z-index:20;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#10d982,#065f46);color:#061018;font-size:20px;font-weight:900;flex-shrink:0}.brand h1{margin:0;font-size:16px}.brand small{color:var(--muted);display:block}.top-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.shell{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 68px)}.sidebar{border-right:1px solid var(--line);padding:16px 12px;background:#0b1220;position:sticky;top:68px;height:calc(100vh - 68px);overflow:auto}.navlabel{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#73849c;padding:12px 9px 5px}.navbtn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;border-color:transparent;color:#a9b8cb;margin:2px 0;padding:10px}.navbtn .ico{width:25px;text-align:center;font-size:17px}.navbtn.active{background:#122633;color:#e9fff6;border-color:#10d982}.navbtn.active .ico{color:var(--green)}.sidebar-foot{margin-top:20px;border-top:1px solid var(--line);padding:14px 9px;color:var(--muted);font-size:11px}.main{padding:24px;max-width:1500px;width:100%;margin:auto}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:20px;flex-wrap:wrap}.page-head h2{margin:0;font-size:23px}.page-head p{color:var(--muted);margin:4px 0}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.stat{display:flex;justify-content:space-between;align-items:center}.stat .num{font-size:25px;font-weight:750;margin-top:6px}.stat .symbol{font-size:23px;background:#172a41;border-radius:12px;padding:10px}.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.module-card{display:flex;gap:13px;align-items:flex-start;cursor:pointer;transition:.15s}.module-card:hover{transform:translateY(-2px);border-color:var(--green)}.module-icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:#172a41;flex-shrink:0}.module-card h3{margin:0 0 4px;font-size:15px}.module-card p{margin:0;color:var(--muted);font-size:12px}.section-title{margin:24px 0 12px;font-size:15px}.quick{display:flex;flex-wrap:wrap;gap:8px}.workspace{grid-template-columns:1.4fr .8fr}.mapbox{height:530px;position:relative;overflow:hidden;padding:0}#map{height:100%;width:100%;background:#172336}.maptools{position:absolute;top:12px;left:12px;z-index:500;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}.maptools button{background:#0b1220e8;font-size:12px;padding:7px}.toolpanel{display:flex;flex-direction:column;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{color:var(--muted);font-size:12px}.field input,.field select,.field textarea,input,select,textarea{background:#0b1220;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}.field textarea{min-height:90px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}.list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto}.item{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0d1728}.item strong{display:block}.item small{color:var(--muted)}.badge{display:inline-block;background:#0f2e26;color:#6ee7b7;border:1px solid #10d98255;padding:3px 8px;border-radius:20px;font-size:11px}.notice{padding:12px;border-radius:12px;background:#0f2433;border:1px solid #1e465e;color:#c3e7ff}.footer{margin-top:25px;color:var(--muted);font-size:11px;text-align:center}.empty{padding:26px;text-align:center;color:var(--muted)}.modalbg{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}.modalbg.show{display:flex}.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(560px,100%);padding:20px;max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0}.toast{position:fixed;bottom:20px;right:20px;background:#0f2e26;border:1px solid #10d982;border-radius:12px;padding:12px 18px;z-index:1100;display:none}.toast.show{display:block}.mobile-menu{display:none}
+:root{--bg:#0b1220;--panel:#101a2b;--panel2:#152238;--line:#25354c;--text:#e8eef7;--muted:#91a3bb;--blue:#38bdf8;--green:#10d982;--purple:#a78bfa;--orange:#fbbf24;--red:#fb7185}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#17253a;color:var(--text);border-radius:10px;padding:9px 12px}button:hover{border-color:var(--green);background:#1d3049}.primary{background:#059669;border-color:#10d982;color:#f8fafc;font-weight:600}.primary:hover{background:#047857}.danger{color:#fda4af}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}.app{min-height:100vh}.top{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 22px;border-bottom:1px solid var(--line);background:#0b1220;position:sticky;top:0;z-index:20;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#10d982,#065f46);color:#061018;font-size:20px;font-weight:900;flex-shrink:0}.brand h1{margin:0;font-size:16px}.brand small{color:var(--muted);display:block}.top-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.shell{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 68px)}.sidebar{border-right:1px solid var(--line);padding:16px 12px;background:#0b1220;position:sticky;top:68px;height:calc(100vh - 68px);overflow:auto}.navlabel{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#73849c;padding:12px 9px 5px}.navbtn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;border-color:transparent;color:#a9b8cb;margin:2px 0;padding:10px}.navbtn .ico{width:25px;text-align:center;font-size:17px}.navbtn.active{background:#122633;color:#e9fff6;border-color:#10d982}.navbtn.active .ico{color:var(--green)}.sidebar-foot{margin-top:20px;border-top:1px solid var(--line);padding:14px 9px;color:var(--muted);font-size:11px}.main{padding:24px;max-width:1500px;width:100%;margin:auto}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:20px;flex-wrap:wrap}.page-head h2{margin:0;font-size:23px}.page-head p{color:var(--muted);margin:4px 0}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.stat{display:flex;justify-content:space-between;align-items:center}.stat .num{font-size:25px;font-weight:750;margin-top:6px}.stat .symbol{font-size:23px;background:#172a41;border-radius:12px;padding:10px}.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.module-card{display:flex;gap:13px;align-items:flex-start;cursor:pointer;transition:.15s}.module-card:hover{transform:translateY(-2px);border-color:var(--green)}.module-icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:#172a41;flex-shrink:0}.module-card h3{margin:0 0 4px;font-size:15px}.module-card p{margin:0;color:var(--muted);font-size:12px}.section-title{margin:24px 0 12px;font-size:15px}.quick{display:flex;flex-wrap:wrap;gap:8px}.workspace{grid-template-columns:1.4fr .8fr}.mapbox{height:530px;position:relative;overflow:hidden;padding:0}#map{height:100%;width:100%;background:#172336}.maptools{position:absolute;top:12px;left:12px;z-index:500;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}.maptools button{background:#0b1220e8;font-size:12px;padding:7px}.toolpanel{display:flex;flex-direction:column;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{color:var(--muted);font-size:12px}.field input,.field select,.field textarea,input,select,textarea{background:#0b1220;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}.field textarea{min-height:90px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}.list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto}.item{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0d1728}.item strong{display:block}.item small{color:var(--muted)}.badge{display:inline-block;background:#0f2e26;color:#6ee7b7;border:1px solid #10d98255;padding:3px 8px;border-radius:20px;font-size:11px}.notice{padding:12px;border-radius:12px;background:#0f2433;border:1px solid #1e465e;color:#c3e7ff}.footer{margin-top:25px;color:var(--muted);font-size:11px;text-align:center}.empty{padding:26px;text-align:center;color:var(--muted)}.modalbg{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}.modalbg.show{display:flex}.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(620px,100%);padding:20px;max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0}.toast{position:fixed;bottom:20px;right:20px;background:#0f2e26;border:1px solid #10d982;border-radius:12px;padding:12px 18px;z-index:1100;display:none}.toast.show{display:block}.mobile-menu{display:none}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.module-grid{grid-template-columns:repeat(2,1fr)}.workspace{grid-template-columns:1fr}.shell{grid-template-columns:220px 1fr}.main{padding:18px}}
 @media(max-width:720px){.top{min-height:60px;padding:8px 12px}.brand{gap:8px}.logo{width:34px;height:34px;font-size:16px}.brand h1{font-size:14px}.brand small{font-size:10px}.shell{display:block}.sidebar{position:fixed;z-index:50;top:60px;left:-270px;width:260px;height:calc(100vh - 60px);transition:left .2s;box-shadow:20px 0 40px #0005}.sidebar.open{left:0}.main{padding:15px}.module-grid{grid-template-columns:1fr}.stats{gap:8px}.card{padding:13px}.mapbox{height:430px}.page-head h2{font-size:20px}.top-right button{padding:6px 8px;font-size:12px}.mobile-menu{display:inline-block}.workspace{grid-template-columns:1fr}}
 </style>
@@ -45,7 +45,7 @@
     <button class="navbtn" data-page="learning" onclick="go('learning')"><span class="ico">🎓</span>Learning Center</button>
     <div class="navlabel">Tizim</div>
     <button class="navbtn" data-page="settings" onclick="go('settings')"><span class="ico">⚙</span>Settings</button>
-    <div class="sidebar-foot">GeoKadastr Pro v2.1<br>GIS_OLAMI · Engineering & Education</div>
+    <div class="sidebar-foot">GeoKadastr Pro v2.2<br>GIS_OLAMI · Engineering & Education</div>
   </aside>
   <main class="main" id="main"></main>
 </div>
@@ -72,6 +72,97 @@ const BASEMAPS={
   wayback_2020:{label:'Esri Wayback (2020)',url:'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/37612/{z}/{y}/{x}',attr:'© Esri Wayback 2020',maxZoom:19}
 };
 
+const LEARNING_COURSES={
+  'GIS Basics':{
+    level:'Boshlang‘ich · 4 dars',
+    summary:'Vektor va raster ma‘lumotlar, atribut jadvallari, koordinatalar tizimi (EPSG) va fazoviy ma‘lumotlar formatlari (GeoJSON, Shapefile, KML).',
+    steps:[
+      'Point, Line va Polygon obyektlarini farqlash va atribut maydonlarini tekshirish',
+      'WGS84 (EPSG:4326) va mahalliy/metrik proyeksiyalar o‘rtasidagi farqni tushunish',
+      'GIS Workspace da GeoJSON yuklash va obyektlar chegarasini ko‘rish'
+    ],
+    practice:'GIS Workspace da bitta poligon chizing va uni GeoJSON formatida eksport qiling.',
+    aiPrompt:'GIS Basics bo‘yicha vektor va raster ma‘lumotlar, EPSG koordinata tizimlari va GeoJSON tuzilishini amaliy misol bilan tushuntir.'
+  },
+  'Geodesy':{
+    level:'Amaliy · 5 dars',
+    summary:'Geodezik koordinatalar (kenglik, uzunlik, balandlik), GNSS RTK o‘lchovlar, ikki nuqta orasidagi masofa va azimut hisoblash.',
+    steps:[
+      'Nuqtalar koordinatalarini tekshirish va noto‘g‘ri ishora/tartib xatolarining oldini olish',
+      'Ikki nuqta orasidagi masofa (m/km) va yo‘nalish burchagi (azimut)ni hisoblash',
+      'Yopiq poligon konturi bo‘yicha maydon (m², ha) va perimetrni aniqlash'
+    ],
+    practice:'Geodeziya bo‘limida ikki nuqta kiriting va masofa hamda azimutni hisoblang.',
+    aiPrompt:'Geodeziya bo‘yicha koordinata tizimlari, azimut hisoblash formulasi va GNSS RTK dala o‘lchovlaridagi aniqlik omillarini tushuntir.'
+  },
+  'Cartography':{
+    level:'Dizayn · 4 dars',
+    summary:'Xarita o‘qilishi, rang palitrasi, masshtab, shartli belgilar (legend), yozuvlar (label) va taqdimot/chop etish tayyorlovi.',
+    steps:[
+      'Asosiy xarita (basemap) bilan tematik qatlam ranglarini bir-biriga uyg‘unlashtirish',
+      'Qorong‘i va yorug‘ fonlarda kontrastni saqlash (#0b1220 va #10d982 uslubi)',
+      'Foydalanuvchi ehtiyojiga mos masshtab va tushunarli sarlavha/izoh qo‘yish'
+    ],
+    practice:'GIS Workspace da basemapni Satellite va Dark Matter o‘rtasida almashtirib, qatlam ko‘rinishini solishtiring.',
+    aiPrompt:'Kartografiya bo‘yicha tematik xarita tuzish, rang kontrastlari, legend va layout tayyorlash qoidalarini tushuntir.'
+  },
+  'Cadastre':{
+    level:'Amaliy · 6 dars',
+    summary:'Yer uchastkalarini ro‘yxatga olish, yer toifalari, maydon balansi, chegara aniqligi va kadastr hujjatlari bilan ishlash.',
+    steps:[
+      'Yer uchastkasining kadastr identifikatori, maydoni va yer toifasini rasmiylashtirish',
+      'Yer fondi o‘zgarishlari va chegaralar mosligini tekshirish',
+      'Daladagi o‘lchov ma‘lumotlarini kadastr ma‘lumotlar bazasi bilan solishtirish'
+    ],
+    practice:'Kadastr bo‘limida yer uchastkasi kartochkasini to‘ldiring va «🚀 Botga» orqali yuboring.',
+    aiPrompt:'O‘zbekiston yer kadastri bo‘yicha yer toifalari, uchastka chegaralarini aniqlash va kadastr hujjatlarini rasmiylashtirish jarayonini tushuntir.'
+  },
+  'Remote Sensing':{
+    level:'Tahliliy · 5 dars',
+    summary:'Sun’iy yo‘ldosh (Sentinel-2, Landsat 8/9) spektral diapazonlari, NDVI, NDWI, NDBI indekslari va vaqt o‘tishi bilan o‘zgarishlarni kuzatish.',
+    steps:[
+      'Qizil (Red), yaqin infraqizil (NIR), yashil (Green) va SWIR kanallar vazifasini ajratish',
+      'NDVI (o‘simlik), NDWI (suv) va NDBI (qurilish) indekslari mazmunini solishtirish',
+      'Turli sanalardagi tasvirlar orqali hududdagi o‘zgarishlarni (Change Detection) aniqlash'
+    ],
+    practice:'Remote Sensing bo‘limida NDVI, NDWI va NDBI modullarining vazifalarini o‘rganing.',
+    aiPrompt:'Masofadan zondlashda Sentinel-2 va Landsat 8/9 asosida NDVI, NDWI va NDBI indekslarini hisoblash va talqin qilishni tushuntir.'
+  },
+  'QGIS':{
+    level:'Ishchi muhit · 5 dars',
+    summary:'QGIS loyihalari, vektor/raster qatlamlarni yuklash, Processing Toolbox, atribut so‘rovlari va xarita maketi (Print Layout).',
+    steps:[
+      'Qatlamlar panelida proyeksiya (CRS) va atribut jadvalini tartibga solish',
+      'Buffer, Clip, Intersection va Dissolve vositalari bilan fazoviy tahlil bajarish',
+      'Tayyor xaritani rasm yoki PDF ko‘rinishida eksport qilish'
+    ],
+    practice:'GIS Analysis bo‘limida Buffer yoki Clip tahlilini bajarib, natijani xaritada tekshiring.',
+    aiPrompt:'QGIS da vektor qatlamlarni qayta ishlash, Buffer/Clip/Intersection tahlillari va Print Layout eksportini bosqichma-bosqich tushuntir.'
+  },
+  'ArcGIS':{
+    level:'Professional · 4 dars',
+    summary:'ArcGIS Pro / ArcMap loyihalari, Geodatabase, topologiya qoidalari, ModelBuilder va skriptlash muhiti.',
+    steps:[
+      'File Geodatabase yaratish va feature class lar o‘rtasidagi bog‘liqliklarni saqlash',
+      'Geoprocessing vositalari yordamida ketma-ket tahlil zanjirini qurish',
+      'Natijalarni tekshirish va standartlashtirilgan formatga o‘tkazish'
+    ],
+    practice:'Topology bo‘limida GeoJSON geometriyasini tekshirib, gap/overlap tushunchalarini solishtiring.',
+    aiPrompt:'ArcGIS Pro da Geodatabase, topologiya tekshiruvi va geoprocessing workflow qanday tashkil etilishini tushuntir.'
+  },
+  'Python GIS':{
+    level:'Avtomatlashtirish · 5 dars',
+    summary:'Geospatial ma‘lumotlarni Python yordamida avtomatlashtirish: GeoJSON/vektor tahlil, jadval hisob-kitoblari va bot/web integratsiyasi.',
+    steps:[
+      'Koordinatalar, maydonlar va JSON/GeoJSON tuzilmalarini skript orqali tekshirish',
+      'Takrorlanuvchi GIS vazifalarni funksiyalarga ajratib avtomatlashtirish',
+      'Natijalarni hisobot yoki Telegram bot / Mini App interfeysiga ulash'
+    ],
+    practice:'AI Assistant bo‘limida Python GIS workflow so‘rovini tayyorlab, «🚀 Botga yuborish» tugmasini bosing.',
+    aiPrompt:'Python yordamida GeoJSON va fazoviy ma‘lumotlarni qayta ishlash, xatoliklarni tekshirish va natijani eksport qilish bo‘yicha amaliy workflow yoz.'
+  }
+};
+
 let current='dashboard',currentBasemap='osm',map=null,base=null,drawLayer=null,qashLayer=null,drawMode=null;
 let qashData=null,qashStatus={loaded:false,count:0,url:'',error:''};
 let projects=JSON.parse(localStorage.getItem('gkp_projects')||'[]'),savedGeometry=[];
@@ -87,7 +178,7 @@ const modules=[
   {id:'cartography',icon:'▤',name:'Cartography',desc:'Symbology, label, layout va eksport'},
   {id:'ai',icon:'✦',name:'AI GIS Assistant',desc:'GIS yordamchi, workflow va kod'},
   {id:'projects',icon:'▣',name:'Project Manager',desc:'Loyihalarni saqlash va boshqarish'},
-  {id:'learning',icon:'🎓',name:'Learning Center',desc:'Darslar, laboratoriyalar va amaliyot'}
+  {id:'learning',icon:'🎓',name:'Learning Center',desc:'8 ta yo‘nalish · darslar va amaliyot'}
 ];
 
 function sendToBot(payloadObj){
@@ -281,13 +372,25 @@ const pages={
     <div class="card">${projectListHTML()}</div>
   `,
   learning:()=>`
-    <div class="page-head"><div><h2>Learning Center</h2><p>GIS, geodeziya va geospatial engineering taʼlim</p></div></div>
-    <div class="grid module-grid">${['GIS Basics','Geodesy','Cartography','Cadastre','Remote Sensing','QGIS','ArcGIS','Python GIS'].map((t,i)=>`<div class="card"><h3>🎓 ${t}</h3><p class="muted small">Nazariya · amaliyot · laboratoriya</p><button onclick="lesson('${t}')">O‘quv reja</button></div>`).join('')}</div>
+    <div class="page-head">
+      <div><h2>Learning Center</h2><p>GIS, geodeziya, kadastr va masofadan zondlash bo‘yicha darsliklar</p></div>
+      <button class="primary" onclick="sendToBot({action:'learning_center',courses:Object.keys(LEARNING_COURSES)})">🚀 Botga</button>
+    </div>
+    <div class="grid module-grid">
+      ${Object.keys(LEARNING_COURSES).map(t=>`
+        <div class="card">
+          <h3>🎓 ${t}</h3>
+          <p class="muted small">${esc(LEARNING_COURSES[t].level)}</p>
+          <p class="muted small" style="margin:8px 0 12px">${esc(LEARNING_COURSES[t].summary)}</p>
+          <button class="primary" onclick="lesson('${t}')">Darsni ochish</button>
+        </div>
+      `).join('')}
+    </div>
   `,
   settings:()=>`
     <div class="page-head"><div><h2>Settings</h2><p>Platforma va lokal maʼlumotlar</p></div></div>
     <div class="grid module-grid">
-      <div class="card"><h3>Platforma</h3><p class="muted">GeoKadastr Pro · GIS_OLAMI</p><p>Version: 2.1 · ${Object.keys(BASEMAPS).length} basemaps</p></div>
+      <div class="card"><h3>Platforma</h3><p class="muted">GeoKadastr Pro · GIS_OLAMI</p><p>Version: 2.2 · ${Object.keys(BASEMAPS).length} basemaps</p></div>
       <div class="card"><h3>Maʼlumotlar</h3><p class="muted">Loyihalar ushbu prototipda browser localStorage ichida saqlanadi.</p><button class="danger" onclick="clearProjects()">Loyihalarni o‘chirish</button></div>
       <div class="card"><h3>Backup</h3><button onclick="backupProjects()">JSON backup</button><input type="file" accept="application/json" onchange="restoreProjects(event)" style="margin-top:12px"></div>
     </div>
@@ -626,7 +729,28 @@ function sendAiToBot(){
   sendToBot({action:'ai_expert',query:q});
 }
 function aiPreset(t){document.getElementById('aiquestion').value=`${t} bo‘yicha GIS workflow, kerakli maʼlumotlar, bosqichlar, kod va natija formatini tushuntir.`;toast('Prompt kiritildi')}
-function lesson(t){modal(t,`<h4>${t} o‘quv yo‘nalishi</h4><ol><li>Asosiy tushunchalar</li><li>Terminlar va nazariya</li><li>Amaliy workflow</li><li>Mini-laboratoriya</li><li>Mustaqil topshiriq</li><li>Natijani portfolio uchun tayyorlash</li></ol><p class="muted">Dars kontenti va interaktiv topshiriqlar moduli bosqichma-bosqich qo‘shiladi.</p>`)}
+function lesson(t){
+  const c=LEARNING_COURSES[t];
+  if(!c){modal(t,'<p class="muted">Darslik ma‘lumoti topilmadi.</p>');return;}
+  const stepsHtml=c.steps.map((s,idx)=>`<li>${esc(s)}</li>`).join('');
+  modal(`🎓 ${t}`,`
+    <span class="badge">${esc(c.level)}</span>
+    <p style="margin-top:10px">${esc(c.summary)}</p>
+    <h4>Asosiy bosqichlar</h4>
+    <ol>${stepsHtml}</ol>
+    <div class="notice" style="margin:12px 0"><b>Amaliy topshiriq:</b> ${esc(c.practice)}</div>
+    <div class="row">
+      <button onclick="go('workspace');closeModal()">🗺 Xaritada sinash</button>
+      <button class="primary" onclick="sendLessonPromptToBot('${esc(t)}')">🚀 AI Ekspertga yuborish</button>
+    </div>
+  `);
+}
+function sendLessonPromptToBot(t){
+  const c=LEARNING_COURSES[t];
+  const prompt=c?c.aiPrompt:`${t} bo‘yicha amaliy GIS darslik va misollar bering.`;
+  closeModal();
+  sendToBot({action:'ai_expert',course:t,query:prompt});
+}
 function newProject(){modal('Yangi loyiha',`<div class="field"><label>Loyiha nomi</label><input id="newpname" placeholder="Loyiha nomi"></div><div class="field"><label>Izoh</label><textarea id="newpdesc" placeholder="Loyiha tavsifi"></textarea></div><button class="primary" onclick="createProject()">Saqlash</button>`)}
 function createProject(){let n=document.getElementById('newpname').value.trim();if(!n){toast('Loyiha nomini kiriting');return}projects.unshift({id:Date.now(),name:n,desc:document.getElementById('newpdesc').value,created:new Date().toLocaleString(),features:savedGeometry.slice()});persist();closeModal();render();toast('Loyiha yaratildi')}
 function saveMapProject(){newProject()}
