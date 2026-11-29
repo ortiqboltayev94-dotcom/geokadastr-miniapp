@@ -19,7 +19,376 @@ function cadastrePage(){ $('#main').innerHTML=`<div class="head"><div><h2>Kadast
 function analysisPage(){ $('#main').innerHTML=`<div class="head"><div><h2>Spatial Analysis</h2><p>Turf.js vektor geometriyalari bilan basic analysis</p></div></div><div class="grid modules"><div class="card"><h3>Buffer</h3><p class="muted small">Point, line yoki polygon atrofida bufer</p><div class="field"><label>Masofa (metr)</label><input id="bufdist" type="number" value="250" min="1"></div><button class="primary" onclick="bufferRun()">Run buffer</button></div><div class="card"><h3>Centroid</h3><p class="muted small">Poligon/feature markaz koordinatasi</p><button class="primary" onclick="centroidRun()">Calculate centroid</button></div><div class="card"><h3>Area report</h3><p class="muted small">Poligon maydonini m² va ha hisoblash</p><button class="primary" onclick="areaRun()">Area report</button></div><div class="card"><h3>Bounding box</h3><p class="muted small">Features extent koordinatalari</p><button class="primary" onclick="bboxRun()">Calculate extent</button></div></div><div class="card" style="margin-top:14px"><h3>Result</h3><div id="analysisResult" class="muted">Analysis natijalari shu yerda ko‘rsatiladi.</div><div class="actions"><button onclick="exportGeoJSON()">Export geometry</button><button onclick="page('map')">Open map</button></div></div>`}function result(s){$('#analysisResult').innerHTML=s}function bufferRun(){const d=Number($('#bufdist').value);if(!(d>0)){result('Musbat masofa kiriting');return}const out=[];features.forEach(f=>{try{const b=turf.buffer(f,d/1000,{units:'kilometers'});if(b){b.properties={...b.properties,analysis:'buffer',distance_m:d};out.push(b)}}catch{}});if(!out.length){result('Buffer uchun valid features yo‘q.');return}features=features.concat(out);persistFeatures();result(`<b>${out.length}</b> buffer geometriya yaratildi. Masofa ${fmt(d)} m. Xaritaga qo‘shildi.`)}function centroidRun(){const out=features.filter(f=>f.geometry).map(f=>{try{return turf.centroid(f)}catch{return null}}).filter(Boolean);result(out.length?out.map((f,i)=>`#${i+1}: ${f.geometry.coordinates.map(x=>x.toFixed(6)).join(', ')}`).join('<br>'):'Feature mavjud emas')}function areaRun(){const out=features.filter(f=>f.geometry.type==='Polygon'||f.geometry.type==='MultiPolygon').map(f=>({name:f.properties?.name||f.geometry.type,area:turf.area(f)}));result(out.length?`<table><tr><th>Feature</th><th>m²</th><th>ha</th></tr>${out.map(x=>`<tr><td>${esc(x.name)}</td><td>${fmt(x.area)}</td><td>${fmt(x.area/10000)}</td></tr>`).join('')}</table>`:'Polygon topilmadi')}function bboxRun(){if(!features.length){result('Feature yo‘q');return}const b=turf.bbox(turf.featureCollection(features));result(`Min X: ${b[0]}<br>Min Y: ${b[1]}<br>Max X: ${b[2]}<br>Max Y: ${b[3]}`)}
 function topologyPage(){ $('#main').innerHTML=`<div class="head"><div><h2>Topology / Geometry validation</h2><p>Basic checks; full topology rules engine emas</p></div><button class="primary" onclick="topologyRun()">Run checks</button></div><div class="card"><div id="topResult" class="muted">Feature geometries tekshirish uchun Run checks tugmasini bosing.</div></div>`}function topologyRun(){if(!features.length){$('#topResult').textContent='Feature yo‘q';return}let rows=features.map((f,i)=>{let issues=[];if(!f.geometry)issues.push('Geometry missing');else try{turf.getCoords(f);if(f.geometry.type==='Polygon'){const ring=f.geometry.coordinates[0];if(!ring||ring.length<4)issues.push('Ring needs >=4 positions');else if(JSON.stringify(ring[0])!==JSON.stringify(ring[ring.length-1]) )issues.push('Ring not closed');if(turf.area(f)<=0)issues.push('Zero/invalid area')}}catch(e){issues.push('Invalid geometry: '+e.message)}return {i,issues}});$('#topResult').innerHTML=`<p>${rows.filter(x=>!x.issues.length).length} feature(s) passed simple checks; ${rows.filter(x=>x.issues.length).length} need review.</p><table><tr><th>Feature</th><th>Validation</th></tr>${rows.map(x=>`<tr><td>#${x.i+1}</td><td>${x.issues.length?'<span style="color:var(--red)">'+x.issues.map(esc).join('; ')+'</span>':'<span style="color:var(--green)">Basic checks passed</span>'}</td></tr>`).join('')}</table><small class="muted">This does not detect all gaps, overlaps, self-intersections or shared-boundary violations.</small>`}
 function geodesyPage(){ $('#main').innerHTML=`<div class="head"><div><h2>Geodesy calculator</h2><p>Geografik koordinatalar (WGS84) bilan masofa/azimut</p></div></div><div class="card"><h3>Point-to-point</h3><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="field"><label>Latitude A</label><input id="lat1" type="number" step="any" value="38.86"></div><div class="field"><label>Longitude A</label><input id="lon1" type="number" step="any" value="66.05"></div><div class="field"><label>Latitude B</label><input id="lat2" type="number" step="any" value="39.0"></div><div class="field"><label>Longitude B</label><input id="lon2" type="number" step="any" value="66.2"></div></div><button class="primary" onclick="distanceCalc()">Calculate</button><div id="distResult" style="margin-top:12px"></div></div><div class="card" style="margin-top:14px"><h3>Polygon area</h3><p class="muted">Workspace polygon geometriyalari hisoblanadi.</p><button class="primary" onclick="page('analysis');setTimeout(areaRun,100)">Area report</button></div>`}function distanceCalc(){const a=[Number($('#lon1').value),Number($('#lat1').value)],b=[Number($('#lon2').value),Number($('#lat2').value)];if(a.some(x=>!Number.isFinite(x))||b.some(x=>!Number.isFinite(x))||Math.abs(a[1])>90||Math.abs(b[1])>90){$('#distResult').textContent='Koordinatalarni tekshiring';return}const d=turf.distance(turf.point(a),turf.point(b),{units:'kilometers'}),bearing=turf.bearing(turf.point(a),turf.point(b));$('#distResult').innerHTML=`<div class="notice">Masofa: <b>${fmt(d)} km</b> (${fmt(d*1000)} m)<br>Initial bearing: <b>${fmt((bearing+360)%360)}°</b></div>`}
-function aiPage(){ $('#main').innerHTML=`<div class="head"><div><h2>AI GIS Assistant</h2><p>Server-side AI endpoint bilan GIS workflow / savol</p></div></div><div class="card"><div class="notice">API kalitni front-endga yozmang. Backend serverda OPENAI_API_KEY env orqali sozlanadi. Backend ishlamasa, bu panel javob bermaydi.</div><div class="field"><label>GIS savol yoki vazifa</label><textarea id="aiPrompt" placeholder="Masalan: QGISda Sentinel-2 tasviridan NDVI hisoblash workflow yoz..."></textarea></div><div class="row"><button onclick="$('#aiPrompt').value='ArcGIS Pro da parcel polygonlar maydonini calculate va QC workflow tuz.'">Parcel QC</button><button onclick="$('#aiPrompt').value='QGISda Sentinel-2 imagery bilan NDVI hisoblash workflow tushuntir.'">NDVI</button><button onclick="$('#aiPrompt').value='GeoJSON poligonlar topologik tekshiruvi uchun Python script yoz.'">Python GIS</button></div><button class="primary" style="margin-top:10px" onclick="askAI()">✦ Ask AI</button><div id="aiResult" style="margin-top:15px"></div></div>`}async function askAI(){const prompt=$('#aiPrompt').value.trim();if(!prompt){toast('Savol yozing');return}const out=$('#aiResult');out.innerHTML='<div class="muted">AI javob tayyorlamoqda…</div>';try{const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(e.error||'HTTP '+r.status)}const d=await r.json();out.innerHTML=`<div class="card"><div style="white-space:pre-wrap">${esc(d.answer||'Empty response')}</div></div>`}catch(e){out.innerHTML=`<div class="notice">AI backend ulanmagan yoki server xatosi: ${esc(e.message)}<br>Node backendni ishga tushiring va OPENAI_API_KEY ni sozlang.</div>`}}
+function aiPage(){ $('#main').innerHTML=`<div class="head"><div><h2>AI GIS Assistant</h2><p>Server-side AI endpoint bilan GIS workflow / savol</p></div></div><div class="card"><div class="notice">API kalitni front-endga yozmang. Backend serverda OPENAI_API_KEY env orqali sozlanadi. Backend ishlamasa, bu panel javob bermaydi.</div><div class="field"><label>GIS savol yoki vazifa</label><textarea id="aiPrompt" placeholder="Masalan: QGISda Sentinel-2 tasviridan NDVI hisoblash workflow yoz..."></textarea></div><div class="row"><button onclick="$('#aiPrompt').value='ArcGIS Pro da parcel polygonlar maydonini calculate va QC workflow tuz.'">Parcel QC</button><button onclick="$('#aiPrompt').value='QGISda Sentinel-2 imagery bilan NDVI hisoblash workflow tushuntir.'">NDVI</button><button onclick="$('#aiPrompt').value='GeoJSON poligonlar topologik tekshiruvi uchun Python script yoz.'">Python GIS</button></div><button class="primary" style="margin-top:10px" onclick="askAI()">✦ Ask AI</button><div id="aiResult" style="margin-top:15px"></div></div>`}async function askAI(){const prompt=$('#aiPrompt').value.trim();if(!prompt){toast('Savol yozing');return}const out=$('#aiResult');out.innerHTML='<div class="muted">AI javob tayyorlamoqda…</div>';try{const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(e.error||'HTTP '+r.status)}const d=await r.json();out.innerHTML=`<div class="card"><div style="white-space:pre-wrap">${esc(d.answer||'Empty response')}</div></div>`}catch(e){out.innerHTML=`<div class="notice">${e instanceof TypeError?'AI backend ulanmagan: server bilan aloqa yo‘q. Terminalda <b>npm start</b> bilan serverni ishga tushiring.':'AI xatosi: '+esc(e.message)}</div>`}}
 function learnPage(){const courses=[['GIS fundamentals','GIS, data types, CRS, GeoJSON'],['Geodesy','Coordinate systems, distances, GNSS'],['Cadastre','Parcel data, attributes, area and records'],['Remote sensing','Sentinel/Landsat, indices and change detection'],['QGIS','Layers, processing, layouts, plugins'],['ArcGIS Pro','Geoprocessing, editing, layouts'],['Python GIS','GeoPandas, rasterio, shapely'],['Cartography','Map design, symbology, labels']];$('#main').innerHTML=`<div class="head"><div><h2>Learning Center</h2><p>GIS engineering learning roadmap</p></div></div><div class="grid modules">${courses.map(c=>`<div class="card"><h3>🎓 ${c[0]}</h3><p class="muted">${c[1]}</p><button style="margin-top:10px" onclick="lesson('${esc(c[0])}')">Study plan</button></div>`).join('')}</div>`}function lesson(t){modal(t,`<p>1. Nazariy tushunchalarni o‘rganish<br>2. Dataset tanlash va CRSni tekshirish<br>3. Amaliy GIS workflow bajarish<br>4. Natijani GeoJSON / PDF / map layout ko‘rinishida eksport qilish<br>5. QC va portfolio uchun izoh tayyorlash</p><button onclick="closeModal()">Close</button>`)}function settingsPage(){ $('#main').innerHTML=`<div class="head"><div><h2>Settings & data</h2><p>Browser local data, backup and app info</p></div></div><div class="grid modules"><div class="card"><h3>Platform</h3><p>GeoKadastr Pro · v3</p><p class="muted">Leaflet · Turf.js · Vanilla JS</p></div><div class="card"><h3>Storage</h3><p class="muted">Features, parcels, projects localStorage orqali saqlanadi.</p><button class="warn" onclick="clearLocal()">Clear local data</button></div><div class="card"><h3>Backup / Restore</h3><button onclick="backupAll()">Export backup</button><button onclick="restoreBackup()" style="margin-top:8px">Restore backup</button></div></div>`}function clearLocal(){if(confirm('Local data tozalansinmi?')){features=[];projects=[];parcels=[];['gkp_features','gkp_projects','gkp_parcels'].forEach(k=>localStorage.removeItem(k));render();toast('Local data cleared')}}
 features=JSON.parse(localStorage.getItem('gkp_features')||'[]');render();
-</script></body></html>
+</script><script>
+/* ===== GeoKadastr Export Engine (offline, no dependencies) ===== */
+const GX = {};
+GX.x = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+GX.n = v => String(Math.round(v * 1e8) / 1e8);
+GX.enc = s => new TextEncoder().encode(s);
+
+GX.simple = function (g) {
+  if (!g) return [];
+  switch (g.type) {
+    case 'Point': case 'LineString': case 'Polygon': return [g];
+    case 'MultiPoint': return g.coordinates.map(c => ({ type: 'Point', coordinates: c }));
+    case 'MultiLineString': return g.coordinates.map(c => ({ type: 'LineString', coordinates: c }));
+    case 'MultiPolygon': return g.coordinates.map(c => ({ type: 'Polygon', coordinates: c }));
+    case 'GeometryCollection': return g.geometries.flatMap(GX.simple);
+    default: return [];
+  }
+};
+GX.props = function (f) {
+  const o = {}, p = f.properties || {};
+  Object.keys(p).forEach(k => { const v = p[k]; if (v === null || v === undefined) return; o[k] = (typeof v === 'object') ? JSON.stringify(v) : v; });
+  return o;
+};
+GX.name = (f, i) => { const p = GX.props(f); return p.name != null && p.name !== '' ? String(p.name) : (f.geometry?.type || 'Feature') + ' ' + (i + 1); };
+
+/* ---- Koordinata tizimi: WGS84 yoki UTM (avto zona) ---- */
+GX.utm = function (lon, lat, zone) {
+  const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+  const phi = lat * Math.PI / 180, lam = lon * Math.PI / 180, lam0 = ((zone - 1) * 6 - 180 + 3) * Math.PI / 180;
+  const s = Math.sin(phi), c = Math.cos(phi);
+  const N = a / Math.sqrt(1 - e2 * s * s), T = Math.tan(phi) ** 2, C = ep2 * c * c, A = c * (lam - lam0);
+  const M = a * ((1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 ** 3 / 256) * phi - (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * phi) + (15 * e2 * e2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * phi) - (35 * e2 ** 3 / 3072) * Math.sin(6 * phi));
+  const x = k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A ** 5 / 120) + 500000;
+  let y = k0 * (M + N * Math.tan(phi) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A ** 6 / 720));
+  if (lat < 0) y += 10000000;
+  return [x, y];
+};
+GX.eachCoord = function (g, fn) {
+  if (!g) return;
+  if (g.type === 'GeometryCollection') return g.geometries.forEach(h => GX.eachCoord(h, fn));
+  (function walk(a) { if (typeof a[0] === 'number') fn(a); else a.forEach(walk); })(g.coordinates);
+};
+GX.makeTx = function (crs, fs) {
+  const wgsPrj = 'GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]';
+  if (crs !== 'utm') return { tx: c => [c[0], c[1]], prj: wgsPrj, label: 'WGS84', decimals: 8 };
+  let sx = 0, sy = 0, n = 0;
+  fs.forEach(f => GX.eachCoord(f.geometry, c => { sx += c[0]; sy += c[1]; n++; }));
+  const lon = n ? sx / n : 0, lat = n ? sy / n : 0;
+  const zone = Math.min(60, Math.max(1, Math.floor((lon + 180) / 6) + 1)), north = lat >= 0;
+  const cm = (zone - 1) * 6 - 180 + 3;
+  const label = 'UTM' + zone + (north ? 'N' : 'S');
+  const prj = `PROJCS["WGS_1984_UTM_Zone_${zone}${north ? 'N' : 'S'}",${wgsPrj},PROJECTION["Transverse_Mercator"],PARAMETER["False_Easting",500000.0],PARAMETER["False_Northing",${north ? '0.0' : '10000000.0'}],PARAMETER["Central_Meridian",${cm}.0],PARAMETER["Scale_Factor",0.9996],PARAMETER["Latitude_Of_Origin",0.0],UNIT["Meter",1.0]]`;
+  return { tx: c => GX.utm(c[0], c[1], zone), prj, label, zone, decimals: 3 };
+};
+
+/* ---- GeoJSON ---- */
+GX.geojson = fs => JSON.stringify({ type: 'FeatureCollection', features: fs }, null, 2);
+
+/* ---- KML ---- */
+GX.kml = function (fs, title) {
+  const x = GX.x, co = c => c[0] + ',' + c[1] + (c[2] != null && !isNaN(c[2]) ? ',' + c[2] : '');
+  const ring = r => `<LinearRing><coordinates>${r.map(co).join(' ')}</coordinates></LinearRing>`;
+  const one = g => g.type === 'Point' ? `<Point><coordinates>${co(g.coordinates)}</coordinates></Point>`
+    : g.type === 'LineString' ? `<LineString><coordinates>${g.coordinates.map(co).join(' ')}</coordinates></LineString>`
+      : `<Polygon><outerBoundaryIs>${ring(g.coordinates[0])}</outerBoundaryIs>${g.coordinates.slice(1).map(h => `<innerBoundaryIs>${ring(h)}</innerBoundaryIs>`).join('')}</Polygon>`;
+  const pm = (f, i) => {
+    const gs = GX.simple(f.geometry); if (!gs.length) return '';
+    const p = GX.props(f), keys = Object.keys(p);
+    const ext = keys.length ? `<ExtendedData>${keys.map(k => `<Data name="${x(k)}"><value>${x(p[k])}</value></Data>`).join('')}</ExtendedData>` : '';
+    return `<Placemark><name>${x(GX.name(f, i))}</name><styleUrl>#gk</styleUrl>${ext}${gs.length === 1 ? one(gs[0]) : `<MultiGeometry>${gs.map(one).join('')}</MultiGeometry>`}</Placemark>`;
+  };
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${x(title)}</name><Style id="gk"><LineStyle><color>ff9ad620</color><width>3</width></LineStyle><PolyStyle><color>669ad620</color></PolyStyle></Style>${fs.map(pm).join('\n')}</Document></kml>`;
+};
+
+/* ---- GPX (poligon = yopiq trek; GPX da poligon tushunchasi yo'q) ---- */
+GX.gpx = function (fs) {
+  const x = GX.x, pt = (tag, c) => `<${tag} lat="${c[1]}" lon="${c[0]}">${c[2] != null && !isNaN(c[2]) ? `<ele>${c[2]}</ele>` : ''}</${tag}>`;
+  const w = [], t = [];
+  fs.forEach((f, i) => {
+    const nm = GX.name(f, i);
+    GX.simple(f.geometry).forEach(g => {
+      if (g.type === 'Point') w.push(`<wpt lat="${g.coordinates[1]}" lon="${g.coordinates[0]}">${g.coordinates[2] != null && !isNaN(g.coordinates[2]) ? `<ele>${g.coordinates[2]}</ele>` : ''}<name>${x(nm)}</name></wpt>`);
+      else {
+        const cs = g.type === 'Polygon' ? g.coordinates[0] : g.coordinates;
+        t.push(`<trk><name>${x(nm)}</name>${g.type === 'Polygon' ? '<desc>Polygon (tashqi chegara)</desc>' : ''}<trkseg>${cs.map(c => pt('trkpt', c)).join('')}</trkseg></trk>`);
+      }
+    });
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GeoKadastr Pro" xmlns="http://www.topografix.com/GPX/1/1">${w.join('')}${t.join('')}</gpx>`;
+};
+
+/* ---- WKT ---- */
+GX.wkt = function (g, tx) {
+  const c = p => { const q = tx(p); return GX.n(q[0]) + ' ' + GX.n(q[1]); };
+  const cs = a => '(' + a.map(c).join(', ') + ')', pl = a => '(' + a.map(cs).join(', ') + ')';
+  switch (g.type) {
+    case 'Point': return 'POINT (' + c(g.coordinates) + ')';
+    case 'LineString': return 'LINESTRING ' + cs(g.coordinates);
+    case 'Polygon': return 'POLYGON ' + pl(g.coordinates);
+    case 'MultiPoint': return 'MULTIPOINT ' + cs(g.coordinates);
+    case 'MultiLineString': return 'MULTILINESTRING ' + pl(g.coordinates);
+    case 'MultiPolygon': return 'MULTIPOLYGON (' + g.coordinates.map(pl).join(', ') + ')';
+    case 'GeometryCollection': return 'GEOMETRYCOLLECTION (' + g.geometries.map(h => GX.wkt(h, tx)).join(', ') + ')';
+  }
+  return '';
+};
+GX.wktFile = (fs, tx) => fs.filter(f => f.geometry).map(f => GX.wkt(f.geometry, tx)).join('\n') + '\n';
+
+/* ---- CSV (atributlar + WKT) ---- */
+GX.metrics = function (f) {
+  if (typeof turf === 'undefined' || !f.geometry) return {};
+  const t = f.geometry.type, o = {};
+  try {
+    if (/Polygon/.test(t)) { o.area_m2 = Math.round(turf.area(f) * 100) / 100; o.length_m = Math.round(turf.length(turf.polygonToLine(f), { units: 'kilometers' }) * 1e5) / 100; }
+    else if (/LineString/.test(t)) o.length_m = Math.round(turf.length(f, { units: 'kilometers' }) * 1e5) / 100;
+  } catch (e) { }
+  return o;
+};
+GX.csv = function (fs, tx) {
+  const rows = fs.map((f, i) => ({ id: i + 1, ...GX.props(f), geometry_type: f.geometry?.type || '', ...GX.metrics(f), wkt: f.geometry ? GX.wkt(f.geometry, tx) : '' }));
+  const keys = []; rows.forEach(r => Object.keys(r).forEach(k => { if (!keys.includes(k)) keys.push(k); }));
+  const q = v => { const s = String(v ?? ''); return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return '\ufeff' + [keys.join(','), ...rows.map(r => keys.map(k => q(r[k])).join(','))].join('\r\n') + '\r\n';
+};
+
+/* ---- DXF (R12, POLYLINE/VERTEX — barcha CAD dasturlari ochadi) ---- */
+GX.dxf = function (fs, tx, decimals) {
+  const L = [], add = (c, v) => { L.push(String(c), String(v)); };
+  const num = v => (+v).toFixed(decimals);
+  const layers = [['POINTS', 3], ['LINES', 5], ['POLYGONS', 1]];
+  add(0, 'SECTION'); add(2, 'HEADER'); add(9, '$ACADVER'); add(1, 'AC1009'); add(0, 'ENDSEC');
+  add(0, 'SECTION'); add(2, 'TABLES');
+  add(0, 'TABLE'); add(2, 'LTYPE'); add(70, 1); add(0, 'LTYPE'); add(2, 'CONTINUOUS'); add(70, 0); add(3, 'Solid line'); add(72, 65); add(73, 0); add(40, '0.0'); add(0, 'ENDTAB');
+  add(0, 'TABLE'); add(2, 'LAYER'); add(70, layers.length);
+  layers.forEach(([n, col]) => { add(0, 'LAYER'); add(2, n); add(70, 0); add(62, col); add(6, 'CONTINUOUS'); });
+  add(0, 'ENDTAB'); add(0, 'ENDSEC');
+  add(0, 'SECTION'); add(2, 'ENTITIES');
+  const poly = (layer, pts, closed) => {
+    add(0, 'POLYLINE'); add(8, layer); add(66, 1); add(70, closed ? 1 : 0);
+    pts.forEach(p => { const q = tx(p); add(0, 'VERTEX'); add(8, layer); add(10, num(q[0])); add(20, num(q[1])); add(30, '0.0'); });
+    add(0, 'SEQEND'); add(8, layer);
+  };
+  fs.forEach(f => GX.simple(f.geometry).forEach(g => {
+    if (g.type === 'Point') { const q = tx(g.coordinates); add(0, 'POINT'); add(8, 'POINTS'); add(10, num(q[0])); add(20, num(q[1])); add(30, '0.0'); }
+    else if (g.type === 'LineString') poly('LINES', g.coordinates, false);
+    else g.coordinates.forEach(r => poly('POLYGONS', r.length > 1 && r[0][0] === r[r.length - 1][0] && r[0][1] === r[r.length - 1][1] ? r.slice(0, -1) : r, true));
+  }));
+  add(0, 'ENDSEC'); add(0, 'EOF');
+  return L.join('\r\n') + '\r\n';
+};
+
+/* ---- ZIP (store, CRC32) ---- */
+GX.crcTable = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+GX.crc32 = function (u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = GX.crcTable[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+GX.zip = function (files) {
+  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  const parts = [], central = []; let off = 0;
+  files.forEach(f => {
+    const name = GX.enc(f.name), data = f.data, crc = GX.crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dt, true); lh.setUint16(12, dd, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, dt, true); ch.setUint16(14, dd, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+    ch.setUint32(42, off, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    off += 30 + name.length + data.length;
+  });
+  const cdSize = central.reduce((s, a) => s + a.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+  const all = [...parts, ...central, new Uint8Array(end.buffer)], out = new Uint8Array(all.reduce((s, a) => s + a.length, 0));
+  let p = 0; all.forEach(a => { out.set(a, p); p += a.length; });
+  return out;
+};
+
+/* ---- Shapefile (.shp .shx .dbf .prj .cpg) ---- */
+GX.ringArea = r => { let s = 0; for (let i = 0; i < r.length - 1; i++) s += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; return s / 2; };
+GX.orient = function (r, outer) {
+  if (r.length && (r[0][0] !== r[r.length - 1][0] || r[0][1] !== r[r.length - 1][1])) r = [...r, r[0]];
+  const a = GX.ringArea(r);
+  return (outer && a > 0) || (!outer && a < 0) ? r.slice().reverse() : r; // tashqi halqa: soat strelkasi bo'yicha
+};
+GX.shpFile = function (recs, type) {
+  const isPt = type === 1;
+  const body = recs.map(r => {
+    if (isPt) return { len: 20, r, bb: [r.geom[0][0], r.geom[0][1], r.geom[0][0], r.geom[0][1]] };
+    const pts = r.geom.flat(); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    return { len: 44 + 4 * r.geom.length + 16 * pts.length, r, pts, bb: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+  });
+  const total = 100 + body.reduce((s, b) => s + 8 + b.len, 0), shx = 100 + 8 * body.length;
+  const shp = new DataView(new ArrayBuffer(total)), idx = new DataView(new ArrayBuffer(shx));
+  const bb = body.length ? [Math.min(...body.map(b => b.bb[0])), Math.min(...body.map(b => b.bb[1])), Math.max(...body.map(b => b.bb[2])), Math.max(...body.map(b => b.bb[3]))] : [0, 0, 0, 0];
+  [[shp, total], [idx, shx]].forEach(([v, len]) => {
+    v.setInt32(0, 9994); v.setInt32(24, len / 2); v.setInt32(28, 1000, true); v.setInt32(32, type, true);
+    bb.forEach((n, i) => v.setFloat64(36 + 8 * i, n, true));
+  });
+  let o = 100, so = 100;
+  body.forEach((b, i) => {
+    shp.setInt32(o, i + 1); shp.setInt32(o + 4, b.len / 2);
+    idx.setInt32(so, o / 2); idx.setInt32(so + 4, b.len / 2); so += 8;
+    let p = o + 8; shp.setInt32(p, type, true); p += 4;
+    if (isPt) { shp.setFloat64(p, b.r.geom[0][0], true); shp.setFloat64(p + 8, b.r.geom[0][1], true); }
+    else {
+      b.bb.forEach((n, k) => shp.setFloat64(p + 8 * k, n, true)); p += 32;
+      shp.setInt32(p, b.r.geom.length, true); shp.setInt32(p + 4, b.pts.length, true); p += 8;
+      let acc = 0; b.r.geom.forEach(part => { shp.setInt32(p, acc, true); p += 4; acc += part.length; });
+      b.pts.forEach(q => { shp.setFloat64(p, q[0], true); shp.setFloat64(p + 8, q[1], true); p += 16; });
+    }
+    o += 8 + b.len;
+  });
+  return { shp: new Uint8Array(shp.buffer), shx: new Uint8Array(idx.buffer) };
+};
+GX.dbfFile = function (recs) {
+  const orig = []; recs.forEach(r => Object.keys(r.p).forEach(k => { if (!orig.includes(k)) orig.push(k); }));
+  const used = new Set(), fields = [];
+  orig.forEach((k, i) => {
+    let n = k.replace(/[^A-Za-z0-9_]/g, '_').slice(0, 10) || 'F' + i, b = n, c = 1;
+    while (used.has(n.toUpperCase())) { const s = String(c++); n = b.slice(0, 10 - s.length) + s; }
+    used.add(n.toUpperCase());
+    const vals = recs.map(r => r.p[k]).filter(v => v !== undefined);
+    const numeric = vals.length && vals.every(v => typeof v === 'number' && isFinite(v));
+    if (numeric) { const dec = vals.every(Number.isInteger) ? 0 : 8; fields.push({ k, n, t: 'N', w: 24, d: dec }); }
+    else { const w = Math.min(254, Math.max(1, ...vals.map(v => GX.enc(String(v)).length))); fields.push({ k, n, t: 'C', w, d: 0 }); }
+  });
+  if (!fields.length) fields.push({ k: '__id', n: 'ID', t: 'N', w: 10, d: 0 });
+  const recLen = 1 + fields.reduce((s, f) => s + f.w, 0), hdrLen = 33 + 32 * fields.length;
+  const buf = new Uint8Array(hdrLen + recLen * recs.length + 1), dv = new DataView(buf.buffer), d = new Date();
+  buf[0] = 3; buf[1] = d.getFullYear() - 1900; buf[2] = d.getMonth() + 1; buf[3] = d.getDate();
+  dv.setUint32(4, recs.length, true); dv.setUint16(8, hdrLen, true); dv.setUint16(10, recLen, true);
+  fields.forEach((f, i) => { const o = 32 + 32 * i; buf.set(GX.enc(f.n).slice(0, 10), o); buf[o + 11] = f.t.charCodeAt(0); buf[o + 16] = f.w; buf[o + 17] = f.d; });
+  buf[hdrLen - 1] = 0x0D;
+  recs.forEach((r, ri) => {
+    let o = hdrLen + recLen * ri; buf[o++] = 0x20;
+    fields.forEach(f => {
+      const v = f.k === '__id' ? r.i + 1 : r.p[f.k]; let bytes;
+      if (v === undefined || v === null) bytes = new Uint8Array(0);
+      else if (f.t === 'N') { const s = (+v).toFixed(f.d); bytes = GX.enc(s.padStart(f.w, ' ').slice(-f.w)); }
+      else { bytes = GX.enc(String(v)); if (bytes.length > f.w) bytes = bytes.slice(0, f.w); }
+      buf.fill(0x20, o, o + f.w);
+      if (f.t === 'N' && bytes.length === 0) { /* bo'sh raqam: probellar */ }
+      buf.set(bytes, o); o += f.w;
+    });
+  });
+  buf[buf.length - 1] = 0x1A;
+  return buf;
+};
+GX.shapefile = function (fs, T, base) {
+  const G = { points: [], lines: [], polygons: [] };
+  fs.forEach((f, i) => {
+    const p = GX.props(f), pts = [], lines = [], polys = [];
+    GX.simple(f.geometry).forEach(g => { if (g.type === 'Point') pts.push(g.coordinates); else if (g.type === 'LineString') lines.push(g.coordinates); else polys.push(g.coordinates); });
+    pts.forEach(c => G.points.push({ p, i, geom: [T.tx(c)] }));
+    if (lines.length) G.lines.push({ p, i, geom: lines.map(l => l.map(T.tx)) });
+    if (polys.length) G.polygons.push({ p, i, geom: polys.flatMap(pg => pg.map((r, k) => GX.orient(r.map(T.tx), k === 0))) });
+  });
+  const files = [], defs = [['points', 1, '_points'], ['lines', 3, '_lines'], ['polygons', 5, '_polygons']];
+  const used = defs.filter(d => G[d[0]].length);
+  used.forEach(([key, type, suf]) => {
+    const nm = used.length === 1 ? base : base + suf, s = GX.shpFile(G[key], type);
+    files.push({ name: nm + '.shp', data: s.shp }, { name: nm + '.shx', data: s.shx }, { name: nm + '.dbf', data: GX.dbfFile(G[key]) }, { name: nm + '.prj', data: GX.enc(T.prj) }, { name: nm + '.cpg', data: GX.enc('UTF-8') });
+  });
+  return files.length ? GX.zip(files) : null;
+};
+
+
+/* ===== Tanlash (selection) + Export paneli ===== */
+const sel = new Set();           // tanlangan obyektlar (obyekt havolasi bo'yicha)
+let layerOf = new Map();         // obyekt -> Leaflet qatlami
+
+function selectedFeatures() { return features.filter(f => sel.has(f)); }
+function featStyle(f) {
+  return sel.has(f)
+    ? { color: '#ffb020', weight: 4, fillColor: '#ffb020', fillOpacity: .45 }
+    : { color: '#20d69a', weight: 3, fillColor: '#20d69a', fillOpacity: .25 };
+}
+function refreshSelUI() {
+  const n = selectedFeatures().length;
+  const t = $('#selcount'); if (t) t.textContent = n;
+  const b = $('#expSelBtn'); if (b) b.textContent = '⬇ Tanlanganlarni yuklash (' + n + ')';
+}
+function toggleSel(f) {
+  if (!f) return;
+  sel.has(f) ? sel.delete(f) : sel.add(f);
+  layerOf.get(f)?.setStyle(featStyle(f));
+  refreshFeatureList();
+}
+function toggleSelIdx(i) { toggleSel(features[i]); }
+function restyleAll() { features.forEach(f => layerOf.get(f)?.setStyle(featStyle(f))); refreshFeatureList(); }
+function selectAllF() { features.forEach(f => sel.add(f)); restyleAll(); }
+function selectNoneF() { sel.clear(); restyleAll(); }
+function selectInvertF() { features.forEach(f => sel.has(f) ? sel.delete(f) : sel.add(f)); restyleAll(); }
+
+renderFeatures = function () {
+  if (!map || !drawGroup) return;
+  drawGroup.clearLayers(); layerOf = new Map();
+  features.forEach((f, i) => {
+    try {
+      const g = L.geoJSON(f, {
+        style: () => featStyle(f),
+        pointToLayer: (_f, ll) => L.circleMarker(ll, { radius: 7, fillOpacity: .9 }),
+        onEachFeature: (_ft, layer) => layer.on('click', () => { if (!drawMode) toggleSel(f); })
+      }).bindPopup(`<b>${esc(f.properties?.name || 'Obyekt ' + (i + 1))}</b><br>${esc(f.geometry.type)}<br><small>Bosish — tanlash / bekor qilish</small>`).addTo(drawGroup);
+      layerOf.set(f, g);
+    } catch (e) { }
+  });
+};
+
+refreshFeatureList = function () {
+  if (!$('#featureList')) return;
+  $('#fcount').textContent = features.length;
+  $('#featureList').innerHTML = features.length ? features.map((f, i) =>
+    `<div class="item"><label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin:0"><input type="checkbox" style="width:auto;flex:none;margin:0" ${sel.has(f) ? 'checked' : ''} onchange="toggleSelIdx(${i})"><strong>${esc(f.properties?.name || f.geometry.type + ' ' + (i + 1))}</strong></label><small>${f.geometry.type}${f.geometry.type === 'Polygon' ? ' · ' + fmt(turf.area(f)) + ' m²' : ''}</small><div class="actions"><button onclick="zoomFeature(${i})">Zoom</button><button onclick="renameFeature(${i})">Rename</button><button class="warn" onclick="deleteFeature(${i})">Delete</button></div></div>`
+  ).join('') : '<div class="empty">Hozircha geometriya yo‘q. Draw tool bilan chizing yoki GeoJSON import qiling.</div>';
+  refreshSelUI();
+};
+
+/* ---- Export paneli ---- */
+const EXPORT_FORMATS = {
+  geojson: ['GeoJSON (.geojson)', 'geojson', 'application/geo+json'],
+  shp: ['Shapefile (.zip)', 'zip', 'application/zip'],
+  kml: ['KML — Google Earth (.kml)', 'kml', 'application/vnd.google-earth.kml+xml'],
+  gpx: ['GPX — GPS (.gpx)', 'gpx', 'application/gpx+xml'],
+  dxf: ['DXF — AutoCAD (.dxf)', 'dxf', 'application/dxf'],
+  csv: ['CSV + WKT (.csv)', 'csv', 'text/csv;charset=utf-8'],
+  wkt: ['WKT (.wkt)', 'wkt', 'text/plain;charset=utf-8']
+};
+function injectExportPanel() {
+  const stack = document.querySelector('.panelstack'); if (!stack || $('#expPanel')) return;
+  const c = document.createElement('div'); c.className = 'card'; c.id = 'expPanel';
+  c.innerHTML = `<h3>📤 Export <span class="tag" id="selcount">0</span></h3>
+  <p class="muted small">Xaritada obyektni bosing yoki ro‘yxatdan belgilang (tanlanganlar sariq bo‘ladi), keyin formatni tanlang.</p>
+  <div class="row"><button onclick="selectAllF()">Hammasi</button><button onclick="selectNoneF()">Tozalash</button><button onclick="selectInvertF()">Teskari</button></div>
+  <div class="field"><label>Format</label><select id="expFmt">${Object.entries(EXPORT_FORMATS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select></div>
+  <div class="field"><label>Koordinata tizimi (Shapefile, DXF, CSV, WKT)</label><select id="expCrs"><option value="wgs">WGS84 (lon/lat, daraja)</option><option value="utm">UTM, avto zona (metr)</option></select></div>
+  <div class="field"><label>Fayl nomi</label><input id="expName" value="GeoKadastr_export"></div>
+  <button class="primary" id="expSelBtn" onclick="doExport(true)">⬇ Tanlanganlarni yuklash (0)</button>
+  <button style="margin-top:8px" onclick="doExport(false)">⬇ Hammasini yuklash</button>
+  <p class="muted small" style="margin-top:8px">GeoJSON, KML va GPX har doim WGS84 da yoziladi.</p>`;
+  stack.insertBefore(c, stack.children[2] || null);
+  refreshSelUI();
+}
+const _mapPageOrig = mapPage;
+mapPage = function () { _mapPageOrig(); injectExportPanel(); };
+
+function doExport(onlySel) {
+  const list = onlySel ? selectedFeatures() : features.slice();
+  if (!list.length) { toast(onlySel ? 'Avval obyektlarni tanlang (xaritada bosing yoki ro‘yxatdan belgilang)' : 'Eksport qilish uchun geometriya yo‘q'); return; }
+  const fmtKey = $('#expFmt').value, crs = $('#expCrs').value, F = EXPORT_FORMATS[fmtKey];
+  const base = (($('#expName').value || 'GeoKadastr_export').trim().replace(/[^\w\-.]+/g, '_').replace(/^\.+/, '') || 'GeoKadastr_export');
+  const T = GX.makeTx(crs, list), sfx = (crs === 'utm' && ['shp', 'dxf', 'csv', 'wkt'].includes(fmtKey)) ? '_' + T.label : '';
+  let data;
+  try {
+    switch (fmtKey) {
+      case 'geojson': data = GX.geojson(list); break;
+      case 'kml': data = GX.kml(list, base); break;
+      case 'gpx': data = GX.gpx(list); break;
+      case 'dxf': data = GX.dxf(list, T.tx, T.decimals); break;
+      case 'csv': data = GX.csv(list, T.tx); break;
+      case 'wkt': data = GX.wktFile(list, T.tx); break;
+      case 'shp': data = GX.shapefile(list, T, base); if (!data) throw Error('Geometriya topilmadi'); break;
+    }
+  } catch (e) { toast('Export xatosi: ' + e.message); return; }
+  download(base + sfx + '.' + F[1], data, F[2]);
+  toast(list.length + ' obyekt ' + F[0].split(' ')[0] + ' formatida yuklandi' + (sfx ? ' (' + T.label + ')' : ''));
+}
+</script>
+</body></html>
