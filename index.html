@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
 <style>
-:root{--bg:#080f1d;--panel:#101a2b;--panel2:#152238;--line:#25354c;--text:#e8eef7;--muted:#91a3bb;--blue:#38bdf8;--green:#34d399;--purple:#a78bfa;--orange:#fbbf24;--red:#fb7185}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#17253a;color:var(--text);border-radius:10px;padding:9px 12px}button:hover{border-color:var(--blue);background:#1d3049}.primary{background:#087eaf;border-color:#087eaf}.danger{color:#fda4af}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}.app{min-height:100vh}.top{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 22px;border-bottom:1px solid var(--line);background:#0c1525;position:sticky;top:0;z-index:20;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#0ea5e9,#166534);font-size:20px;font-weight:900;flex-shrink:0}.brand h1{margin:0;font-size:16px}.brand small{color:var(--muted);display:block}.top-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.shell{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 68px)}.sidebar{border-right:1px solid var(--line);padding:16px 12px;background:#0c1525;position:sticky;top:68px;height:calc(100vh - 68px);overflow:auto}.navlabel{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#73849c;padding:12px 9px 5px}.navbtn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;border-color:transparent;color:#a9b8cb;margin:2px 0;padding:10px}.navbtn .ico{width:25px;text-align:center;font-size:17px}.navbtn.active{background:#172a41;color:#e9f6ff;border-color:#284760}.navbtn.active .ico{color:var(--blue)}.sidebar-foot{margin-top:20px;border-top:1px solid var(--line);padding:14px 9px;color:var(--muted);font-size:11px}.main{padding:24px;max-width:1500px;width:100%;margin:auto}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:20px;flex-wrap:wrap}.page-head h2{margin:0;font-size:23px}.page-head p{color:var(--muted);margin:4px 0}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.stat{display:flex;justify-content:space-between;align-items:center}.stat .num{font-size:25px;font-weight:750;margin-top:6px}.stat .symbol{font-size:23px;background:#172a41;border-radius:12px;padding:10px}.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.module-card{display:flex;gap:13px;align-items:flex-start;cursor:pointer;transition:.15s}.module-card:hover{transform:translateY(-2px);border-color:#3c607e}.module-icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:#172a41;flex-shrink:0}.module-card h3{margin:0 0 4px;font-size:15px}.module-card p{margin:0;color:var(--muted);font-size:12px}.section-title{margin:24px 0 12px;font-size:15px}.quick{display:flex;flex-wrap:wrap;gap:8px}.workspace{grid-template-columns:1.4fr .8fr}.mapbox{height:530px;position:relative;overflow:hidden;padding:0}#map{height:100%;width:100%;background:#172336}.maptools{position:absolute;top:12px;left:12px;z-index:500;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}.maptools button{background:#0c1525eF;font-size:12px;padding:7px}.toolpanel{display:flex;flex-direction:column;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{color:var(--muted);font-size:12px}.field input,.field select,.field textarea,input,select,textarea{background:#0b1525;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}.field textarea{min-height:90px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}.list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto}.item{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0d1728}.item strong{display:block}.item small{color:var(--muted)}.accordion{border:1px solid var(--line);border-radius:13px;background:var(--panel);overflow:hidden;margin:10px 0}.accordion summary{padding:14px;cursor:pointer;font-weight:700}.accordion-content{padding:0 14px 14px}.badge{display:inline-block;background:#173047;color:#9ddcff;padding:3px 8px;border-radius:20px;font-size:11px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:500px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}.notice{padding:12px;border-radius:12px;background:#12273b;border:1px solid #254760;color:#c3e7ff}.footer{margin-top:25px;color:var(--muted);font-size:11px;text-align:center}.empty{padding:26px;text-align:center;color:var(--muted)}.modalbg{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}.modalbg.show{display:flex}.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(520px,100%);padding:20px}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0}.toast{position:fixed;bottom:20px;right:20px;background:#173047;border:1px solid #3a617e;border-radius:12px;padding:12px 18px;z-index:1100;display:none}.toast.show{display:block}.mobile-menu{display:none}
+:root{--bg:#0b1220;--panel:#101a2b;--panel2:#152238;--line:#25354c;--text:#e8eef7;--muted:#91a3bb;--blue:#38bdf8;--green:#10d982;--purple:#a78bfa;--orange:#fbbf24;--red:#fb7185}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#17253a;color:var(--text);border-radius:10px;padding:9px 12px}button:hover{border-color:var(--green);background:#1d3049}.primary{background:#059669;border-color:#10d982;color:#f8fafc;font-weight:600}.primary:hover{background:#047857}.danger{color:#fda4af}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}.app{min-height:100vh}.top{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 22px;border-bottom:1px solid var(--line);background:#0b1220;position:sticky;top:0;z-index:20;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#10d982,#065f46);color:#061018;font-size:20px;font-weight:900;flex-shrink:0}.brand h1{margin:0;font-size:16px}.brand small{color:var(--muted);display:block}.top-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.shell{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 68px)}.sidebar{border-right:1px solid var(--line);padding:16px 12px;background:#0b1220;position:sticky;top:68px;height:calc(100vh - 68px);overflow:auto}.navlabel{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#73849c;padding:12px 9px 5px}.navbtn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;border-color:transparent;color:#a9b8cb;margin:2px 0;padding:10px}.navbtn .ico{width:25px;text-align:center;font-size:17px}.navbtn.active{background:#122633;color:#e9fff6;border-color:#10d982}.navbtn.active .ico{color:var(--green)}.sidebar-foot{margin-top:20px;border-top:1px solid var(--line);padding:14px 9px;color:var(--muted);font-size:11px}.main{padding:24px;max-width:1500px;width:100%;margin:auto}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:20px;flex-wrap:wrap}.page-head h2{margin:0;font-size:23px}.page-head p{color:var(--muted);margin:4px 0}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.stat{display:flex;justify-content:space-between;align-items:center}.stat .num{font-size:25px;font-weight:750;margin-top:6px}.stat .symbol{font-size:23px;background:#172a41;border-radius:12px;padding:10px}.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.module-card{display:flex;gap:13px;align-items:flex-start;cursor:pointer;transition:.15s}.module-card:hover{transform:translateY(-2px);border-color:var(--green)}.module-icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:#172a41;flex-shrink:0}.module-card h3{margin:0 0 4px;font-size:15px}.module-card p{margin:0;color:var(--muted);font-size:12px}.section-title{margin:24px 0 12px;font-size:15px}.quick{display:flex;flex-wrap:wrap;gap:8px}.workspace{grid-template-columns:1.4fr .8fr}.mapbox{height:530px;position:relative;overflow:hidden;padding:0}#map{height:100%;width:100%;background:#172336}.maptools{position:absolute;top:12px;left:12px;z-index:500;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}.maptools button{background:#0b1220e8;font-size:12px;padding:7px}.toolpanel{display:flex;flex-direction:column;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{color:var(--muted);font-size:12px}.field input,.field select,.field textarea,input,select,textarea{background:#0b1220;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}.field textarea{min-height:90px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}.list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto}.item{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0d1728}.item strong{display:block}.item small{color:var(--muted)}.badge{display:inline-block;background:#0f2e26;color:#6ee7b7;border:1px solid #10d98255;padding:3px 8px;border-radius:20px;font-size:11px}.notice{padding:12px;border-radius:12px;background:#0f2433;border:1px solid #1e465e;color:#c3e7ff}.footer{margin-top:25px;color:var(--muted);font-size:11px;text-align:center}.empty{padding:26px;text-align:center;color:var(--muted)}.modalbg{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}.modalbg.show{display:flex}.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(560px,100%);padding:20px;max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0}.toast{position:fixed;bottom:20px;right:20px;background:#0f2e26;border:1px solid #10d982;border-radius:12px;padding:12px 18px;z-index:1100;display:none}.toast.show{display:block}.mobile-menu{display:none}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.module-grid{grid-template-columns:repeat(2,1fr)}.workspace{grid-template-columns:1fr}.shell{grid-template-columns:220px 1fr}.main{padding:18px}}
 @media(max-width:720px){.top{min-height:60px;padding:8px 12px}.brand{gap:8px}.logo{width:34px;height:34px;font-size:16px}.brand h1{font-size:14px}.brand small{font-size:10px}.shell{display:block}.sidebar{position:fixed;z-index:50;top:60px;left:-270px;width:260px;height:calc(100vh - 60px);transition:left .2s;box-shadow:20px 0 40px #0005}.sidebar.open{left:0}.main{padding:15px}.module-grid{grid-template-columns:1fr}.stats{gap:8px}.card{padding:13px}.mapbox{height:430px}.page-head h2{font-size:20px}.top-right button{padding:6px 8px;font-size:12px}.mobile-menu{display:inline-block}.workspace{grid-template-columns:1fr}}
 </style>
@@ -45,7 +45,7 @@
     <button class="navbtn" data-page="learning" onclick="go('learning')"><span class="ico">🎓</span>Learning Center</button>
     <div class="navlabel">Tizim</div>
     <button class="navbtn" data-page="settings" onclick="go('settings')"><span class="ico">⚙</span>Settings</button>
-    <div class="sidebar-foot">GeoKadastr Pro v2.0<br>GIS_OLAMI · Engineering & Education</div>
+    <div class="sidebar-foot">GeoKadastr Pro v2.1<br>GIS_OLAMI · Engineering & Education</div>
   </aside>
   <main class="main" id="main"></main>
 </div>
@@ -64,54 +64,25 @@ const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
 if(tg){try{tg.ready();tg.expand();}catch(_){}}
 
 const BASEMAPS={
-  osm:{
-    label:'OpenStreetMap',
-    url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attr:'© OpenStreetMap contributors',
-    maxZoom:19
-  },
-  sat:{
-    label:'Satellite (Esri World Imagery)',
-    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attr:'Tiles © Esri',
-    maxZoom:19
-  },
-  terrain:{
-    label:'Terrain (OpenTopoMap)',
-    url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-    attr:'© OpenTopoMap',
-    maxZoom:17
-  },
-  dark:{
-    label:'Dark Matter (Carto)',
-    url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    attr:'© CartoDB',
-    maxZoom:19
-  },
-  light:{
-    label:'Positron Light (Carto)',
-    url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    attr:'© CartoDB',
-    maxZoom:19
-  },
-  wayback_2020:{
-    label:'Esri Wayback (2020)',
-    url:'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/37612/{z}/{y}/{x}',
-    attr:'© Esri Wayback 2020',
-    maxZoom:19
-  }
+  osm:{label:'OpenStreetMap',url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',attr:'© OpenStreetMap contributors',maxZoom:19},
+  sat:{label:'Satellite (Esri World Imagery)',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',attr:'Tiles © Esri',maxZoom:19},
+  terrain:{label:'Terrain (OpenTopoMap)',url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',attr:'© OpenTopoMap',maxZoom:17},
+  dark:{label:'Dark Matter (Carto)',url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',attr:'© CartoDB',maxZoom:19},
+  light:{label:'Positron Light (Carto)',url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',attr:'© CartoDB',maxZoom:19},
+  wayback_2020:{label:'Esri Wayback (2020)',url:'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/37612/{z}/{y}/{x}',attr:'© Esri Wayback 2020',maxZoom:19}
 };
 
 let current='dashboard',currentBasemap='osm',map=null,base=null,drawLayer=null,qashLayer=null,drawMode=null;
-let qashStatus={loaded:false,count:0,url:'',error:''};
+let qashData=null,qashStatus={loaded:false,count:0,url:'',error:''};
 let projects=JSON.parse(localStorage.getItem('gkp_projects')||'[]'),savedGeometry=[];
+let lastAnalysisSummary=null;
 
 const modules=[
   {id:'workspace',icon:'🗺',name:'GIS Workspace',desc:'Xarita, layerlar, import va drawing tools'},
   {id:'geodesy',icon:'⌖',name:'Geodeziya',desc:'Koordinata, masofa, azimut va o‘lchovlar'},
   {id:'cadastre',icon:'▱',name:'Kadastr',desc:'Uchastkalar, maydon, subdivision va yer hisobi'},
   {id:'topology',icon:'✓',name:'Topology',desc:'Geometrik tekshiruv va topologik xatolar'},
-  {id:'analysis',icon:'⌁',name:'GIS Analysis',desc:'Vector, raster va spatial tahlil'},
+  {id:'analysis',icon:'⌁',name:'GIS Analysis',desc:'Buffer, Clip, Intersection va spatial tahlil'},
   {id:'remote',icon:'◉',name:'Remote Sensing',desc:'Satellite data, indekslar va change detection'},
   {id:'cartography',icon:'▤',name:'Cartography',desc:'Symbology, label, layout va eksport'},
   {id:'ai',icon:'✦',name:'AI GIS Assistant',desc:'GIS yordamchi, workflow va kod'},
@@ -157,6 +128,21 @@ function render(){
     main.innerHTML=`<div class="card"><h3>Sahifani ko‘rsatishda xato</h3><p class="muted">${esc(err.message)}</p></div>`;
   }
 }
+
+const analysisTools=[
+  {name:'Buffer',ico:'◉',kind:'Vector analysis · Active (Turf.js)',active:true},
+  {name:'Clip',ico:'✂',kind:'Vector analysis · Active (Turf.js)',active:true},
+  {name:'Intersection',ico:'∩',kind:'Vector analysis · Active (Turf.js)',active:true},
+  {name:'Union',ico:'∪',kind:'Vector analysis · Processing',active:false},
+  {name:'Difference',ico:'−',kind:'Vector analysis · Processing',active:false},
+  {name:'Dissolve',ico:'≋',kind:'Vector analysis · Processing',active:false},
+  {name:'Spatial Join',ico:'↔',kind:'Vector analysis · Processing',active:false},
+  {name:'Nearest',ico:'⌖',kind:'Vector analysis · Processing',active:false},
+  {name:'Density / Hotspot',ico:'⌁',kind:'Raster / spatial statistics · Processing',active:false},
+  {name:'Raster Calculator',ico:'▦',kind:'Raster / spatial statistics · Processing',active:false},
+  {name:'Slope / Aspect',ico:'⛰',kind:'Raster / spatial statistics · Processing',active:false},
+  {name:'Zonal Statistics',ico:'▤',kind:'Raster / spatial statistics · Processing',active:false}
+];
 
 const pages={
   dashboard:()=>`
@@ -218,7 +204,7 @@ const pages={
         <button onclick="document.getElementById('csvfile').click()">CSV import (preview)</button>
         <input class="hidden" id="csvfile" type="file" accept=".csv" onchange="csvPreview(event)">
         <div class="field"><label>Layerlar</label><div id="layerlist" class="list"><div class="empty">Layerlar yuklanmoqda...</div></div></div>
-        <div class="notice small"><code>landuse_qashqadaryo.geojson</code> fayli xaritaga avtomatik yuklanadi. Chizish uchun Point, Line yoki Polygon tugmasini tanlab xaritada belgilang.</div>
+        <div class="notice small"><code>landuse_qashqadaryo.geojson</code> fayli xaritaga avtomatik yuklanadi. Buffer, Clip va Intersection tahlillarini <b>GIS Analysis</b> bo‘limidan bajarishingiz mumkin.</div>
         <div class="row">
           <button class="primary" onclick="saveMapProject()">Loyihaga saqlash</button>
           <button onclick="sendWorkspaceToBot()">🚀 Botga</button>
@@ -252,9 +238,20 @@ const pages={
     </div>
   `,
   analysis:()=>`
-    <div class="page-head"><div><h2>GIS Analysis</h2><p>Spatial analysis tools</p></div></div>
-    <div class="grid module-grid">${['Buffer','Clip','Intersection','Union','Difference','Dissolve','Spatial Join','Nearest','Density / Hotspot','Raster Calculator','Slope / Aspect','Zonal Statistics'].map((t,i)=>`<div class="card"><h3>${['◉','✂','∩','∪','−','≋','↔','⌖','⌁','▦','⛰','▤'][i]} ${t}</h3><p class="muted small">${i<8?'Vector analysis':'Raster / spatial statistics'} · Processing</p><button onclick="analysisInfo('${t}')">Tool haqida</button></div>`).join('')}</div>
-    <div class="notice" style="margin-top:14px">Analysis vositalar katalogi. Algoritmlarning real bajarilishi geometriya yuklash, parametrlash, geometriya processing va output layer tizimini talab qiladi.</div>
+    <div class="page-head">
+      <div><h2>GIS Analysis</h2><p>Buffer, Clip va Intersection vositalari xaritada real ishlaydi</p></div>
+      <button class="primary" onclick="sendLastAnalysisToBot()">🚀 Botga</button>
+    </div>
+    <div class="grid module-grid">
+      ${analysisTools.map(t=>`
+        <div class="card">
+          <h3>${t.ico} ${t.name}</h3>
+          <p class="muted small">${t.kind}</p>
+          <button class="${t.active?'primary':''}" onclick="${t.active?`openAnalysisTool('${t.name}')`:`analysisInfo('${t.name}')`}">${t.active?'Ishga tushirish':'Tool haqida'}</button>
+        </div>
+      `).join('')}
+    </div>
+    <div class="notice" style="margin-top:14px"><b>Buffer</b>, <b>Clip</b> va <b>Intersection</b> natijalari avtomatik ravishda <b>GIS Workspace</b> xaritasi va layerlar ro‘yxatiga qo‘shiladi.</div>
   `,
   remote:()=>`
     <div class="page-head"><div><h2>Remote Sensing</h2><p>Satellite image processing and spectral indices</p></div></div>
@@ -290,12 +287,188 @@ const pages={
   settings:()=>`
     <div class="page-head"><div><h2>Settings</h2><p>Platforma va lokal maʼlumotlar</p></div></div>
     <div class="grid module-grid">
-      <div class="card"><h3>Platforma</h3><p class="muted">GeoKadastr Pro · GIS_OLAMI</p><p>Version: 2.0 prototype · ${Object.keys(BASEMAPS).length} basemaps</p></div>
+      <div class="card"><h3>Platforma</h3><p class="muted">GeoKadastr Pro · GIS_OLAMI</p><p>Version: 2.1 · ${Object.keys(BASEMAPS).length} basemaps</p></div>
       <div class="card"><h3>Maʼlumotlar</h3><p class="muted">Loyihalar ushbu prototipda browser localStorage ichida saqlanadi.</p><button class="danger" onclick="clearProjects()">Loyihalarni o‘chirish</button></div>
       <div class="card"><h3>Backup</h3><button onclick="backupProjects()">JSON backup</button><input type="file" accept="application/json" onchange="restoreProjects(event)" style="margin-top:12px"></div>
     </div>
   `
 };
+
+function _getSourceFeatures(sourceKey){
+  if(sourceKey==='drawn')return savedGeometry.slice();
+  if(sourceKey==='qashqadaryo'&&qashData){
+    return qashData.type==='FeatureCollection'?(qashData.features||[]):[qashData];
+  }
+  return [];
+}
+
+function openAnalysisTool(toolName){
+  if(toolName==='Buffer'){
+    modal('◉ Buffer (Bufer zona)',`
+      <div class="field">
+        <label>Manba qatlam</label>
+        <select id="buf-src">
+          <option value="drawn">Chizilgan obyektlar (${savedGeometry.length} ta)</option>
+          <option value="qashqadaryo">Qashqadaryo Landuse (${qashStatus.count} ta)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Bufer masofasi (metrda)</label>
+        <input id="buf-dist" type="number" min="1" step="any" value="250">
+      </div>
+      <button class="primary" onclick="runBufferAnalysis()">Xaritada qurish</button>
+      <div id="analysis-res" style="margin-top:12px"></div>
+    `);
+  }else if(toolName==='Clip'){
+    modal('✂ Clip (Chegara bo‘yicha kesish)',`
+      <div class="field">
+        <label>Kesiladigan qatlam</label>
+        <select id="clip-src">
+          <option value="qashqadaryo">Qashqadaryo Landuse (${qashStatus.count} ta)</option>
+          <option value="drawn">Chizilgan obyektlar (${savedGeometry.length} ta)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Kesish chegarasi (BBox: minLon, minLat, maxLon, maxLat)</label>
+        <input id="clip-bbox" value="66.60, 38.85, 66.85, 39.05">
+      </div>
+      <div class="row">
+        <button onclick="fillClipFromMap()">Joriy xarita ko‘rinishidan ol</button>
+        <button class="primary" onclick="runClipAnalysis()">Kesish va xaritaga qo‘shish</button>
+      </div>
+      <div id="analysis-res" style="margin-top:12px"></div>
+    `);
+  }else if(toolName==='Intersection'){
+    modal('∩ Intersection (Kesishma maydon)',`
+      <div class="field">
+        <label>A qatlam (Poligonlar)</label>
+        <select id="int-a">
+          <option value="drawn">Chizilgan obyektlar (${savedGeometry.length} ta)</option>
+          <option value="qashqadaryo">Qashqadaryo Landuse (${qashStatus.count} ta)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>B qatlam (Poligonlar)</label>
+        <select id="int-b">
+          <option value="qashqadaryo">Qashqadaryo Landuse (${qashStatus.count} ta)</option>
+          <option value="drawn">Chizilgan obyektlar (${savedGeometry.length} ta)</option>
+        </select>
+      </div>
+      <button class="primary" onclick="runIntersectionAnalysis()">Kesishmani hisoblash</button>
+      <div id="analysis-res" style="margin-top:12px"></div>
+    `);
+  }
+}
+
+function _addResultFeaturesToMap(features, label){
+  if(!features.length)return;
+  savedGeometry=savedGeometry.concat(features);
+  if(drawLayer){
+    L.geoJSON({type:'FeatureCollection',features},{
+      style:{color:'#10d982',weight:2,fillColor:'#10d982',fillOpacity:0.32}
+    }).addTo(drawLayer);
+  }
+  updateLayers();
+  toast(`${label}: ${features.length} ta obyekt xaritaga qo‘shildi`);
+}
+
+function runBufferAnalysis(){
+  const srcKey=document.getElementById('buf-src').value;
+  const distM=Number(document.getElementById('buf-dist').value);
+  const resEl=document.getElementById('analysis-res');
+  if(!Number.isFinite(distM)||distM<=0){resEl.innerHTML='<div class="item danger">Musbat masofa kiriting.</div>';return;}
+  const feats=_getSourceFeatures(srcKey);
+  if(!feats.length){resEl.innerHTML='<div class="item danger">Tanlangan qatlamda obyekt topilmadi.</div>';return;}
+  const out=[];
+  let totalAreaM2=0;
+  for(const f of feats){
+    if(!f||!f.geometry)continue;
+    try{
+      const b=turf.buffer(f,distM/1000,{units:'kilometers'});
+      if(b){
+        b.properties={...(b.properties||{}),analysis:'Buffer',buffer_m:distM};
+        totalAreaM2+=turf.area(b);
+        out.push(b);
+      }
+    }catch(_){}
+  }
+  if(!out.length){resEl.innerHTML='<div class="item danger">Bufer yaratib bo‘lmadi.</div>';return;}
+  _addResultFeaturesToMap(out,'Buffer');
+  lastAnalysisSummary={action:'analysis_buffer',buffer_m:distM,count:out.length,area_m2:Number(totalAreaM2.toFixed(2))};
+  resEl.innerHTML=`<div class="notice"><b>Buffer tayyor:</b> ${out.length} ta obyekt · Jami maydon: <b>${totalAreaM2.toLocaleString('uz-UZ',{maximumFractionDigits:2})} m²</b> (${(totalAreaM2/10000).toFixed(4)} ha).</div>`;
+}
+
+function fillClipFromMap(){
+  if(!map){toast('Avval GIS Workspace xaritasini oching');return;}
+  const b=map.getBounds();
+  document.getElementById('clip-bbox').value=`${b.getWest().toFixed(5)}, ${b.getSouth().toFixed(5)}, ${b.getEast().toFixed(5)}, ${b.getNorth().toFixed(5)}`;
+}
+
+function runClipAnalysis(){
+  const srcKey=document.getElementById('clip-src').value;
+  const rawBox=document.getElementById('clip-bbox').value.split(/[,\s]+/).map(Number).filter(n=>Number.isFinite(n));
+  const resEl=document.getElementById('analysis-res');
+  if(rawBox.length<4){resEl.innerHTML='<div class="item danger">4 ta son kiriting: minLon, minLat, maxLon, maxLat</div>';return;}
+  const feats=_getSourceFeatures(srcKey);
+  if(!feats.length){resEl.innerHTML='<div class="item danger">Tanlangan qatlamda obyekt topilmadi.</div>';return;}
+  const out=[];
+  for(const f of feats){
+    if(!f||!f.geometry)continue;
+    try{
+      const c=turf.bboxClip(f,rawBox.slice(0,4));
+      if(c&&c.geometry&&c.geometry.coordinates&&c.geometry.coordinates.length){
+        c.properties={...(c.properties||{}),analysis:'Clip'};
+        out.push(c);
+      }
+    }catch(_){}
+  }
+  if(!out.length){resEl.innerHTML='<div class="item danger">Berilgan chegara ichida mos obyekt topilmadi.</div>';return;}
+  _addResultFeaturesToMap(out,'Clip');
+  lastAnalysisSummary={action:'analysis_clip',count:out.length,bbox:rawBox.slice(0,4)};
+  resEl.innerHTML=`<div class="notice"><b>Clip tayyor:</b> ${out.length} ta obyekt kesib olindi va xaritaga qo‘shildi.</div>`;
+}
+
+function runIntersectionAnalysis(){
+  const aKey=document.getElementById('int-a').value;
+  const bKey=document.getElementById('int-b').value;
+  const resEl=document.getElementById('analysis-res');
+  const featsA=_getSourceFeatures(aKey).filter(f=>f&&f.geometry&&(f.geometry.type==='Polygon'||f.geometry.type==='MultiPolygon'));
+  const featsB=_getSourceFeatures(bKey).filter(f=>f&&f.geometry&&(f.geometry.type==='Polygon'||f.geometry.type==='MultiPolygon'));
+  if(!featsA.length||!featsB.length){
+    resEl.innerHTML='<div class="item danger">Kesishma uchun ikkala qatlamda ham kamida bittadan Polygon bo‘lishi kerak.</div>';
+    return;
+  }
+  const out=[];
+  let interAreaM2=0;
+  const maxPairs=200;
+  let pairs=0;
+  for(const fa of featsA){
+    for(const fb of featsB){
+      if(++pairs>maxPairs)break;
+      try{
+        const inter=turf.intersect(fa,fb);
+        if(inter){
+          inter.properties={analysis:'Intersection'};
+          interAreaM2+=turf.area(inter);
+          out.push(inter);
+        }
+      }catch(_){}
+    }
+    if(pairs>maxPairs)break;
+  }
+  if(!out.length){resEl.innerHTML='<div class="item danger">Kesishuvchi maydon topilmadi.</div>';return;}
+  _addResultFeaturesToMap(out,'Intersection');
+  lastAnalysisSummary={action:'analysis_intersection',count:out.length,area_m2:Number(interAreaM2.toFixed(2))};
+  resEl.innerHTML=`<div class="notice"><b>Intersection tayyor:</b> ${out.length} ta kesishma obyekt · Maydon: <b>${interAreaM2.toLocaleString('uz-UZ',{maximumFractionDigits:2})} m²</b>.</div>`;
+}
+
+function sendLastAnalysisToBot(){
+  if(!lastAnalysisSummary){
+    sendToBot({action:'analysis_catalog',tools:analysisTools.map(x=>x.name)});
+    return;
+  }
+  sendToBot(lastAnalysisSummary);
+}
 
 function initMap(){
   if(current!=='workspace'||!document.getElementById('map'))return;
@@ -329,7 +502,7 @@ function initMap(){
       window.tempPoly.push([e.latlng.lat,e.latlng.lng]);
       if(window.tempPoly.length>=3){
         let closed=window.tempPoly.concat([window.tempPoly[0]]);
-        L.polygon(closed,{color:'#34d399'}).addTo(drawLayer);
+        L.polygon(closed,{color:'#10d982'}).addTo(drawLayer);
         savedGeometry.push(drawLayer.toGeoJSON().features.at(-1));
         window.tempPoly=[];drawMode=null;updateLayers();
       }
@@ -349,6 +522,7 @@ async function loadQashqadaryoLayer(fitBoundsOnLoad){
       const resp=await fetch(candidate,{cache:'no-store'});
       if(!resp.ok)continue;
       const gj=await resp.json();
+      qashData=gj;
       if(qashLayer&&map.hasLayer(qashLayer)){map.removeLayer(qashLayer);}
       qashLayer=L.geoJSON(gj,{
         style:{color:'#10d982',weight:1.5,fillColor:'#10d982',fillOpacity:0.22},
@@ -409,7 +583,8 @@ function updateLayers(){
     rows.push(`<div class="item"><strong>Qashqadaryo GeoJSON</strong><small>${esc(qashStatus.error||'Yuklanmagan')}</small></div>`);
   }
   savedGeometry.forEach((f,i)=>{
-    rows.push(`<div class="item"><strong>Feature ${i+1}</strong><small>${esc(f.geometry?.type||'Object')}</small><button class="danger" style="float:right" onclick="removeFeature(${i})">×</button></div>`);
+    const tag=f.properties?.analysis?` · ${f.properties.analysis}`:'';
+    rows.push(`<div class="item"><strong>Feature ${i+1}${esc(tag)}</strong><small>${esc(f.geometry?.type||'Object')}</small><button class="danger" style="float:right" onclick="removeFeature(${i})">×</button></div>`);
   });
   el.innerHTML=rows.join('');
 }
