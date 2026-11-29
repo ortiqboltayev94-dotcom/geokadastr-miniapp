@@ -237,7 +237,7 @@ const pages={
   `,
   analysis:()=>`
     <div class="page-head"><div><h2>GIS Analysis</h2><p>Spatial analysis tools</p></div></div>
-    <div class="grid module-grid">${['Buffer','Clip','Intersection','Union','Difference','Dissolve','Spatial Join','Nearest','Density / Hotspot','Raster Calculator','Slope / Aspect','Zonal Statistics'].map((t,i)=>`<div class="card"><h3>${['◉','✂','∩','∪','−','≋','↔','⌖','⌁','▦','⛰','▤'][i]}${t}</h3><p class="muted small">${i<8?'Vector analysis':'Raster / spatial statistics'} · Processing</p><button onclick="analysisInfo('${t}')">Tool haqida</button></div>`).join('')}</div>
+    <div class="grid module-grid">${['Buffer','Clip','Intersection','Union','Difference','Dissolve','Spatial Join','Nearest','Density / Hotspot','Raster Calculator','Slope / Aspect','Zonal Statistics'].map((t,i)=>`<div class="card"><h3>${['◉','✂','∩','∪','−','≋','↔','⌖','⌁','▦','⛰','▤'][i]} ${t}</h3><p class="muted small">${i<8?'Vector analysis':'Raster / spatial statistics'} · Processing</p><button onclick="analysisInfo('${t}')">Tool haqida</button></div>`).join('')}</div>
     <div class="notice" style="margin-top:14px">Analysis vositalar katalogi. Algoritmlarning real bajarilishi geometriya yuklash, parametrlash, geometriya processing va output layer tizimini talab qiladi.</div>
   `,
   remote:()=>`
@@ -344,4 +344,47 @@ function sendWorkspaceToBot(){
   });
 }
 
-function importGeo(e){let f=e.target.files[0];if(!f)return;let r
+function importGeo(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let gj=JSON.parse(r.result);L.geoJSON(gj).addTo(drawLayer);savedGeometry=savedGeometry.concat(gj.type==='FeatureCollection'?gj.features:[gj]);updateLayers();toast('GeoJSON import qilindi')}catch(err){toast('GeoJSON xato: '+err.message)}};r.readAsText(f)}
+function csvPreview(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let lines=r.result.split(/\r?\n/).slice(0,6);alert('CSV preview:\n'+lines.join('\n')+'\n\nTo‘liq CSV import va koordinata ustunlarini aniqlash funksiyasi keyingi processing modulida.');};r.readAsText(f)}
+function calcDistance(){let vals=['x1','y1','x2','y2'].map(id=>Number(document.getElementById(id).value));if(vals.some(v=>!Number.isFinite(v))){toast('Koordinatalarni kiriting');return}let p1=[vals[0],vals[1]],p2=[vals[2],vals[3]],d=turf.distance(turf.point(p1),turf.point(p2),{units:'kilometers'}),az=(Math.atan2(Math.sin((vals[2]-vals[0])*Math.PI/180)*Math.cos(vals[3]*Math.PI/180),Math.cos(vals[1]*Math.PI/180)*Math.sin(vals[3]*Math.PI/180)-Math.sin(vals[1]*Math.PI/180)*Math.cos(vals[3]*Math.PI/180)*Math.cos((vals[2]-vals[0])*Math.PI/180))*180/Math.PI+360)%360;document.getElementById('distresult').innerHTML=`<b>Masofa:</b> ${(d*1000).toFixed(3)} m<br><b>Azimut:</b> ${az.toFixed(5)}°`;}
+function calcPolygon(){let raw=document.getElementById('coords').value.trim().split(/\n/).map(l=>l.split(/[;,\s]+/).map(Number));if(raw.length<3||raw.some(p=>p.length<2||p.some(n=>!Number.isFinite(n)))){toast('Kamida 3 ta lon,lat koordinata kiriting');return}try{let ring=raw.map(p=>[p[0],p[1]]);if(ring[0][0]!==ring.at(-1)[0]||ring[0][1]!==ring.at(-1)[1])ring.push(ring[0]);let poly=turf.polygon([ring]);let area=turf.area(poly),per=turf.length(turf.lineString(ring),{units:'kilometers'});document.getElementById('polyresult').innerHTML=`<b>Maydon:</b> ${area.toLocaleString('uz-UZ',{maximumFractionDigits:2})} m²<br><b>Gektar:</b> ${(area/10000).toFixed(4)} ha<br><b>Perimetr (taxminiy):</b> ${(per*1000).toFixed(2)} m`}catch(e){toast('Poligon xatoligi: '+e.message)}}
+function parcelCard(){let n=document.getElementById('parcelname').value||'Uchastka',id=document.getElementById('parcelid').value||'—',c=document.getElementById('parcelcat').value;document.getElementById('parcelout').innerHTML=`<div class="item" style="margin-top:12px"><strong>${esc(n)}</strong><small>ID: ${esc(id)} · ${esc(c)}</small></div>`}
+function sendParcelToBot(){
+  sendToBot({
+    action:'cadastre_parcel',
+    parcel_name:document.getElementById('parcelname')?.value||'Uchastka',
+    parcel_id:document.getElementById('parcelid')?.value||'',
+    land_category:document.getElementById('parcelcat')?.value||''
+  });
+}
+
+function topologyCheck(){try{let g=JSON.parse(document.getElementById('topodata').value);let feats=g.type==='FeatureCollection'?g.features:[g.type==='Feature'?g:{type:'Feature',properties:{},geometry:g}];let out=[];feats.forEach((f,i)=>{if(!f.geometry){out.push(`Feature ${i+1}: geometriya topilmadi`);return}try{if(f.geometry.type.includes('Polygon')){let p=turf.polygon(f.geometry.coordinates);let a=turf.area(p);out.push(`Feature ${i+1}: Polygon · ${a.toFixed(2)} m²`)}else out.push(`Feature ${i+1}: ${f.geometry.type} · Polygon validity checks limited`)}catch(e){out.push(`Feature ${i+1}: geometriya qayta tekshirilsin (${e.message})`)}});document.getElementById('topoout').innerHTML='<div class="item">'+out.map(esc).join('<br>')+'</div>'}catch(e){document.getElementById('topoout').innerHTML='<div class="item danger">JSON parse xatosi: '+esc(e.message)+'</div>'}}
+function analysisInfo(t){modal(t,`<p><b>${t}</b> geospatial processing vositasi.</p><p class="muted">Ushbu tool katalogda ko‘rsatilgan. Algoritmni ishga tushirish uchun layer inputs, parametrlash, geometriya processing va output layer tizimini ulash zarur.</p><button onclick="go('workspace');closeModal()">Workspace</button>`)}
+function remoteInfo(t){modal(t,`<p>${t} — Remote Sensing processing workflow.</p><p class="muted">Band maʼlumotlari, raster dataset, preprocessing va hisoblash engine talab qilinadi.</p>`)}
+function cartInfo(t){modal(t,`<p>${t} kartografik dizayn moduli.</p><p class="muted">Layout va eksport renderer keyingi versiyada ishlab chiqiladi.</p>`)}
+function aiDemo(){let q=document.getElementById('aiquestion').value.trim();if(!q){toast('Savol yoki topshiriq kiriting');return}document.getElementById('aiout').innerHTML=`<div class="notice"><b>So‘rov tayyorlandi.</b><br>«🚀 Botga yuborish» tugmasi orqali botga yuborishingiz mumkin.<hr><b>Prompt:</b><br>${esc(q)}</div><button style="margin-top:8px" onclick="copyText(document.getElementById('aiquestion').value)">Promptni nusxalash</button>`}
+function sendAiToBot(){
+  const q=(document.getElementById('aiquestion')?.value||'').trim();
+  if(!q){toast('Avval savol yoki topshiriq yozing');return;}
+  sendToBot({action:'ai_expert',query:q});
+}
+function aiPreset(t){document.getElementById('aiquestion').value=`${t} bo‘yicha GIS workflow, kerakli maʼlumotlar, bosqichlar, kod va natija formatini tushuntir.`;toast('Prompt kiritildi')}
+function lesson(t){modal(t,`<h4>${t} o‘quv yo‘nalishi</h4><ol><li>Asosiy tushunchalar</li><li>Terminlar va nazariya</li><li>Amaliy workflow</li><li>Mini-laboratoriya</li><li>Mustaqil topshiriq</li><li>Natijani portfolio uchun tayyorlash</li></ol><p class="muted">Dars kontenti va interaktiv topshiriqlar moduli bosqichma-bosqich qo‘shiladi.</p>`)}
+function newProject(){modal('Yangi loyiha',`<div class="field"><label>Loyiha nomi</label><input id="newpname" placeholder="Loyiha nomi"></div><div class="field"><label>Izoh</label><textarea id="newpdesc" placeholder="Loyiha tavsifi"></textarea></div><button class="primary" onclick="createProject()">Saqlash</button>`)}
+function createProject(){let n=document.getElementById('newpname').value.trim();if(!n){toast('Loyiha nomini kiriting');return}projects.unshift({id:Date.now(),name:n,desc:document.getElementById('newpdesc').value,created:new Date().toLocaleString(),features:savedGeometry.slice()});persist();closeModal();render();toast('Loyiha yaratildi')}
+function saveMapProject(){newProject()}
+function projectListHTML(){if(!projects.length)return'<div class="empty">Loyihalar yo‘q. Yangi loyiha yarating.</div>';return'<div class="list">'+projects.map(p=>`<div class="item"><strong>${esc(p.name)}</strong><small>${esc(p.created||'')} · ${esc(p.desc||'')}</small><div class="row" style="margin-top:8px"><button onclick="exportProject(${p.id})">Backup</button><button class="danger" onclick="deleteProject(${p.id})">O‘chirish</button></div></div>`).join('')+'</div>'}
+function persist(){localStorage.setItem('gkp_projects',JSON.stringify(projects))}
+function deleteProject(id){if(!confirm('Loyiha o‘chirilsinmi?'))return;projects=projects.filter(p=>p.id!==id);persist();render()}
+function clearProjects(){if(confirm('Barcha lokal loyihalar o‘chirilsinmi?')){projects=[];persist();render();toast('Loyihalar o‘chirildi')}}
+function exportProject(id){let p=projects.find(x=>x.id===id);if(p)download('project_'+p.id+'.json',JSON.stringify(p,null,2),'application/json')}
+function backupProjects(){download('geokadastr_backup.json',JSON.stringify(projects,null,2),'application/json')}
+function restoreProjects(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let p=JSON.parse(r.result);projects=Array.isArray(p)?p:projects.concat([p]);persist();render();toast('Backup tiklandi')}catch(err){toast('Backup JSON xatosi')}};r.readAsText(f)}
+function modal(t,c){document.getElementById('modal-title').textContent=t;document.getElementById('modal-content').innerHTML=c;document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function download(name,data,type){let b=new Blob([data],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function copyText(s){navigator.clipboard?.writeText(s).then(()=>toast('Nusxalandi')).catch(()=>toast('Clipboard mavjud emas'))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script>
+</body></html>
