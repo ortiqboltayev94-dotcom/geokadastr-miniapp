@@ -8,9 +8,9 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
 <style>
-:root{--bg:#080f1d;--panel:#101a2b;--panel2:#152238;--line:#25354c;--text:#e8eef7;--muted:#91a3bb;--blue:#38bdf8;--green:#34d399;--purple:#a78bfa;--orange:#fbbf24;--red:#fb7185}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#17253a;color:var(--text);border-radius:10px;padding:9px 12px}button:hover{border-color:var(--blue);background:#1d3049}.primary{background:#087eaf;border-color:#087eaf}.danger{color:#fda4af}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}.app{min-height:100vh}.top{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:#0c1525;position:sticky;top:0;z-index:20}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#0ea5e9,#166534);font-size:20px;font-weight:900}.brand h1{margin:0;font-size:16px}.brand small{color:var(--muted)}.top-right{display:flex;gap:8px;align-items:center}.shell{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 68px)}.sidebar{border-right:1px solid var(--line);padding:16px 12px;background:#0c1525;position:sticky;top:68px;height:calc(100vh - 68px);overflow:auto}.navlabel{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#73849c;padding:12px 9px 5px}.navbtn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;border-color:transparent;color:#a9b8cb;margin:2px 0;padding:10px}.navbtn .ico{width:25px;text-align:center;font-size:17px}.navbtn.active{background:#172a41;color:#e9f6ff;border-color:#284760}.navbtn.active .ico{color:var(--blue)}.sidebar-foot{margin-top:20px;border-top:1px solid var(--line);padding:14px 9px;color:var(--muted);font-size:11px}.main{padding:24px;max-width:1500px;width:100%;margin:auto}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:20px}.page-head h2{margin:0;font-size:23px}.page-head p{color:var(--muted);margin:4px 0}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.stat{display:flex;justify-content:space-between;align-items:center}.stat .num{font-size:25px;font-weight:750;margin-top:6px}.stat .symbol{font-size:23px;background:#172a41;border-radius:12px;padding:10px}.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.module-card{display:flex;gap:13px;align-items:flex-start;cursor:pointer;transition:.15s}.module-card:hover{transform:translateY(-2px);border-color:#3c607e}.module-icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:#172a41}.module-card h3{margin:0 0 4px;font-size:15px}.module-card p{margin:0;color:var(--muted);font-size:12px}.section-title{margin:24px 0 12px;font-size:15px}.quick{display:flex;flex-wrap:wrap;gap:8px}.workspace{grid-template-columns:1.4fr .8fr}.mapbox{height:530px;position:relative;overflow:hidden;padding:0}#map{height:100%;width:100%;background:#172336}.maptools{position:absolute;top:12px;left:12px;z-index:500;display:flex;flex-wrap:wrap;gap:6px}.maptools button{background:#0c1525eF;font-size:12px;padding:7px}.toolpanel{display:flex;flex-direction:column;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{color:var(--muted);font-size:12px}.field input,.field select,.field textarea,input,select,textarea{background:#0b1525;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}.field textarea{min-height:90px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}.list{display:flex;flex-direction:column;gap:8px}.item{padding:12px;border:1px solid var(--line);border-radius:12px;background:#0d1728}.item strong{display:block}.item small{color:var(--muted)}.accordion{border:1px solid var(--line);border-radius:13px;background:var(--panel);overflow:hidden;margin:10px 0}.accordion summary{padding:14px;cursor:pointer;font-weight:700}.accordion-content{padding:0 14px 14px}.badge{display:inline-block;background:#173047;color:#9ddcff;padding:3px 8px;border-radius:20px;font-size:11px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:500px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}.notice{padding:12px;border-radius:12px;background:#12273b;border:1px solid #254760;color:#c3e7ff}.footer{margin-top:25px;color:var(--muted);font-size:11px;text-align:center}.empty{padding:26px;text-align:center;color:var(--muted)}.modalbg{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}.modalbg.show{display:flex}.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(520px,100%);padding:20px}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0}.toast{position:fixed;bottom:20px;right:20px;background:#173047;border:1px solid #3a617e;border-radius:12px;padding:12px 18px;z-index:1100;display:none}.toast.show{display:block}.mobile-menu{display:none}
+:root{--bg:#080f1d;--panel:#101a2b;--panel2:#152238;--line:#25354c;--text:#e8eef7;--muted:#91a3bb;--blue:#38bdf8;--green:#34d399;--purple:#a78bfa;--orange:#fbbf24;--red:#fb7185}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#17253a;color:var(--text);border-radius:10px;padding:9px 12px}button:hover{border-color:var(--blue);background:#1d3049}.primary{background:#087eaf;border-color:#087eaf}.danger{color:#fda4af}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}.app{min-height:100vh}.top{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 22px;border-bottom:1px solid var(--line);background:#0c1525;position:sticky;top:0;z-index:20;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#0ea5e9,#166534);font-size:20px;font-weight:900;flex-shrink:0}.brand h1{margin:0;font-size:16px}.brand small{color:var(--muted);display:block}.top-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.shell{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 68px)}.sidebar{border-right:1px solid var(--line);padding:16px 12px;background:#0c1525;position:sticky;top:68px;height:calc(100vh - 68px);overflow:auto}.navlabel{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#73849c;padding:12px 9px 5px}.navbtn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;border-color:transparent;color:#a9b8cb;margin:2px 0;padding:10px}.navbtn .ico{width:25px;text-align:center;font-size:17px}.navbtn.active{background:#172a41;color:#e9f6ff;border-color:#284760}.navbtn.active .ico{color:var(--blue)}.sidebar-foot{margin-top:20px;border-top:1px solid var(--line);padding:14px 9px;color:var(--muted);font-size:11px}.main{padding:24px;max-width:1500px;width:100%;margin:auto}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:20px;flex-wrap:wrap}.page-head h2{margin:0;font-size:23px}.page-head p{color:var(--muted);margin:4px 0}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.stat{display:flex;justify-content:space-between;align-items:center}.stat .num{font-size:25px;font-weight:750;margin-top:6px}.stat .symbol{font-size:23px;background:#172a41;border-radius:12px;padding:10px}.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.module-card{display:flex;gap:13px;align-items:flex-start;cursor:pointer;transition:.15s}.module-card:hover{transform:translateY(-2px);border-color:#3c607e}.module-icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:#172a41;flex-shrink:0}.module-card h3{margin:0 0 4px;font-size:15px}.module-card p{margin:0;color:var(--muted);font-size:12px}.section-title{margin:24px 0 12px;font-size:15px}.quick{display:flex;flex-wrap:wrap;gap:8px}.workspace{grid-template-columns:1.4fr .8fr}.mapbox{height:530px;position:relative;overflow:hidden;padding:0}#map{height:100%;width:100%;background:#172336}.maptools{position:absolute;top:12px;left:12px;z-index:500;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}.maptools button{background:#0c1525eF;font-size:12px;padding:7px}.toolpanel{display:flex;flex-direction:column;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{color:var(--muted);font-size:12px}.field input,.field select,.field textarea,input,select,textarea{background:#0b1525;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}.field textarea{min-height:90px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}.list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto}.item{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0d1728}.item strong{display:block}.item small{color:var(--muted)}.accordion{border:1px solid var(--line);border-radius:13px;background:var(--panel);overflow:hidden;margin:10px 0}.accordion summary{padding:14px;cursor:pointer;font-weight:700}.accordion-content{padding:0 14px 14px}.badge{display:inline-block;background:#173047;color:#9ddcff;padding:3px 8px;border-radius:20px;font-size:11px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:500px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}.notice{padding:12px;border-radius:12px;background:#12273b;border:1px solid #254760;color:#c3e7ff}.footer{margin-top:25px;color:var(--muted);font-size:11px;text-align:center}.empty{padding:26px;text-align:center;color:var(--muted)}.modalbg{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}.modalbg.show{display:flex}.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(520px,100%);padding:20px}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0}.toast{position:fixed;bottom:20px;right:20px;background:#173047;border:1px solid #3a617e;border-radius:12px;padding:12px 18px;z-index:1100;display:none}.toast.show{display:block}.mobile-menu{display:none}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.module-grid{grid-template-columns:repeat(2,1fr)}.workspace{grid-template-columns:1fr}.shell{grid-template-columns:220px 1fr}.main{padding:18px}}
-@media(max-width:720px){.top{height:60px;padding:0 12px}.brand h1{font-size:14px}.brand small{font-size:10px}.shell{display:block}.sidebar{position:fixed;z-index:50;top:60px;left:-270px;width:260px;height:calc(100vh - 60px);transition:left .2s;box-shadow:20px 0 40px #0005}.sidebar.open{left:0}.main{padding:15px}.module-grid{grid-template-columns:1fr}.stats{gap:8px}.card{padding:13px}.mapbox{height:430px}.page-head h2{font-size:20px}.top-right button{padding:7px 9px}.mobile-menu{display:inline-block}.workspace{grid-template-columns:1fr}}
+@media(max-width:720px){.top{min-height:60px;padding:8px 12px}.brand{gap:8px}.logo{width:34px;height:34px;font-size:16px}.brand h1{font-size:14px}.brand small{font-size:10px}.shell{display:block}.sidebar{position:fixed;z-index:50;top:60px;left:-270px;width:260px;height:calc(100vh - 60px);transition:left .2s;box-shadow:20px 0 40px #0005}.sidebar.open{left:0}.main{padding:15px}.module-grid{grid-template-columns:1fr}.stats{gap:8px}.card{padding:13px}.mapbox{height:430px}.page-head h2{font-size:20px}.top-right button{padding:6px 8px;font-size:12px}.mobile-menu{display:inline-block}.workspace{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -59,6 +59,7 @@
 <div class="toast" id="toast"></div>
 <script>
 const DEVELOPER='GIS_OLAMI · Ortiq Boltayev';
+const QASHQADARYO_GEOJSON_CANDIDATES=['./landuse_qashqadaryo.geojson','./landuse_qashqadaryo'];
 const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
 if(tg){try{tg.ready();tg.expand();}catch(_){}}
 
@@ -101,7 +102,10 @@ const BASEMAPS={
   }
 };
 
-let current='dashboard',currentBasemap='osm',map=null,base=null,drawLayer=null,drawMode=null,projects=JSON.parse(localStorage.getItem('gkp_projects')||'[]'),layers=[],savedGeometry=[];
+let current='dashboard',currentBasemap='osm',map=null,base=null,drawLayer=null,qashLayer=null,drawMode=null;
+let qashStatus={loaded:false,count:0,url:'',error:''};
+let projects=JSON.parse(localStorage.getItem('gkp_projects')||'[]'),savedGeometry=[];
+
 const modules=[
   {id:'workspace',icon:'🗺',name:'GIS Workspace',desc:'Xarita, layerlar, import va drawing tools'},
   {id:'geodesy',icon:'⌖',name:'Geodeziya',desc:'Koordinata, masofa, azimut va o‘lchovlar'},
@@ -120,6 +124,8 @@ function sendToBot(payloadObj){
   const enriched={
     source:'geokadastr-miniapp',
     basemap:currentBasemap,
+    qashqadaryo_layer_loaded:qashStatus.loaded,
+    qashqadaryo_features:qashStatus.count,
     user:tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user?{
       id:tg.initDataUnsafe.user.id,
       first_name:tg.initDataUnsafe.user.first_name||'',
@@ -142,7 +148,15 @@ function toast(m){let t=document.getElementById('toast');t.textContent=m;t.class
 function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open')}
 function closeSidebar(){document.getElementById('sidebar').classList.remove('open')}
 function go(p){current=p;document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===p));closeSidebar();render();if(p==='workspace')setTimeout(initMap,80)}
-function render(){let main=document.getElementById('main');main.innerHTML=pages[current]();if(current==='workspace')setTimeout(initMap,80)}
+function render(){
+  let main=document.getElementById('main');
+  try{
+    main.innerHTML=pages[current]();
+    if(current==='workspace')setTimeout(initMap,80);
+  }catch(err){
+    main.innerHTML=`<div class="card"><h3>Sahifani ko‘rsatishda xato</h3><p class="muted">${esc(err.message)}</p></div>`;
+  }
+}
 
 const pages={
   dashboard:()=>`
@@ -154,7 +168,7 @@ const pages={
       <div class="card stat"><div><small class="muted">Saqlangan loyihalar</small><div class="num">${projects.length}</div></div><div class="symbol">▣</div></div>
       <div class="card stat"><div><small class="muted">GIS modullar</small><div class="num">10</div></div><div class="symbol">🗺</div></div>
       <div class="card stat"><div><small class="muted">Basemap qatlamlar</small><div class="num">${Object.keys(BASEMAPS).length}</div></div><div class="symbol">⌖</div></div>
-      <div class="card stat"><div><small class="muted">Learning Center</small><div class="num">8</div></div><div class="symbol">🎓</div></div>
+      <div class="card stat"><div><small class="muted">Qashqadaryo Landuse</small><div class="num">${qashStatus.loaded?qashStatus.count:'—'}</div></div><div class="symbol">▱</div></div>
     </div>
     <h3 class="section-title">Modullar</h3>
     <div class="grid module-grid">${modules.map(m=>`<div class="card module-card" onclick="go('${m.id}')"><div class="module-icon">${m.icon}</div><div><h3>${m.name}</h3><p>${m.desc}</p></div></div>`).join('')}</div>
@@ -175,6 +189,7 @@ const pages={
     <div class="page-head">
       <div><h2>GIS Workspace</h2><p>Interaktiv xarita va geospatial maʼlumotlar muhiti</p></div>
       <div class="row" style="flex:0 0 auto">
+        <button onclick="reloadQashqadaryoLayer()">↻ Qashqadaryo</button>
         <button onclick="exportDrawn()">⇩ GeoJSON</button>
         <button class="primary" onclick="sendWorkspaceToBot()">🚀 Botga</button>
       </div>
@@ -187,6 +202,7 @@ const pages={
           <button onclick="setDraw('line')">╱ Line</button>
           <button onclick="setDraw('polygon')">⬠ Polygon</button>
           <button onclick="clearDraw()">⌫ Clear</button>
+          <button onclick="fitQashqadaryo()">📍 Qashqadaryo</button>
           <button onclick="fitUz()">🇺🇿 Uzbekistan</button>
         </div>
       </div>
@@ -201,8 +217,8 @@ const pages={
         <div class="field"><label>Maʼlumot import (GeoJSON)</label><input type="file" accept=".json,.geojson" onchange="importGeo(event)"></div>
         <button onclick="document.getElementById('csvfile').click()">CSV import (preview)</button>
         <input class="hidden" id="csvfile" type="file" accept=".csv" onchange="csvPreview(event)">
-        <div class="field"><label>Layerlar</label><div id="layerlist" class="list"><div class="empty">Layerlar hali qo‘shilmadi</div></div></div>
-        <div class="notice small">Chizish uchun yuqoridagi Point, Line yoki Polygon tugmasini tanlab xaritada belgilang. Chizilgan obyektlar GeoJSON sifatida eksport qilinadi yoki «🚀 Botga» orqali yuboriladi.</div>
+        <div class="field"><label>Layerlar</label><div id="layerlist" class="list"><div class="empty">Layerlar yuklanmoqda...</div></div></div>
+        <div class="notice small"><code>landuse_qashqadaryo.geojson</code> fayli xaritaga avtomatik yuklanadi. Chizish uchun Point, Line yoki Polygon tugmasini tanlab xaritada belgilang.</div>
         <div class="row">
           <button class="primary" onclick="saveMapProject()">Loyihaga saqlash</button>
           <button onclick="sendWorkspaceToBot()">🚀 Botga</button>
@@ -283,10 +299,16 @@ const pages={
 
 function initMap(){
   if(current!=='workspace'||!document.getElementById('map'))return;
-  if(map){map.invalidateSize();return}
-  map=L.map('map').setView([41.2995,69.2401],12);
+  if(map){
+    map.invalidateSize();
+    loadQashqadaryoLayer(false);
+    updateLayers();
+    return;
+  }
+  map=L.map('map').setView([38.86,66.05],8);
   changeBase(currentBasemap);
   drawLayer=L.featureGroup().addTo(map);
+  loadQashqadaryoLayer(true);
   updateLayers();
   map.on('click',e=>{
     if(!drawMode)return;
@@ -315,6 +337,57 @@ function initMap(){
   });
 }
 
+async function loadQashqadaryoLayer(fitBoundsOnLoad){
+  if(!map)return;
+  if(qashLayer&&map.hasLayer(qashLayer)&&qashStatus.loaded){
+    updateLayers();
+    return;
+  }
+  qashStatus.error='';
+  for(const candidate of QASHQADARYO_GEOJSON_CANDIDATES){
+    try{
+      const resp=await fetch(candidate,{cache:'no-store'});
+      if(!resp.ok)continue;
+      const gj=await resp.json();
+      if(qashLayer&&map.hasLayer(qashLayer)){map.removeLayer(qashLayer);}
+      qashLayer=L.geoJSON(gj,{
+        style:{color:'#10d982',weight:1.5,fillColor:'#10d982',fillOpacity:0.22},
+        onEachFeature:(feature,layer)=>{
+          const props=feature&&feature.properties?feature.properties:{};
+          const title=props.name||props.landuse||props.fclass||props.type||'Qashqadaryo Landuse';
+          const info=Object.entries(props).slice(0,5).map(([k,v])=>`<b>${esc(k)}</b>: ${esc(v)}`).join('<br>');
+          layer.bindPopup(`<b>${esc(title)}</b>${info?'<br>'+info:''}`);
+        }
+      }).addTo(map);
+      const feats=gj.type==='FeatureCollection'?(gj.features||[]):[gj];
+      qashStatus={loaded:true,count:feats.length,url:candidate,error:''};
+      if(fitBoundsOnLoad&&qashLayer.getBounds&&qashLayer.getBounds().isValid()){
+        map.fitBounds(qashLayer.getBounds(),{padding:[18,18]});
+      }
+      updateLayers();
+      return;
+    }catch(_){}
+  }
+  qashStatus={loaded:false,count:0,url:'',error:'Fayl topilmadi (.geojson kengaytmasini tekshiring)'};
+  updateLayers();
+}
+
+function reloadQashqadaryoLayer(){
+  qashStatus.loaded=false;
+  loadQashqadaryoLayer(true).then(()=>{
+    if(qashStatus.loaded)toast(`Qashqadaryo layer yuklandi (${qashStatus.count} ta)`);
+    else toast('Qashqadaryo GeoJSON yuklanmadi');
+  });
+}
+
+function fitQashqadaryo(){
+  if(qashLayer&&map&&qashLayer.getBounds&&qashLayer.getBounds().isValid()){
+    map.fitBounds(qashLayer.getBounds(),{padding:[18,18]});
+  }else{
+    map?.setView([38.86,66.05],8);
+  }
+}
+
 function changeBase(v){
   currentBasemap=BASEMAPS[v]?v:'osm';
   if(!map)return;
@@ -329,7 +402,16 @@ function fitUz(){map?.setView([41.3,64.5],6)}
 function updateLayers(){
   let el=document.getElementById('layerlist');
   if(!el)return;
-  el.innerHTML=savedGeometry.length?savedGeometry.map((f,i)=>`<div class="item"><strong>Feature ${i+1}</strong><small>${f.geometry?.type||'Object'}</small><button class="danger" style="float:right" onclick="removeFeature(${i})">×</button></div>`).join(''):'<div class="empty">Layerlar hali qo‘shilmadi</div>';
+  const rows=[];
+  if(qashStatus.loaded){
+    rows.push(`<div class="item"><strong>landuse_qashqadaryo.geojson</strong><small>Auto layer · ${qashStatus.count} obyekt</small></div>`);
+  }else{
+    rows.push(`<div class="item"><strong>Qashqadaryo GeoJSON</strong><small>${esc(qashStatus.error||'Yuklanmagan')}</small></div>`);
+  }
+  savedGeometry.forEach((f,i)=>{
+    rows.push(`<div class="item"><strong>Feature ${i+1}</strong><small>${esc(f.geometry?.type||'Object')}</small><button class="danger" style="float:right" onclick="removeFeature(${i})">×</button></div>`);
+  });
+  el.innerHTML=rows.join('');
 }
 function removeFeature(i){savedGeometry.splice(i,1);drawLayer.clearLayers();savedGeometry.forEach(f=>L.geoJSON(f).addTo(drawLayer));updateLayers()}
 function exportDrawn(){if(!savedGeometry.length){toast('Eksport uchun obyekt yo‘q');return}download('geokadastr_features.geojson',JSON.stringify({type:'FeatureCollection',features:savedGeometry},null,2),'application/geo+json')}
