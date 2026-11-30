@@ -1,28 +1,345 @@
 <!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08111f"><title>GeoKadastr Pro · GIS_OLAMI</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
 <style>
-:root{--bg:#07101d;--panel:#0e1a2b;--panel2:#14243a;--line:#243750;--txt:#e9f1fc;--muted:#8fa4bd;--green:#20d69a;--blue:#42b8f5;--red:#f47786;--gold:#e8bc63}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#16304b 0,transparent 40%),var(--bg);color:var(--txt);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;background:#16273d;border:1px solid var(--line);color:var(--txt);padding:9px 12px;border-radius:10px;transition:.16s}button:hover{border-color:var(--green);transform:translateY(-1px)}button.primary{background:linear-gradient(120deg,#10a879,#20d69a);border:0;color:#062017;font-weight:700}button.warn{color:#ffc0c8}button:disabled{opacity:.5;cursor:not-allowed}.app{min-height:100vh}.top{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;background:#07101deF;backdrop-filter:blur(12px)}.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(140deg,#20d69a,#08765b);font-size:20px;font-weight:900;color:#061b15;box-shadow:0 5px 22px #20d69a25}.brand h1{margin:0;font-size:16px}.brand small{color:var(--muted)}.topright{display:flex;gap:8px}.shell{display:grid;grid-template-columns:245px 1fr}.side{height:calc(100vh - 70px);position:sticky;top:70px;border-right:1px solid var(--line);padding:14px;overflow:auto}.navlabel{color:#66809b;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;padding:12px 9px 5px}.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border-color:transparent;color:#9fb2c9;margin:2px 0}.nav.active{background:#102a32;border-color:#1d6756;color:#dffcf2}.nav .ico{width:23px;text-align:center}.main{max-width:1600px;width:100%;margin:auto;padding:24px}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}.head h2{margin:0;font-size:24px;letter-spacing:-.5px}.head p{color:var(--muted);margin:4px 0}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:linear-gradient(155deg,#122238,#0d1829);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 8px 30px #00000010}.stat{display:flex;justify-content:space-between;align-items:center}.stat .value{font-size:27px;font-weight:800;margin-top:5px}.stat .icon{font-size:21px;padding:10px;background:#1a2c43;border-radius:13px}.muted{color:var(--muted)}.small{font-size:12px}.modules{grid-template-columns:repeat(3,minmax(0,1fr))}.module{display:flex;gap:12px;cursor:pointer;transition:.2s}.module:hover{border-color:#237a61;transform:translateY(-2px)}.module h3{margin:0 0 5px}.module p{margin:0;color:var(--muted);font-size:12px}.mi{width:44px;height:44px;display:grid;place-items:center;background:#192c42;border-radius:13px;font-size:21px;flex-shrink:0}.workspace{grid-template-columns:minmax(0,1.7fr) minmax(300px,.75fr)}.mapcard{padding:0;position:relative;height:650px;overflow:hidden}#map{width:100%;height:100%;background:#14243a}.maptools{position:absolute;top:12px;left:12px;right:12px;z-index:500;display:flex;gap:6px;flex-wrap:wrap}.maptools button{background:#07101deF;font-size:12px;padding:7px 10px}.panelstack{display:flex;flex-direction:column;gap:12px}.field{display:flex;flex-direction:column;gap:5px;margin:8px 0}.field label{font-size:12px;color:var(--muted)}input,select,textarea{background:#091423;border:1px solid var(--line);color:var(--txt);padding:10px;border-radius:10px;width:100%;outline:none}textarea{min-height:90px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:100px}.list{display:flex;flex-direction:column;gap:8px;max-height:310px;overflow:auto}.item{border:1px solid var(--line);background:#0a1626;padding:11px;border-radius:12px}.item strong{display:block}.item small{color:var(--muted)}.actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.actions button{font-size:11px;padding:6px}.tag{border:1px solid #246c59;color:#81e8c2;background:#102a25;border-radius:20px;padding:3px 8px;font-size:11px;display:inline-block}.notice{border:1px solid #26546b;background:#102635;padding:12px;border-radius:12px;color:#c9e8f9}.empty{color:var(--muted);padding:18px;text-align:center}.modalbg{position:fixed;inset:0;background:#0009;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px}.modalbg.show{display:flex}.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(680px,100%);max-height:90vh;overflow:auto;padding:20px}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0}.toast{position:fixed;bottom:20px;right:20px;background:#103326;border:1px solid #1a8862;padding:12px 18px;border-radius:12px;z-index:1100;display:none}.toast.show{display:block}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px;font-size:13px}th{color:var(--muted)}.footer{text-align:center;color:var(--muted);margin:30px 0;font-size:11px}.hamb{display:none}
+:root{--bg:#07101d;--panel:#0e1a2b;--panel2:#14243a;--line:#243750;--txt:#e9f1fc;--muted:#8fa4bd;--green:#20d69a;--blue:#42b8f5;--red:#f47786;--gold:#e8bc63}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#16304b 0,transparent 40%),var(--bg);color:var(--txt);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;background:#16273d;border:1px solid var(--line);color:var(--txt);padding:9px 12px;border-radius:10px;transition:.16s}button:hover{border-color:var(--green);transform:translateY(-1px)}button.primary{background:linear-gradient(120deg,#10a879,#20d69a);border:0;color:#062017;font-weight:700}button.warn{color:#ffc0c8}button:disabled{opacity:.5;cursor:not-allowed}.app{min-height:100vh}.top{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;background:#07101deF;backdrop-filter:blur(12px)}.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(140deg,#20d69a,#08765b);font-size:20px;font-weight:900;color:#061b15;box-shadow:0 5px 22px #20d69a25}.brand h1{margin:0;font-size:16px}.brand small{color:var(--muted)}.topright{display:flex;gap:8px;flex-wrap:wrap}.shell{display:grid;grid-template-columns:245px 1fr}.side{height:calc(100vh - 70px);position:sticky;top:70px;border-right:1px solid var(--line);padding:14px;overflow:auto}.navlabel{color:#66809b;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;padding:12px 9px 5px}.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border-color:transparent;color:#9fb2c9;margin:2px 0}.nav.active{background:#102a32;border-color:#1d6756;color:#dffcf2}.nav .ico{width:23px;text-align:center}.main{max-width:1600px;width:100%;margin:auto;padding:24px}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}.head h2{margin:0;font-size:24px;letter-spacing:-.5px}.head p{color:var(--muted);margin:4px 0}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:linear-gradient(155deg,#122238,#0d1829);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 8px 30px #00000010}.stat{display:flex;justify-content:space-between;align-items:center}.stat .value{font-size:27px;font-weight:800;margin-top:5px}.stat .icon{font-size:21px;padding:10px;background:#1a2c43;border-radius:13px}.muted{color:var(--muted)}.small{font-size:12px}.modules{grid-template-columns:repeat(3,minmax(0,1fr))}.module{display:flex;gap:12px;cursor:pointer;transition:.2s}.module:hover{border-color:#237a61;transform:translateY(-2px)}.module h3{margin:0 0 5px}.module p{margin:0;color:var(--muted);font-size:12px}.mi{width:44px;height:44px;display:grid;place-items:center;background:#192c42;border-radius:13px;font-size:21px;flex-shrink:0}.workspace{grid-template-columns:minmax(0,1.7fr) minmax(300px,.75fr)}.mapcard{padding:0;position:relative;height:650px;overflow:hidden}#map{width:100%;height:100%;background:#14243a}.maptools{position:absolute;top:12px;left:12px;right:12px;z-index:500;display:flex;gap:6px;flex-wrap:wrap}.maptools button,.maptools select{background:#07101deF;font-size:12px;padding:7px 10px}.panelstack{display:flex;flex-direction:column;gap:12px}.field{display:flex;flex-direction:column;gap:5px;margin:8px 0}.field label{font-size:12px;color:var(--muted)}input,select,textarea{background:#091423;border:1px solid var(--line);color:var(--txt);padding:10px;border-radius:10px;width:100%;outline:none}textarea{min-height:90px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:100px}.list{display:flex;flex-direction:column;gap:8px;max-height:310px;overflow:auto}.item{border:1px solid var(--line);background:#0a1626;padding:11px;border-radius:12px}.item strong{display:block}.item small{color:var(--muted)}.actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.actions button{font-size:11px;padding:6px}.tag{border:1px solid #246c59;color:#81e8c2;background:#102a25;border-radius:20px;padding:3px 8px;font-size:11px;display:inline-block}.notice{border:1px solid #26546b;background:#102635;padding:12px;border-radius:12px;color:#c9e8f9}.empty{color:var(--muted);padding:18px;text-align:center}.modalbg{position:fixed;inset:0;background:#0009;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px}.modalbg.show{display:flex}.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(680px,100%);max-height:90vh;overflow:auto;padding:20px}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0}.toast{position:fixed;bottom:20px;right:20px;background:#103326;border:1px solid #1a8862;padding:12px 18px;border-radius:12px;z-index:1100;display:none}.toast.show{display:block}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px;font-size:13px}th{color:var(--muted)}.footer{text-align:center;color:var(--muted);margin:30px 0;font-size:11px}.hamb{display:none}
 @media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.workspace{grid-template-columns:1fr}.modules{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.top{height:62px;padding:0 12px}.brand small{font-size:10px}.brand h1{font-size:14px}.logo{width:35px;height:35px}.hamb{display:block}.topright button:not(.hamb){padding:7px}.shell{display:block}.side{position:fixed;top:62px;left:-270px;width:255px;z-index:50;height:calc(100vh - 62px);background:var(--bg);transition:left .2s}.side.open{left:0}.main{padding:15px}.modules{grid-template-columns:1fr}.stats{gap:9px}.card{padding:13px}.mapcard{height:490px}.head h2{font-size:20px}}
-</style></head><body><div class="app"><header class="top"><div class="brand"><div class="logo">G</div><div><h1>GeoKadastr Pro</h1><small>GIS_OLAMI · Geospatial Engineering</small></div></div><div class="topright"><button class="hamb" onclick="toggleSide()">☰</button><button onclick="page('projects')">▣ Loyihalar</button><button class="primary" onclick="page('map')">＋ Workspace</button></div></header><div class="shell"><aside class="side" id="side"><div class="navlabel">Platforma</div><button class="nav active" data-page="home" onclick="page('home')"><span class="ico">▦</span>Dashboard</button><button class="nav" data-page="map" onclick="page('map')"><span class="ico">🗺</span>GIS Workspace</button><button class="nav" data-page="projects" onclick="page('projects')"><span class="ico">▣</span>Loyihalar</button><div class="navlabel">GIS Tools</div><button class="nav" data-page="analysis" onclick="page('analysis')"><span class="ico">⌁</span>Fazoviy tahlil</button><button class="nav" data-page="cadastre" onclick="page('cadastre')"><span class="ico">▱</span>Kadastr</button><button class="nav" data-page="topology" onclick="page('topology')"><span class="ico">✓</span>Topologiya</button><button class="nav" data-page="geodesy" onclick="page('geodesy')"><span class="ico">⌖</span>Geodeziya</button><div class="navlabel">Assistant</div><button class="nav" data-page="ai" onclick="page('ai')"><span class="ico">✦</span>AI GIS Assistant</button><button class="nav" data-page="learn" onclick="page('learn')"><span class="ico">🎓</span>Learning Center</button><button class="nav" data-page="settings" onclick="page('settings')"><span class="ico">⚙</span>Settings</button><div class="footer">GeoKadastr Pro v3 · GIS_OLAMI</div></aside><main id="main" class="main"></main></div></div><div class="modalbg" id="modal"><div class="modal"><div class="modalhead"><h3 id="mtitle">Dialog</h3><button onclick="closeModal()">✕</button></div><div id="mcontent"></div></div></div><div class="toast" id="toast"></div>
+</style></head><body><div class="app"><header class="top"><div class="brand"><div class="logo">G</div><div><h1>GeoKadastr Pro</h1><small>GIS_OLAMI · Geospatial Engineering</small></div></div><div class="topright"><button class="hamb" onclick="toggleSide()">☰</button><button onclick="page('projects')">▣ Loyihalar</button><button class="primary" onclick="page('map')">＋ Workspace</button><button onclick="sendToBot({action:'open_menu',section:current})">🚀 Botga</button></div></header><div class="shell"><aside class="side" id="side"><div class="navlabel">Platforma</div><button class="nav active" data-page="home" onclick="page('home')"><span class="ico">▦</span>Dashboard</button><button class="nav" data-page="map" onclick="page('map')"><span class="ico">🗺</span>GIS Workspace</button><button class="nav" data-page="projects" onclick="page('projects')"><span class="ico">▣</span>Loyihalar</button><div class="navlabel">GIS Tools</div><button class="nav" data-page="analysis" onclick="page('analysis')"><span class="ico">⌁</span>Fazoviy tahlil</button><button class="nav" data-page="cadastre" onclick="page('cadastre')"><span class="ico">▱</span>Kadastr</button><button class="nav" data-page="topology" onclick="page('topology')"><span class="ico">✓</span>Topologiya</button><button class="nav" data-page="geodesy" onclick="page('geodesy')"><span class="ico">⌖</span>Geodeziya</button><div class="navlabel">Assistant</div><button class="nav" data-page="ai" onclick="page('ai')"><span class="ico">✦</span>AI GIS Assistant</button><button class="nav" data-page="learn" onclick="page('learn')"><span class="ico">🎓</span>Learning Center</button><button class="nav" data-page="settings" onclick="page('settings')"><span class="ico">⚙</span>Settings</button><div class="footer">GeoKadastr Pro v3.2 · GIS_OLAMI</div></aside><main id="main" class="main"></main></div></div><div class="modalbg" id="modal"><div class="modal"><div class="modalhead"><h3 id="mtitle">Dialog</h3><button onclick="closeModal()">✕</button></div><div id="mcontent" style="margin-top:14px"></div></div></div><div class="toast" id="toast"></div>
 <script>
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Number(n||0).toLocaleString('uz-UZ',{maximumFractionDigits:2});let current='home',map=null,basemap=null,drawGroup=null,drawMode=null,drawPts=[],features=[],parcels=JSON.parse(localStorage.getItem('gkp_parcels')||'[]'),projects=JSON.parse(localStorage.getItem('gkp_projects')||'[]'),projectName='GeoKadastr loyihasi';
-const bases={osm:['OpenStreetMap','https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png','© OpenStreetMap'],sat:['Satellite','https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}','© Esri'],terrain:['Terrain','https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png','© OpenTopoMap'],dark:['Dark','https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png','© Carto']};
-const modules=[['map','🗺','GIS Workspace','Web xarita, vektor chizish, GeoJSON import/export'],['analysis','⌁','Spatial Analysis','Buffer, centroid, maydon, bounding box'],['cadastre','▱','Kadastr','Uchastka atributlari va ro‘yxat'],['topology','✓','Topologiya','Geometriya tekshiruvi va hisobot'],['geodesy','⌖','Geodeziya','Masofa, azimut va polygon maydoni'],['ai','✦','AI Assistant','GIS savollari va workflow yordamchisi'],['projects','▣','Project Manager','Loyiha saqlash, backup, GeoJSON'],['learn','🎓','Learning Center','GIS amaliy ko‘nikmalari']];
-function page(p){if(current==='map'&&p!=='map'&&map){map.remove();map=null;basemap=null;drawGroup=null}current=p;document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('#side').classList.remove('open');render();if(p==='map')setTimeout(initMap,100)}function toggleSide(){$('#side').classList.toggle('open')}function toast(s){let t=$('#toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}function modal(t,c){$('#mtitle').textContent=t;$('#mcontent').innerHTML=c;$('#modal').classList.add('show')}function closeModal(){$('#modal').classList.remove('show')}
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Number(n||0).toLocaleString('uz-UZ',{maximumFractionDigits:2});
+const QASHQADARYO_GEOJSON_CANDIDATES=['./landuse_qashqadaryo.geojson','./landuse_qashqadaryo'];
+const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
+if(tg){try{tg.ready();tg.expand();}catch(_){}}
+
+let current='home',currentBaseKey='osm',map=null,basemap=null,drawGroup=null,qashLayer=null,drawMode=null,drawPts=[];
+let qashData=null,qashStatus={loaded:false,count:0,url:'',error:''};
+let features=JSON.parse(localStorage.getItem('gkp_features')||'[]'),parcels=JSON.parse(localStorage.getItem('gkp_parcels')||'[]'),projects=JSON.parse(localStorage.getItem('gkp_projects')||'[]'),projectName='GeoKadastr loyihasi';
+
+const bases={
+  osm:{
+    label:'OSM',
+    urls:[
+      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
+    ],
+    attr:'© OpenStreetMap / Esri',
+    maxZoom:19
+  },
+  sat:{
+    label:'Satellite',
+    urls:[
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+    ],
+    attr:'© Esri World Imagery',
+    maxZoom:19
+  },
+  terrain:{
+    label:'Terrain',
+    urls:[
+      'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'
+    ],
+    attr:'© OpenTopoMap / Esri',
+    maxZoom:17
+  },
+  dark:{
+    label:'Dark',
+    urls:[
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+      'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    ],
+    attr:'© Esri Dark Gray / Carto',
+    maxZoom:19
+  }
+};
+
+const modules=[
+  ['map','🗺','GIS Workspace','Web xarita, vektor chizish, GeoJSON import/export'],
+  ['analysis','⌁','Spatial Analysis','Buffer, centroid, maydon, bounding box'],
+  ['cadastre','▱','Kadastr','Uchastka atributlari va ro‘yxat'],
+  ['topology','✓','Topologiya','Geometriya tekshiruvi va hisobot'],
+  ['geodesy','⌖','Geodeziya','Masofa, azimut va polygon maydoni'],
+  ['ai','✦','AI Assistant','GIS savollari va workflow yordamchisi'],
+  ['projects','▣','Project Manager','Loyiha saqlash, backup, GeoJSON'],
+  ['learn','🎓','Learning Center','GIS amaliy darsliklari va yo‘l xaritasi']
+];
+
+const LESSONS={
+  'GIS fundamentals':{
+    level:'Boshlang‘ich · 4 dars',
+    summary:'Vektor va raster ma‘lumotlar, atribut jadvallari, CRS/EPSG tizimlari va GeoJSON/Shapefile formatlari.',
+    steps:['Point, Line va Polygon obyektlarini farqlash','WGS84 (EPSG:4326) va metrik koordinata tizimlarini solishtirish','GeoJSON import/export va atributlarni tekshirish'],
+    task:'GIS Workspace da bitta poligon chizing va GeoJSON yoki Shapefile (.zip) ko‘rinishida eksport qiling.'
+  },
+  'Geodesy':{
+    level:'Amaliy · 5 dars',
+    summary:'Geodezik koordinatalar, GNSS RTK o‘lchovlar, ikki nuqta orasidagi masofa, azimut va maydon hisoblash.',
+    steps:['Koordinatalar tartibi (lon/lat va X/Y) hamda ishoralarini tekshirish','Masofa va azimut hisoblash formulalarini amalda qo‘llash','Poligon maydoni (m², ha) va perimetrni baholash'],
+    task:'Geodeziya bo‘limida ikki nuqta kiriting va masofa hamda azimutni hisoblang.'
+  },
+  'Cadastre':{
+    level:'Amaliy · 6 dars',
+    summary:'Yer uchastkalarini ro‘yxatga olish, yer toifalari, maydon balansi, chegara aniqligi va kadastr yozuvlari.',
+    steps:['Uchastka ID, manzil, maydon, yer toifasi va egasi ma‘lumotlarini kiritish','Maydon (m² / ha) va chegara konturini tekshirish','Kadastr ma‘lumotlarini CSV/JSON formatda saqlash'],
+    task:'Kadastr bo‘limida yangi uchastka yozuvini qo‘shing va CSV ko‘rinishida eksport qiling.'
+  },
+  'Remote sensing':{
+    level:'Tahliliy · 5 dars',
+    summary:'Sentinel-2 va Landsat 8/9 spektral kanallari, NDVI, NDWI, NDBI indekslari va o‘zgarishlarni aniqlash.',
+    steps:['Red, NIR, Green va SWIR kanallar vazifasini ajratish','NDVI (o‘simlik), NDWI (suv) va NDBI (qurilish) indekslari mazmunini tushunish','Vaqt o‘tishi bilan hududdagi o‘zgarishlarni kuzatish'],
+    task:'AI Assistant orqali Sentinel-2 asosida NDVI va NDBI hisoblash workflow so‘rang.'
+  },
+  'QGIS':{
+    level:'Ishchi muhit · 5 dars',
+    summary:'QGIS loyihalari, qatlamlar boshqaruvi, Processing Toolbox, atribut filtrlari va Print Layout eksporti.',
+    steps:['CRS mosligini tekshirish va vektor/raster qatlamlarni yuklash','Buffer, Clip va maydon hisoblash vositalaridan foydalanish','Xarita maketini tayyorlash va eksport qilish'],
+    task:'Fazoviy tahlil bo‘limida Buffer yaratib, natijani xaritada ko‘ring.'
+  },
+  'ArcGIS Pro':{
+    level:'Professional · 4 dars',
+    summary:'File Geodatabase, topologiya qoidalari, Geoprocessing vositalari va sifat nazorati (QC).',
+    steps:['Geodatabase tuzilmasi va feature class lar bilan ishlash','Geometriya xatolarini aniqlash va tekshirish','Natijalarni standart formatga o‘tkazish'],
+    task:'Topologiya bo‘limida chizilgan obyektlarni tekshirib, natija jadvalini ko‘ring.'
+  },
+  'Python GIS':{
+    level:'Avtomatlashtirish · 5 dars',
+    summary:'GeoPandas, Shapely, Rasterio va skriptlar orqali fazoviy ma‘lumotlarni avtomatik qayta ishlash.',
+    steps:['GeoJSON/vektor obyektlarni o‘qish va maydon/masofa hisoblash','Xatoliklarni avtomatik filtrlash va natijalarni saqlash','Takrorlanuvchi vazifalarni funksiyalarga ajratish'],
+    task:'AI Assistant da «Python GIS» shablonini tanlab, skript workflow so‘rang.'
+  },
+  'Cartography':{
+    level:'Dizayn · 4 dars',
+    summary:'Xarita dizayni, rang uyg‘unligi, masshtab, shartli belgilar (legend) va o‘qilishi oson ko‘rinish.',
+    steps:['Basemap va vektor qatlam ranglarini kontrastli tanlash','Muhim obyektlarni ajratib ko‘rsatish','Xaritani taqdimot va hisobotga tayyorlash'],
+    task:'GIS Workspace da basemapni almashtirib, shaffoflik (opacity) slayderini sinab ko‘ring.'
+  }
+};
+
+function sendToBot(payloadObj){
+  const center=map?map.getCenter():null;
+  const enriched={
+    source:'geokadastr-miniapp',
+    version:'v3.2',
+    basemap:currentBaseKey,
+    qashqadaryo_layer_loaded:qashStatus.loaded,
+    qashqadaryo_features:qashStatus.count,
+    user:tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user?{
+      id:tg.initDataUnsafe.user.id,
+      first_name:tg.initDataUnsafe.user.first_name||'',
+      username:tg.initDataUnsafe.user.username||''
+    }:null,
+    map_center:center?{lat:Number(center.lat.toFixed(6)),lon:Number(center.lng.toFixed(6))}:null,
+    features_count:features.length,
+    ...payloadObj
+  };
+  const serialized=JSON.stringify(enriched);
+  if(tg&&typeof tg.sendData==='function'){
+    tg.sendData(serialized);
+    toast('Ma’lumot botga yuborildi');
+  }else{
+    alert('Telegram WebApp tashqarisida ochildi. Botga yuboriladigan JSON:\n\n'+JSON.stringify(enriched,null,2));
+  }
+}
+
+function page(p){
+  if(current==='map'&&p!=='map'&&map){map.remove();map=null;basemap=null;drawGroup=null;qashLayer=null}
+  current=p;
+  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
+  $('#side').classList.remove('open');
+  render();
+  if(p==='map')setTimeout(initMap,100);
+}
+function toggleSide(){$('#side').classList.toggle('open')}
+function toast(s){
+  const t=$('#toast');
+  t.textContent=s;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+}
+function modal(t,c){$('#mtitle').textContent=t;$('#mcontent').innerHTML=c;$('#modal').classList.add('show')}
+function closeModal(){$('#modal').classList.remove('show')}
 function statCard(label,val,icon){return `<div class="card stat"><div><div class="muted small">${label}</div><div class="value">${val}</div></div><div class="icon">${icon}</div></div>`}
-function render(){const main=$('#main');if(current==='home'){main.innerHTML=`<div class="head"><div><h2>Geospatial Control Center</h2><p>GeoKadastr Pro · GIS_OLAMI platformasi</p></div><button class="primary" onclick="page('map')">🗺 Workspace ochish</button></div><div class="grid stats">${statCard('Chizilgan geometriyalar',features.length,'⌁')}${statCard('Kadastr yozuvlari',parcels.length,'▱')}${statCard('Saqlangan loyihalar',projects.length,'▣')}${statCard('GIS modullari',modules.length,'✦')}</div><h3 style="margin:24px 0 12px">Platforma modullari</h3><div class="grid modules">${modules.map(m=>`<div class="card module" onclick="page('${m[0]}')"><div class="mi">${m[1]}</div><div><h3>${m[2]}</h3><p>${m[3]}</p></div></div>`).join('')}</div><div class="notice" style="margin-top:16px">GeoKadastr Pro — brauzerda ishlaydigan GIS prototip. Mahalliy ma’lumotlar browser xotirasida saqlanadi. AI ishlashi uchun backend va API kaliti sozlanishi kerak.</div>`}
-else if(current==='map')mapPage();else if(current==='projects')projectsPage();else if(current==='cadastre')cadastrePage();else if(current==='analysis')analysisPage();else if(current==='topology')topologyPage();else if(current==='geodesy')geodesyPage();else if(current==='ai')aiPage();else if(current==='learn')learnPage();else if(current==='settings')settingsPage();}
-function mapPage(){ $('#main').innerHTML=`<div class="head"><div><h2>GIS Workspace</h2><p>GeoJSON, drawing tools, layers and basemaps</p></div><div class="row" style="max-width:450px"><button onclick="exportGeoJSON()">⬇ GeoJSON</button><button onclick="importFile()">⬆ Import</button><button class="primary" onclick="saveProject()">💾 Save project</button></div></div><div class="grid workspace"><div class="card mapcard"><div id="map"></div><div class="maptools"><button onclick="setDraw('point')">● Point</button><button onclick="setDraw('line')">╱ Line</button><button onclick="setDraw('polygon')">⬡ Polygon</button><button onclick="finishDraw()">✓ Finish</button><button onclick="cancelDraw()">✕ Cancel</button><select id="baseSelect" onchange="changeBase(this.value)" style="width:auto;padding:7px"><option value="osm">OSM</option><option value="sat">Satellite</option><option value="terrain">Terrain</option><option value="dark">Dark</option></select></div></div><div class="panelstack"><div class="card"><h3>🧰 Workspace tools</h3><p class="muted small">Draw geometriya va import qilingan obyektlar</p><div class="row"><button onclick="fitAll()">↔ Fit bounds</button><button onclick="clearFeatures()" class="warn">🗑 Clear layer</button></div><div class="field"><label>GeoJSON import</label><input type="file" accept=".json,.geojson" id="geoFile" onchange="readGeoFile(event)"></div><div class="field"><label>Layer transparency</label><input id="opacity" type="range" min="10" max="100" value="65" onchange="setOpacity(this.value)"></div></div><div class="card"><h3>Layers & features <span class="tag" id="fcount">0</span></h3><div class="list" id="featureList"></div></div><div class="card"><h3>Project info</h3><div class="field"><label>Loyiha nomi</label><input id="projectTitle" value="${esc(projectName)}" onchange="projectName=this.value"></div><button class="primary" onclick="saveProject()">Loyihani saqlash</button></div></div></div>`;refreshFeatureList()}
-function initMap(){if(current!=='map'||!$('#map'))return;if(map){map.invalidateSize();renderFeatures();return}map=L.map('map').setView([38.86,66.05],8);changeBase('osm');drawGroup=L.featureGroup().addTo(map);renderFeatures();map.on('click',e=>{if(!drawMode)return;if(drawMode==='point'){const f=turf.point([e.latlng.lng,e.latlng.lat],{name:'Point '+(features.length+1)});addFeature(f);drawMode=null;toast('Nuqta qo‘shildi')}else{drawPts.push([e.latlng.lng,e.latlng.lat]);if(drawMode==='line'&&drawPts.length>=2){addFeature(turf.lineString(drawPts,{name:'Line'}));drawPts=[];drawMode=null;toast('Chiziq yaratildi')}else if(drawMode==='polygon'&&drawPts.length>=3){addFeature(turf.polygon([[...drawPts,drawPts[0]]],{name:'Polygon'}));drawPts=[];drawMode=null;toast('Poligon yaratildi')}}});}function changeBase(k){if(!map)return;if(basemap)map.removeLayer(basemap);basemap=L.tileLayer(bases[k][1],{attribution:bases[k][2],maxZoom:19}).addTo(map);if($('#baseSelect'))$('#baseSelect').value=k}function setDraw(m){drawMode=m;drawPts=[];toast(m==='point'?'Xaritaga nuqta bosing':m==='line'?'Chiziq uchun 2 nuqta belgilang':'Poligon uchun 3+ nuqta belgilang')}function finishDraw(){if(drawMode==='polygon'&&drawPts.length>=3){addFeature(turf.polygon([[...drawPts,drawPts[0]]],{name:'Polygon'}));drawPts=[];drawMode=null}else if(drawMode==='line'&&drawPts.length>=2){addFeature(turf.lineString(drawPts,{name:'Line'}));drawPts=[];drawMode=null}else toast('Chizish uchun yetarli nuqta belgilanmagan')}function cancelDraw(){drawMode=null;drawPts=[];toast('Chizish bekor qilindi')}function addFeature(f){features.push(f);persistFeatures();renderFeatures();refreshFeatureList()}function renderFeatures(){if(!map||!drawGroup)return;drawGroup.clearLayers();features.forEach((f,i)=>{try{L.geoJSON(f,{style:{color:'#20d69a',weight:3,fillColor:'#20d69a',fillOpacity:.25},pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:7,color:'#42b8f5',fillOpacity:.9})}).bindPopup(`<b>${esc(f.properties?.name||'Obyekt '+(i+1))}</b><br>${esc(f.geometry.type)}`).addTo(drawGroup)}catch(e){}})}function refreshFeatureList(){if($('#featureList')){$('#fcount').textContent=features.length;$('#featureList').innerHTML=features.length?features.map((f,i)=>`<div class="item"><strong>${esc(f.properties?.name||f.geometry.type+' '+(i+1))}</strong><small>${f.geometry.type}${f.geometry.type==='Polygon'?' · '+fmt(turf.area(f))+' m²':''}</small><div class="actions"><button onclick="zoomFeature(${i})">Zoom</button><button onclick="renameFeature(${i})">Rename</button><button class="warn" onclick="deleteFeature(${i})">Delete</button></div></div>`).join(''):'<div class="empty">Hozircha geometriya yo‘q. Draw tool bilan chizing yoki GeoJSON import qiling.</div>'}}function zoomFeature(i){const l=L.geoJSON(features[i]);const b=l.getBounds();if(b.isValid())map.fitBounds(b,{padding:[40,40]});else map.setView(l.getLayers()[0].getLatLng(),16)}function renameFeature(i){const n=prompt('Obyekt nomi',features[i].properties?.name||'');if(n!==null){features[i].properties={...features[i].properties,name:n};persistFeatures();renderFeatures();refreshFeatureList()}}function deleteFeature(i){features.splice(i,1);persistFeatures();renderFeatures();refreshFeatureList()}function clearFeatures(){if(confirm('Barcha geometriyalarni o‘chirish?')){features=[];persistFeatures();renderFeatures();refreshFeatureList()}}function setOpacity(v){drawGroup?.eachLayer(l=>{if(l.setStyle)l.setStyle({fillOpacity:Number(v)/100})})}function fitAll(){if(drawGroup&&drawGroup.getLayers().length){const b=drawGroup.getBounds();if(b.isValid())map.fitBounds(b,{padding:[30,30]})}}function persistFeatures(){localStorage.setItem('gkp_features',JSON.stringify(features))}function exportGeoJSON(){download('GeoKadastr_features.geojson',JSON.stringify({type:'FeatureCollection',features},null,2),'application/geo+json')}function importFile(){ $('#geoFile')?.click()}function readGeoFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const g=JSON.parse(r.result);const fs=g.type==='FeatureCollection'?g.features:[g];if(!Array.isArray(fs)||fs.some(x=>!x.geometry))throw Error('GeoJSON Feature yoki FeatureCollection bo‘lishi kerak');features=features.concat(fs);persistFeatures();renderFeatures();refreshFeatureList();toast(fs.length+' geometriya import qilindi')}catch(err){toast('Import xatosi: '+err.message)}};r.readAsText(f)}function download(n,d,t){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([d],{type:t}));a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-function projectsPage(){ $('#main').innerHTML=`<div class="head"><div><h2>Project Manager</h2><p>Loyihalarni local storage va GeoJSON bilan boshqarish</p></div><button class="primary" onclick="saveProject()">＋ Current project save</button></div><div class="card"><div class="row"><button onclick="backupAll()">⬇ Backup JSON</button><button onclick="restoreBackup()">⬆ Restore backup</button><button onclick="exportGeoJSON()">⬇ Features GeoJSON</button></div><div class="list" style="margin-top:14px">${projects.length?projects.map((p,i)=>`<div class="item"><strong>${esc(p.name)}</strong><small>${new Date(p.updated).toLocaleString()} · ${p.features?.length||0} geometriya</small><div class="actions"><button onclick="loadProject(${i})">Load</button><button onclick="exportSaved(${i})">Export</button><button class="warn" onclick="deleteProject(${i})">Delete</button></div></div>`).join(''):'<div class="empty">Saqlangan loyiha yo‘q.</div>'}</div></div>`}function saveProject(){projectName=$('#projectTitle')?.value||projectName;const p={id:Date.now(),name:projectName||'GeoKadastr loyiha',features:JSON.parse(JSON.stringify(features)),updated:new Date().toISOString()};projects.unshift(p);localStorage.setItem('gkp_projects',JSON.stringify(projects));toast('Loyiha saqlandi');if(current==='projects')render()}function loadProject(i){features=JSON.parse(JSON.stringify(projects[i].features||[]));projectName=projects[i].name;persistFeatures();page('map');toast('Loyiha yuklandi')}function deleteProject(i){projects.splice(i,1);localStorage.setItem('gkp_projects',JSON.stringify(projects));render()}function exportSaved(i){download('project.geojson',JSON.stringify({type:'FeatureCollection',features:projects[i].features},null,2),'application/geo+json')}function backupAll(){download('geokadastr_backup.json',JSON.stringify({projects,features,parcels},null,2),'application/json')}function restoreBackup(){const inp=document.createElement('input');inp.type='file';inp.accept='.json';inp.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d))projects=d;else{projects=d.projects||projects;features=d.features||features;parcels=d.parcels||parcels}localStorage.setItem('gkp_projects',JSON.stringify(projects));persistFeatures();localStorage.setItem('gkp_parcels',JSON.stringify(parcels));render();toast('Backup tiklandi')}catch{toast('Backup fayli yaroqsiz')}};r.readAsText(f)};inp.click()}
-function cadastrePage(){ $('#main').innerHTML=`<div class="head"><div><h2>Kadastr registri</h2><p>Uchastka atributlarini saqlash · lokal prototip</p></div><button class="primary" onclick="parcelModal()">＋ Uchastka qo‘shish</button></div><div class="card"><div class="tablewrap"><table><thead><tr><th>ID</th><th>Manzil / mahalla</th><th>Maydon (m²)</th><th>Yer turi</th><th>Egasi</th><th>Actions</th></tr></thead><tbody>${parcels.length?parcels.map((p,i)=>`<tr><td>${esc(p.id)}</td><td>${esc(p.address)}</td><td>${fmt(p.area)}</td><td>${esc(p.kind)}</td><td>${esc(p.owner)}</td><td><button onclick="editParcel(${i})">Edit</button> <button class="warn" onclick="deleteParcel(${i})">✕</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Kadastr yozuvlari hali yo‘q</td></tr>'}</tbody></table></div><div class="actions"><button onclick="exportParcels()">Export CSV</button><button onclick="parcelBackup()">Backup JSON</button></div></div>`}function parcelModal(i=null){const p=i===null?{id:'PAR-'+Date.now().toString().slice(-6),address:'',area:'',kind:'Residential',owner:''}:parcels[i];modal(i===null?'Yangi kadastr yozuvi':'Kadastr yozuvini tahrirlash',`<div class="field"><label>Parcel ID</label><input id="pid" value="${esc(p.id)}"></div><div class="field"><label>Manzil / mahalla</label><input id="paddr" value="${esc(p.address)}"></div><div class="field"><label>Maydon (m²)</label><input id="parea" type="number" min="0" value="${esc(p.area)}"></div><div class="field"><label>Yer turi</label><select id="pkind">${['Residential','Agriculture','Commercial','Industrial','Public','Other'].map(x=>`<option ${p.kind===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>Egasi / tashkilot</label><input id="powner" value="${esc(p.owner)}"></div><button class="primary" onclick="saveParcel(${i===null?'null':i})">Save</button>`)}function saveParcel(i){const p={id:$('#pid').value,address:$('#paddr').value,area:Number($('#parea').value),kind:$('#pkind').value,owner:$('#powner').value};if(!p.id||!p.address||p.area<0){toast('ID, manzil va maydonni tekshiring');return}if(i===null)parcels.push(p);else parcels[i]=p;localStorage.setItem('gkp_parcels',JSON.stringify(parcels));closeModal();render()}function editParcel(i){parcelModal(i)}function deleteParcel(i){if(confirm('Yozuv o‘chirilsinmi?')){parcels.splice(i,1);localStorage.setItem('gkp_parcels',JSON.stringify(parcels));render()}}function exportParcels(){const csv=['ID,Address,Area,Type,Owner',...parcels.map(p=>[p.id,p.address,p.area,p.kind,p.owner].map(x=>'"'+String(x).replaceAll('"','""')+'"').join(','))].join('\n');download('cadastre.csv',csv,'text/csv')}function parcelBackup(){download('parcels.json',JSON.stringify(parcels,null,2),'application/json')}
-function analysisPage(){ $('#main').innerHTML=`<div class="head"><div><h2>Spatial Analysis</h2><p>Turf.js vektor geometriyalari bilan basic analysis</p></div></div><div class="grid modules"><div class="card"><h3>Buffer</h3><p class="muted small">Point, line yoki polygon atrofida bufer</p><div class="field"><label>Masofa (metr)</label><input id="bufdist" type="number" value="250" min="1"></div><button class="primary" onclick="bufferRun()">Run buffer</button></div><div class="card"><h3>Centroid</h3><p class="muted small">Poligon/feature markaz koordinatasi</p><button class="primary" onclick="centroidRun()">Calculate centroid</button></div><div class="card"><h3>Area report</h3><p class="muted small">Poligon maydonini m² va ha hisoblash</p><button class="primary" onclick="areaRun()">Area report</button></div><div class="card"><h3>Bounding box</h3><p class="muted small">Features extent koordinatalari</p><button class="primary" onclick="bboxRun()">Calculate extent</button></div></div><div class="card" style="margin-top:14px"><h3>Result</h3><div id="analysisResult" class="muted">Analysis natijalari shu yerda ko‘rsatiladi.</div><div class="actions"><button onclick="exportGeoJSON()">Export geometry</button><button onclick="page('map')">Open map</button></div></div>`}function result(s){$('#analysisResult').innerHTML=s}function bufferRun(){const d=Number($('#bufdist').value);if(!(d>0)){result('Musbat masofa kiriting');return}const out=[];features.forEach(f=>{try{const b=turf.buffer(f,d/1000,{units:'kilometers'});if(b){b.properties={...b.properties,analysis:'buffer',distance_m:d};out.push(b)}}catch{}});if(!out.length){result('Buffer uchun valid features yo‘q.');return}features=features.concat(out);persistFeatures();result(`<b>${out.length}</b> buffer geometriya yaratildi. Masofa ${fmt(d)} m. Xaritaga qo‘shildi.`)}function centroidRun(){const out=features.filter(f=>f.geometry).map(f=>{try{return turf.centroid(f)}catch{return null}}).filter(Boolean);result(out.length?out.map((f,i)=>`#${i+1}: ${f.geometry.coordinates.map(x=>x.toFixed(6)).join(', ')}`).join('<br>'):'Feature mavjud emas')}function areaRun(){const out=features.filter(f=>f.geometry.type==='Polygon'||f.geometry.type==='MultiPolygon').map(f=>({name:f.properties?.name||f.geometry.type,area:turf.area(f)}));result(out.length?`<table><tr><th>Feature</th><th>m²</th><th>ha</th></tr>${out.map(x=>`<tr><td>${esc(x.name)}</td><td>${fmt(x.area)}</td><td>${fmt(x.area/10000)}</td></tr>`).join('')}</table>`:'Polygon topilmadi')}function bboxRun(){if(!features.length){result('Feature yo‘q');return}const b=turf.bbox(turf.featureCollection(features));result(`Min X: ${b[0]}<br>Min Y: ${b[1]}<br>Max X: ${b[2]}<br>Max Y: ${b[3]}`)}
-function topologyPage(){ $('#main').innerHTML=`<div class="head"><div><h2>Topology / Geometry validation</h2><p>Basic checks; full topology rules engine emas</p></div><button class="primary" onclick="topologyRun()">Run checks</button></div><div class="card"><div id="topResult" class="muted">Feature geometries tekshirish uchun Run checks tugmasini bosing.</div></div>`}function topologyRun(){if(!features.length){$('#topResult').textContent='Feature yo‘q';return}let rows=features.map((f,i)=>{let issues=[];if(!f.geometry)issues.push('Geometry missing');else try{turf.getCoords(f);if(f.geometry.type==='Polygon'){const ring=f.geometry.coordinates[0];if(!ring||ring.length<4)issues.push('Ring needs >=4 positions');else if(JSON.stringify(ring[0])!==JSON.stringify(ring[ring.length-1]) )issues.push('Ring not closed');if(turf.area(f)<=0)issues.push('Zero/invalid area')}}catch(e){issues.push('Invalid geometry: '+e.message)}return {i,issues}});$('#topResult').innerHTML=`<p>${rows.filter(x=>!x.issues.length).length} feature(s) passed simple checks; ${rows.filter(x=>x.issues.length).length} need review.</p><table><tr><th>Feature</th><th>Validation</th></tr>${rows.map(x=>`<tr><td>#${x.i+1}</td><td>${x.issues.length?'<span style="color:var(--red)">'+x.issues.map(esc).join('; ')+'</span>':'<span style="color:var(--green)">Basic checks passed</span>'}</td></tr>`).join('')}</table><small class="muted">This does not detect all gaps, overlaps, self-intersections or shared-boundary violations.</small>`}
-function geodesyPage(){ $('#main').innerHTML=`<div class="head"><div><h2>Geodesy calculator</h2><p>Geografik koordinatalar (WGS84) bilan masofa/azimut</p></div></div><div class="card"><h3>Point-to-point</h3><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="field"><label>Latitude A</label><input id="lat1" type="number" step="any" value="38.86"></div><div class="field"><label>Longitude A</label><input id="lon1" type="number" step="any" value="66.05"></div><div class="field"><label>Latitude B</label><input id="lat2" type="number" step="any" value="39.0"></div><div class="field"><label>Longitude B</label><input id="lon2" type="number" step="any" value="66.2"></div></div><button class="primary" onclick="distanceCalc()">Calculate</button><div id="distResult" style="margin-top:12px"></div></div><div class="card" style="margin-top:14px"><h3>Polygon area</h3><p class="muted">Workspace polygon geometriyalari hisoblanadi.</p><button class="primary" onclick="page('analysis');setTimeout(areaRun,100)">Area report</button></div>`}function distanceCalc(){const a=[Number($('#lon1').value),Number($('#lat1').value)],b=[Number($('#lon2').value),Number($('#lat2').value)];if(a.some(x=>!Number.isFinite(x))||b.some(x=>!Number.isFinite(x))||Math.abs(a[1])>90||Math.abs(b[1])>90){$('#distResult').textContent='Koordinatalarni tekshiring';return}const d=turf.distance(turf.point(a),turf.point(b),{units:'kilometers'}),bearing=turf.bearing(turf.point(a),turf.point(b));$('#distResult').innerHTML=`<div class="notice">Masofa: <b>${fmt(d)} km</b> (${fmt(d*1000)} m)<br>Initial bearing: <b>${fmt((bearing+360)%360)}°</b></div>`}
-function aiPage(){ $('#main').innerHTML=`<div class="head"><div><h2>AI GIS Assistant</h2><p>Server-side AI endpoint bilan GIS workflow / savol</p></div></div><div class="card"><div class="notice">API kalitni front-endga yozmang. Backend serverda OPENAI_API_KEY env orqali sozlanadi. Backend ishlamasa, bu panel javob bermaydi.</div><div class="field"><label>GIS savol yoki vazifa</label><textarea id="aiPrompt" placeholder="Masalan: QGISda Sentinel-2 tasviridan NDVI hisoblash workflow yoz..."></textarea></div><div class="row"><button onclick="$('#aiPrompt').value='ArcGIS Pro da parcel polygonlar maydonini calculate va QC workflow tuz.'">Parcel QC</button><button onclick="$('#aiPrompt').value='QGISda Sentinel-2 imagery bilan NDVI hisoblash workflow tushuntir.'">NDVI</button><button onclick="$('#aiPrompt').value='GeoJSON poligonlar topologik tekshiruvi uchun Python script yoz.'">Python GIS</button></div><button class="primary" style="margin-top:10px" onclick="askAI()">✦ Ask AI</button><div id="aiResult" style="margin-top:15px"></div></div>`}async function askAI(){const prompt=$('#aiPrompt').value.trim();if(!prompt){toast('Savol yozing');return}const out=$('#aiResult');out.innerHTML='<div class="muted">AI javob tayyorlamoqda…</div>';try{const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(e.error||'HTTP '+r.status)}const d=await r.json();out.innerHTML=`<div class="card"><div style="white-space:pre-wrap">${esc(d.answer||'Empty response')}</div></div>`}catch(e){out.innerHTML=`<div class="notice">${e instanceof TypeError?'AI backend ulanmagan: server bilan aloqa yo‘q. Terminalda <b>npm start</b> bilan serverni ishga tushiring.':'AI xatosi: '+esc(e.message)}</div>`}}
-function learnPage(){const courses=[['GIS fundamentals','GIS, data types, CRS, GeoJSON'],['Geodesy','Coordinate systems, distances, GNSS'],['Cadastre','Parcel data, attributes, area and records'],['Remote sensing','Sentinel/Landsat, indices and change detection'],['QGIS','Layers, processing, layouts, plugins'],['ArcGIS Pro','Geoprocessing, editing, layouts'],['Python GIS','GeoPandas, rasterio, shapely'],['Cartography','Map design, symbology, labels']];$('#main').innerHTML=`<div class="head"><div><h2>Learning Center</h2><p>GIS engineering learning roadmap</p></div></div><div class="grid modules">${courses.map(c=>`<div class="card"><h3>🎓 ${c[0]}</h3><p class="muted">${c[1]}</p><button style="margin-top:10px" onclick="lesson('${esc(c[0])}')">Study plan</button></div>`).join('')}</div>`}function lesson(t){modal(t,`<p>1. Nazariy tushunchalarni o‘rganish<br>2. Dataset tanlash va CRSni tekshirish<br>3. Amaliy GIS workflow bajarish<br>4. Natijani GeoJSON / PDF / map layout ko‘rinishida eksport qilish<br>5. QC va portfolio uchun izoh tayyorlash</p><button onclick="closeModal()">Close</button>`)}function settingsPage(){ $('#main').innerHTML=`<div class="head"><div><h2>Settings & data</h2><p>Browser local data, backup and app info</p></div></div><div class="grid modules"><div class="card"><h3>Platform</h3><p>GeoKadastr Pro · v3</p><p class="muted">Leaflet · Turf.js · Vanilla JS</p></div><div class="card"><h3>Storage</h3><p class="muted">Features, parcels, projects localStorage orqali saqlanadi.</p><button class="warn" onclick="clearLocal()">Clear local data</button></div><div class="card"><h3>Backup / Restore</h3><button onclick="backupAll()">Export backup</button><button onclick="restoreBackup()" style="margin-top:8px">Restore backup</button></div></div>`}function clearLocal(){if(confirm('Local data tozalansinmi?')){features=[];projects=[];parcels=[];['gkp_features','gkp_projects','gkp_parcels'].forEach(k=>localStorage.removeItem(k));render();toast('Local data cleared')}}
-features=JSON.parse(localStorage.getItem('gkp_features')||'[]');render();
-</script><script>
+
+function render(){
+  const main=$('#main');
+  if(current==='home'){
+    main.innerHTML=`<div class="head"><div><h2>Geospatial Control Center</h2><p>GeoKadastr Pro · GIS_OLAMI platformasi</p></div><div class="row" style="flex:0 0 auto"><button class="primary" onclick="page('map')">🗺 Workspace ochish</button><button onclick="sendToBot({action:'dashboard_summary',features_count:features.length,parcels_count:parcels.length,projects_count:projects.length})">🚀 Botga</button></div></div><div class="grid stats">${statCard('Chizilgan geometriyalar',features.length,'⌁')}${statCard('Kadastr yozuvlari',parcels.length,'▱')}${statCard('Saqlangan loyihalar',projects.length,'▣')}${statCard('GIS modullari',modules.length,'✦')}</div><h3 style="margin:24px 0 12px">Platforma modullari</h3><div class="grid modules">${modules.map(m=>`<div class="card module" onclick="page('${m[0]}')"><div class="mi">${m[1]}</div><div><h3>${m[2]}</h3><p>${m[3]}</p></div></div>`).join('')}</div><div class="notice" style="margin-top:16px">GeoKadastr Pro v3.2 — Leaflet, Turf.js va offline GX Export Engine (GeoJSON, Shapefile, KML, GPX, DXF, CSV, WKT).</div>`;
+  }
+  else if(current==='map')mapPage();
+  else if(current==='projects')projectsPage();
+  else if(current==='cadastre')cadastrePage();
+  else if(current==='analysis')analysisPage();
+  else if(current==='topology')topologyPage();
+  else if(current==='geodesy')geodesyPage();
+  else if(current==='ai')aiPage();
+  else if(current==='learn')learnPage();
+  else if(current==='settings')settingsPage();
+}
+
+function mapPage(){
+  $('#main').innerHTML=`<div class="head"><div><h2>GIS Workspace</h2><p>GeoJSON, drawing tools, layers, basemaps and multi-format export</p></div><div class="row" style="max-width:560px"><button onclick="reloadQashqadaryoLayer()">↻ Qashqadaryo</button><button onclick="exportGeoJSON()">⬇ GeoJSON</button><button onclick="importFile()">⬆ Import</button><button class="primary" onclick="saveProject()">💾 Save</button><button onclick="sendToBot({action:'workspace_state',lat:map?Number(map.getCenter().lat.toFixed(6)):null,lon:map?Number(map.getCenter().lng.toFixed(6)):null})">🚀 Botga</button></div></div><div class="grid workspace"><div class="card mapcard"><div id="map"></div><div class="maptools"><button onclick="setDraw('point')">● Point</button><button onclick="setDraw('line')">╱ Line</button><button onclick="setDraw('polygon')">⬡ Polygon</button><button onclick="finishDraw()">✓ Finish</button><button onclick="cancelDraw()">✕ Cancel</button><button onclick="fitQashqadaryo()">📍 Qashqadaryo</button><select id="baseSelect" onchange="changeBase(this.value)" style="width:auto;padding:7px">${Object.entries(bases).map(([k,v])=>`<option value="${k}" ${currentBaseKey===k?'selected':''}>${esc(v.label)}</option>`).join('')}</select></div></div><div class="panelstack"><div class="card"><h3>🧰 Workspace tools</h3><p class="muted small">Draw geometriya, Qashqadaryo landuse va import qilingan obyektlar</p><div class="row"><button onclick="fitAll()">↔ Fit bounds</button><button onclick="clearFeatures()" class="warn">🗑 Clear layer</button></div><div class="field"><label>GeoJSON import</label><input type="file" accept=".json,.geojson" id="geoFile" onchange="readGeoFile(event)"></div><div class="field"><label>Layer transparency</label><input id="opacity" type="range" min="10" max="100" value="65" onchange="setOpacity(this.value)"></div></div><div class="card"><h3>Layers & features <span class="tag" id="fcount">0</span></h3><div class="list" id="featureList"></div></div><div class="card"><h3>Project info</h3><div class="field"><label>Loyiha nomi</label><input id="projectTitle" value="${esc(projectName)}" onchange="projectName=this.value"></div><button class="primary" onclick="saveProject()">Loyihani saqlash</button></div></div></div>`;
+  injectExportPanel();
+  refreshFeatureList();
+}
+
+function initMap(){
+  if(current!=='map'||!$('#map'))return;
+  if(map){map.invalidateSize();loadQashqadaryoLayer(false);renderFeatures();refreshFeatureList();return}
+  map=L.map('map').setView([38.86,66.05],8);
+  changeBase(currentBaseKey);
+  drawGroup=L.featureGroup().addTo(map);
+  loadQashqadaryoLayer(true);
+  renderFeatures();
+  refreshFeatureList();
+  map.on('click',e=>{
+    if(!drawMode)return;
+    if(drawMode==='point'){const f=turf.point([e.latlng.lng,e.latlng.lat],{name:'Point '+(features.length+1)});addFeature(f);drawMode=null;toast('Nuqta qo‘shildi')}
+    else{
+      drawPts.push([e.latlng.lng,e.latlng.lat]);
+      if(drawMode==='line'&&drawPts.length>=2){addFeature(turf.lineString(drawPts,{name:'Line '+(features.length+1)}));drawPts=[];drawMode=null;toast('Chiziq yaratildi')}
+      else if(drawMode==='polygon'&&drawPts.length>=3){addFeature(turf.polygon([[...drawPts,drawPts[0]]],{name:'Polygon '+(features.length+1)}));drawPts=[];drawMode=null;toast('Poligon yaratildi')}
+    }
+  });
+}
+
+async function loadQashqadaryoLayer(fitBoundsOnLoad){
+  if(!map)return;
+  if(qashLayer&&map.hasLayer(qashLayer)&&qashStatus.loaded){refreshFeatureList();return}
+  qashStatus.error='';
+  for(const candidate of QASHQADARYO_GEOJSON_CANDIDATES){
+    try{
+      const resp=await fetch(candidate,{cache:'no-store'});
+      if(!resp.ok)continue;
+      const gj=await resp.json();
+      qashData=gj;
+      if(qashLayer&&map.hasLayer(qashLayer))map.removeLayer(qashLayer);
+      qashLayer=L.geoJSON(gj,{
+        style:{color:'#20d69a',weight:1.5,fillColor:'#20d69a',fillOpacity:.22},
+        onEachFeature:(feature,layer)=>{
+          const props=feature&&feature.properties?feature.properties:{};
+          const title=props.name||props.landuse||props.fclass||props.type||'Qashqadaryo Landuse';
+          const info=Object.entries(props).slice(0,5).map(([k,v])=>`<b>${esc(k)}</b>: ${esc(v)}`).join('<br>');
+          layer.bindPopup(`<b>${esc(title)}</b>${info?'<br>'+info:''}`);
+        }
+      }).addTo(map);
+      const feats=gj.type==='FeatureCollection'?(gj.features||[]):[gj];
+      qashStatus={loaded:true,count:feats.length,url:candidate,error:''};
+      if(fitBoundsOnLoad&&qashLayer.getBounds&&qashLayer.getBounds().isValid()){
+        map.fitBounds(qashLayer.getBounds(),{padding:[18,18]});
+      }
+      refreshFeatureList();
+      return;
+    }catch(_){}
+  }
+  qashStatus={loaded:false,count:0,url:'',error:'Fayl topilmadi (.geojson kengaytmasini tekshiring)'};
+  refreshFeatureList();
+}
+
+function reloadQashqadaryoLayer(){
+  qashStatus.loaded=false;
+  loadQashqadaryoLayer(true).then(()=>{
+    if(qashStatus.loaded)toast(`Qashqadaryo layer yuklandi (${qashStatus.count} ta)`);
+    else toast('Qashqadaryo GeoJSON yuklanmadi');
+  });
+}
+
+function fitQashqadaryo(){
+  if(qashLayer&&map&&qashLayer.getBounds&&qashLayer.getBounds().isValid()){
+    map.fitBounds(qashLayer.getBounds(),{padding:[18,18]});
+  }else{
+    map?.setView([38.86,66.05],8);
+  }
+}
+
+function changeBase(k){
+  currentBaseKey=bases[k]?k:'osm';
+  if($('#baseSelect'))$('#baseSelect').value=currentBaseKey;
+  if(!map)return;
+  if(basemap){map.removeLayer(basemap);basemap=null;}
+  const cfg=bases[currentBaseKey];
+  const primaryUrl=cfg.urls[0];
+  const fallbackUrl=cfg.urls[1]||bases.osm.urls[0];
+  const layer=L.tileLayer(primaryUrl,{attribution:cfg.attr,maxZoom:cfg.maxZoom||19});
+  let tileErrors=0,switched=false;
+  layer.on('tileerror',()=>{
+    tileErrors++;
+    if(!switched&&tileErrors>=4&&fallbackUrl&&fallbackUrl!==primaryUrl){
+      switched=true;
+      if(basemap===layer){
+        map.removeLayer(layer);
+        basemap=L.tileLayer(fallbackUrl,{attribution:cfg.attr,maxZoom:19}).addTo(map);
+        if(drawGroup)drawGroup.bringToFront();
+        if(qashLayer)qashLayer.bringToFront();
+      }
+    }
+  });
+  basemap=layer.addTo(map);
+  if(drawGroup)drawGroup.bringToFront();
+  if(qashLayer)qashLayer.bringToFront();
+}
+function setDraw(m){drawMode=m;drawPts=[];toast(m==='point'?'Xaritaga nuqta bosing':m==='line'?'Chiziq uchun 2 nuqta belgilang':'Poligon uchun 3+ nuqta belgilang')}
+function finishDraw(){if(drawMode==='polygon'&&drawPts.length>=3){addFeature(turf.polygon([[...drawPts,drawPts[0]]],{name:'Polygon '+(features.length+1)}));drawPts=[];drawMode=null}else if(drawMode==='line'&&drawPts.length>=2){addFeature(turf.lineString(drawPts,{name:'Line '+(features.length+1)}));drawPts=[];drawMode=null}else toast('Chizish uchun yetarli nuqta belgilanmagan')}
+function cancelDraw(){drawMode=null;drawPts=[];toast('Chizish bekor qilindi')}
+function addFeature(f){features.push(f);persistFeatures();renderFeatures();refreshFeatureList()}
+function zoomFeature(i){const l=L.geoJSON(features[i]);const b=l.getBounds();if(b.isValid())map.fitBounds(b,{padding:[40,40]});else map.setView(l.getLayers()[0].getLatLng(),16)}
+function renameFeature(i){const n=prompt('Obyekt nomi',features[i].properties?.name||'');if(n!==null){features[i].properties={...features[i].properties,name:n};persistFeatures();renderFeatures();refreshFeatureList()}}
+function deleteFeature(i){const f=features[i];if(f)sel.delete(f);features.splice(i,1);persistFeatures();renderFeatures();refreshFeatureList()}
+function clearFeatures(){if(confirm('Barcha geometriyalarni o‘chirish?')){features=[];sel.clear();persistFeatures();renderFeatures();refreshFeatureList()}}
+function setOpacity(v){drawGroup?.eachLayer(l=>{if(l.setStyle)l.setStyle({fillOpacity:Number(v)/100})})}
+function fitAll(){if(drawGroup&&drawGroup.getLayers().length){const b=drawGroup.getBounds();if(b.isValid())map.fitBounds(b,{padding:[30,30]})}}
+function persistFeatures(){localStorage.setItem('gkp_features',JSON.stringify(features))}
+function exportGeoJSON(){download('GeoKadastr_features.geojson',JSON.stringify({type:'FeatureCollection',features},null,2),'application/geo+json')}
+function importFile(){$('#geoFile')?.click()}
+function readGeoFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const g=JSON.parse(r.result);const fs=g.type==='FeatureCollection'?g.features:[g];if(!Array.isArray(fs)||fs.some(x=>!x.geometry))throw Error('GeoJSON Feature yoki FeatureCollection bo‘lishi kerak');features=features.concat(fs);persistFeatures();renderFeatures();refreshFeatureList();toast(fs.length+' geometriya import qilindi')}catch(err){toast('Import xatosi: '+err.message)}};r.readAsText(f)}
+function download(n,d,t){const a=document.createElement('a');const u=URL.createObjectURL(d instanceof Uint8Array?new Blob([d],{type:t}):new Blob([d],{type:t}));a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+
+function projectsPage(){$('#main').innerHTML=`<div class="head"><div><h2>Project Manager</h2><p>Loyihalarni local storage va GeoJSON bilan boshqarish</p></div><div class="row" style="flex:0 0 auto"><button class="primary" onclick="saveProject()">＋ Current project save</button><button onclick="sendToBot({action:'projects_list',count:projects.length})">🚀 Botga</button></div></div><div class="card"><div class="row"><button onclick="backupAll()">⬇ Backup JSON</button><button onclick="restoreBackup()">⬆ Restore backup</button><button onclick="exportGeoJSON()">⬇ Features GeoJSON</button></div><div class="list" style="margin-top:14px">${projects.length?projects.map((p,i)=>`<div class="item"><strong>${esc(p.name)}</strong><small>${new Date(p.updated).toLocaleString()} · ${p.features?.length||0} geometriya</small><div class="actions"><button onclick="loadProject(${i})">Load</button><button onclick="exportSaved(${i})">Export</button><button class="warn" onclick="deleteProject(${i})">Delete</button></div></div>`).join(''):'<div class="empty">Saqlangan loyiha yo‘q.</div>'}</div></div>`}
+function saveProject(){projectName=$('#projectTitle')?.value||projectName;const p={id:Date.now(),name:projectName||'GeoKadastr loyiha',features:JSON.parse(JSON.stringify(features)),updated:new Date().toISOString()};projects.unshift(p);localStorage.setItem('gkp_projects',JSON.stringify(projects));toast('Loyiha saqlandi');if(current==='projects')render()}
+function loadProject(i){features=JSON.parse(JSON.stringify(projects[i].features||[]));projectName=projects[i].name;persistFeatures();page('map');toast('Loyiha yuklandi')}
+function deleteProject(i){projects.splice(i,1);localStorage.setItem('gkp_projects',JSON.stringify(projects));render()}
+function exportSaved(i){download('project.geojson',JSON.stringify({type:'FeatureCollection',features:projects[i].features},null,2),'application/geo+json')}
+function backupAll(){download('geokadastr_backup.json',JSON.stringify({projects,features,parcels},null,2),'application/json')}
+function restoreBackup(){const inp=document.createElement('input');inp.type='file';inp.accept='.json';inp.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d))projects=d;else{projects=d.projects||projects;features=d.features||features;parcels=d.parcels||parcels}localStorage.setItem('gkp_projects',JSON.stringify(projects));persistFeatures();localStorage.setItem('gkp_parcels',JSON.stringify(parcels));render();toast('Backup tiklandi')}catch{toast('Backup fayli yaroqsiz')}};r.readAsText(f)};inp.click()}
+
+function cadastrePage(){$('#main').innerHTML=`<div class="head"><div><h2>Kadastr registri</h2><p>Uchastka atributlarini saqlash · lokal prototip</p></div><div class="row" style="flex:0 0 auto"><button class="primary" onclick="parcelModal()">＋ Uchastka qo‘shish</button><button onclick="sendToBot({action:'cadastre_summary',parcels_count:parcels.length})">🚀 Botga</button></div></div><div class="card"><div class="tablewrap"><table><thead><tr><th>ID</th><th>Manzil / mahalla</th><th>Maydon (m²)</th><th>Yer turi</th><th>Egasi</th><th>Actions</th></tr></thead><tbody>${parcels.length?parcels.map((p,i)=>`<tr><td>${esc(p.id)}</td><td>${esc(p.address)}</td><td>${fmt(p.area)}</td><td>${esc(p.kind)}</td><td>${esc(p.owner)}</td><td><button onclick="editParcel(${i})">Edit</button> <button class="warn" onclick="deleteParcel(${i})">✕</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Kadastr yozuvlari hali yo‘q</td></tr>'}</tbody></table></div><div class="actions"><button onclick="exportParcels()">Export CSV</button><button onclick="parcelBackup()">Backup JSON</button></div></div>`}
+function parcelModal(i=null){const p=i===null?{id:'PAR-'+Date.now().toString().slice(-6),address:'',area:'',kind:'Residential',owner:''}:parcels[i];modal(i===null?'Yangi kadastr yozuvi':'Kadastr yozuvini tahrirlash',`<div class="field"><label>Parcel ID</label><input id="pid" value="${esc(p.id)}"></div><div class="field"><label>Manzil / mahalla</label><input id="paddr" value="${esc(p.address)}"></div><div class="field"><label>Maydon (m²)</label><input id="parea" type="number" min="0" value="${esc(p.area)}"></div><div class="field"><label>Yer turi</label><select id="pkind">${['Residential','Agriculture','Commercial','Industrial','Public','Other'].map(x=>`<option ${p.kind===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>Egasi / tashkilot</label><input id="powner" value="${esc(p.owner)}"></div><button class="primary" onclick="saveParcel(${i===null?'null':i})">Save</button>`)}
+function saveParcel(i){const p={id:$('#pid').value,address:$('#paddr').value,area:Number($('#parea').value),kind:$('#pkind').value,owner:$('#powner').value};if(!p.id||!p.address||p.area<0){toast('ID, manzil va maydonni tekshiring');return}if(i===null)parcels.push(p);else parcels[i]=p;localStorage.setItem('gkp_parcels',JSON.stringify(parcels));closeModal();render()}
+function editParcel(i){parcelModal(i)}
+function deleteParcel(i){if(confirm('Yozuv o‘chirilsinmi?')){parcels.splice(i,1);localStorage.setItem('gkp_parcels',JSON.stringify(parcels));render()}}
+function exportParcels(){const csv=['ID,Address,Area,Type,Owner',...parcels.map(p=>[p.id,p.address,p.area,p.kind,p.owner].map(x=>'"'+String(x).replaceAll('"','""')+'"').join(','))].join('\n');download('cadastre.csv',csv,'text/csv')}
+function parcelBackup(){download('parcels.json',JSON.stringify(parcels,null,2),'application/json')}
+
+function analysisPage(){$('#main').innerHTML=`<div class="head"><div><h2>Spatial Analysis</h2><p>Turf.js vektor geometriyalari bilan basic analysis</p></div><button onclick="sendToBot({action:'analysis_summary',features_count:features.length})">🚀 Botga</button></div><div class="grid modules"><div class="card"><h3>Buffer</h3><p class="muted small">Point, line yoki polygon atrofida bufer</p><div class="field"><label>Masofa (metr)</label><input id="bufdist" type="number" value="250" min="1"></div><button class="primary" onclick="bufferRun()">Run buffer</button></div><div class="card"><h3>Centroid</h3><p class="muted small">Poligon/feature markaz koordinatasi</p><button class="primary" onclick="centroidRun()">Calculate centroid</button></div><div class="card"><h3>Area report</h3><p class="muted small">Poligon maydonini m² va ha hisoblash</p><button class="primary" onclick="areaRun()">Area report</button></div><div class="card"><h3>Bounding box</h3><p class="muted small">Features extent koordinatalari</p><button class="primary" onclick="bboxRun()">Calculate extent</button></div></div><div class="card" style="margin-top:14px"><h3>Result</h3><div id="analysisResult" class="muted">Analysis natijalari shu yerda ko‘rsatiladi.</div><div class="actions"><button onclick="exportGeoJSON()">Export geometry</button><button onclick="page('map')">Open map</button></div></div>`}
+function result(s){$('#analysisResult').innerHTML=s}
+function bufferRun(){const d=Number($('#bufdist').value);if(!(d>0)){result('Musbat masofa kiriting');return}const out=[];features.forEach(f=>{try{const b=turf.buffer(f,d/1000,{units:'kilometers'});if(b){b.properties={...b.properties,analysis:'buffer',distance_m:d};out.push(b)}}catch{}});if(!out.length){result('Buffer uchun valid features yo‘q.');return}features=features.concat(out);persistFeatures();result(`<b>${out.length}</b> buffer geometriya yaratildi. Masofa ${fmt(d)} m. Xaritaga qo‘shildi.`)}
+function centroidRun(){const out=features.filter(f=>f.geometry).map(f=>{try{return turf.centroid(f)}catch{return null}}).filter(Boolean);result(out.length?out.map((f,i)=>`#${i+1}: ${f.geometry.coordinates.map(x=>x.toFixed(6)).join(', ')}`).join('<br>'):'Feature mavjud emas')}
+function areaRun(){const out=features.filter(f=>f.geometry.type==='Polygon'||f.geometry.type==='MultiPolygon').map(f=>({name:f.properties?.name||f.geometry.type,area:turf.area(f)}));result(out.length?`<table><tr><th>Feature</th><th>m²</th><th>ha</th></tr>${out.map(x=>`<tr><td>${esc(x.name)}</td><td>${fmt(x.area)}</td><td>${fmt(x.area/10000)}</td></tr>`).join('')}</table>`:'Polygon topilmadi')}
+function bboxRun(){if(!features.length){result('Feature yo‘q');return}const b=turf.bbox(turf.featureCollection(features));result(`Min X: ${b[0]}<br>Min Y: ${b[1]}<br>Max X: ${b[2]}<br>Max Y: ${b[3]}`)}
+
+function topologyPage(){$('#main').innerHTML=`<div class="head"><div><h2>Topology / Geometry validation</h2><p>Basic checks; full topology rules engine emas</p></div><button class="primary" onclick="topologyRun()">Run checks</button></div><div class="card"><div id="topResult" class="muted">Feature geometries tekshirish uchun Run checks tugmasini bosing.</div></div>`}
+function topologyRun(){if(!features.length){$('#topResult').textContent='Feature yo‘q';return}let rows=features.map((f,i)=>{let issues=[];if(!f.geometry)issues.push('Geometry missing');else try{turf.getCoords(f);if(f.geometry.type==='Polygon'){const ring=f.geometry.coordinates[0];if(!ring||ring.length<4)issues.push('Ring needs >=4 positions');else if(JSON.stringify(ring[0])!==JSON.stringify(ring[ring.length-1]) )issues.push('Ring not closed');if(turf.area(f)<=0)issues.push('Zero/invalid area')}}catch(e){issues.push('Invalid geometry: '+e.message)}return {i,issues}});$('#topResult').innerHTML=`<p>${rows.filter(x=>!x.issues.length).length} feature(s) passed simple checks; ${rows.filter(x=>x.issues.length).length} need review.</p><table><tr><th>Feature</th><th>Validation</th></tr>${rows.map(x=>`<tr><td>#${x.i+1}</td><td>${x.issues.length?'<span style="color:var(--red)">'+x.issues.map(esc).join('; ')+'</span>':'<span style="color:var(--green)">Basic checks passed</span>'}</td></tr>`).join('')}</table><small class="muted">This does not detect all gaps, overlaps, self-intersections or shared-boundary violations.</small>`}
+
+function geodesyPage(){$('#main').innerHTML=`<div class="head"><div><h2>Geodesy calculator</h2><p>Geografik koordinatalar (WGS84) bilan masofa/azimut</p></div></div><div class="card"><h3>Point-to-point</h3><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="field"><label>Latitude A</label><input id="lat1" type="number" step="any" value="38.86"></div><div class="field"><label>Longitude A</label><input id="lon1" type="number" step="any" value="66.05"></div><div class="field"><label>Latitude B</label><input id="lat2" type="number" step="any" value="39.0"></div><div class="field"><label>Longitude B</label><input id="lon2" type="number" step="any" value="66.2"></div></div><button class="primary" onclick="distanceCalc()">Calculate</button><div id="distResult" style="margin-top:12px"></div></div><div class="card" style="margin-top:14px"><h3>Polygon area</h3><p class="muted">Workspace polygon geometriyalari hisoblanadi.</p><button class="primary" onclick="page('analysis');setTimeout(areaRun,100)">Area report</button></div>`}
+function distanceCalc(){const a=[Number($('#lon1').value),Number($('#lat1').value)],b=[Number($('#lon2').value),Number($('#lat2').value)];if(a.some(x=>!Number.isFinite(x))||b.some(x=>!Number.isFinite(x))||Math.abs(a[1])>90||Math.abs(b[1])>90){$('#distResult').textContent='Koordinatalarni tekshiring';return}const d=turf.distance(turf.point(a),turf.point(b),{units:'kilometers'}),bearing=turf.bearing(turf.point(a),turf.point(b));$('#distResult').innerHTML=`<div class="notice">Masofa: <b>${fmt(d)} km</b> (${fmt(d*1000)} m)<br>Initial bearing: <b>${fmt((bearing+360)%360)}°</b></div>`}
+
+function aiPage(){$('#main').innerHTML=`<div class="head"><div><h2>AI GIS Assistant</h2><p>Server-side AI endpoint yoki Telegram botdagi AI Kadastr Ekspert</p></div><button class="primary" onclick="sendAiToBot()">🚀 Botga yuborish</button></div><div class="card"><div class="notice">Savolni tayyorlab «🚀 Botga yuborish» orqali Telegram botdagi AI Kadastr Ekspertga yuborishingiz yoki /api/ai endpointga so‘rov yuborishingiz mumkin.</div><div class="field"><label>GIS savol yoki vazifa</label><textarea id="aiPrompt" placeholder="Masalan: QGISda Sentinel-2 tasviridan NDVI hisoblash workflow yoz..."></textarea></div><div class="row"><button onclick="$('#aiPrompt').value='ArcGIS Pro da parcel polygonlar maydonini calculate va QC workflow tuz.'">Parcel QC</button><button onclick="$('#aiPrompt').value='QGISda Sentinel-2 imagery bilan NDVI hisoblash workflow tushuntir.'">NDVI</button><button onclick="$('#aiPrompt').value='GeoJSON poligonlar topologik tekshiruvi uchun Python script yoz.'">Python GIS</button></div><div class="row" style="margin-top:10px"><button class="primary" onclick="askAI()">✦ Ask AI (/api/ai)</button><button class="primary" onclick="sendAiToBot()">🚀 Botga yuborish</button></div><div id="aiResult" style="margin-top:15px"></div></div>`}
+function sendAiToBot(){const prompt=($('#aiPrompt')?.value||'').trim();if(!prompt){toast('Avval savol yozing');return}sendToBot({action:'ai_expert',query:prompt})}
+async function askAI(){const prompt=$('#aiPrompt').value.trim();if(!prompt){toast('Savol yozing');return}const out=$('#aiResult');out.innerHTML='<div class="muted">AI javob tayyorlamoqda…</div>';try{const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(e.error||'HTTP '+r.status)}const d=await r.json();out.innerHTML=`<div class="card"><div style="white-space:pre-wrap">${esc(d.answer||'Empty response')}</div></div>`}catch(e){out.innerHTML=`<div class="notice">${e instanceof TypeError?'/api/ai backend ulanmagan. Savolni «🚀 Botga yuborish» tugmasi orqali Telegram botga yuborishingiz mumkin.':'AI xatosi: '+esc(e.message)}</div>`}}
+
+function learnPage(){
+  const keys=Object.keys(LESSONS);
+  $('#main').innerHTML=`<div class="head"><div><h2>Learning Center</h2><p>GIS engineering darsliklari va amaliy yo‘l xaritasi</p></div><button onclick="sendToBot({action:'learning_center',courses:Object.keys(LESSONS)})">🚀 Botga</button></div><div class="grid modules">${keys.map(k=>{const item=LESSONS[k];return `<div class="card"><h3>🎓 ${esc(k)}</h3><p class="muted small">${esc(item.level)}</p><p class="muted small" style="margin:6px 0 10px">${esc(item.summary)}</p><button class="primary" onclick="lesson('${esc(k)}')">Darsni ochish</button></div>`}).join('')}</div>`;
+}
+function lesson(t){
+  const item=LESSONS[t];
+  if(!item){modal(t,'<p class="muted">Darslik topilmadi.</p>');return}
+  modal(`🎓 ${t}`,`<span class="tag">${esc(item.level)}</span><p style="margin-top:10px">${esc(item.summary)}</p><h4>Asosiy bosqichlar</h4><ol>${item.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="notice" style="margin:12px 0"><b>Amaliy topshiriq:</b> ${esc(item.task)}</div><div class="row"><button onclick="page('map');closeModal()">🗺 Workspace</button><button class="primary" onclick="closeModal();sendToBot({action:'ai_expert',query:'${esc(t)} bo‘yicha amaliy darslik va misollar bering.'})">🚀 AI Ekspertga yuborish</button></div>`);
+}
+
+function settingsPage(){$('#main').innerHTML=`<div class="head"><div><h2>Settings & data</h2><p>Browser local data, backup and app info</p></div></div><div class="grid modules"><div class="card"><h3>Platform</h3><p>GeoKadastr Pro · v3.2</p><p class="muted">Leaflet · Turf.js · GX Export Engine</p></div><div class="card"><h3>Storage</h3><p class="muted">Features, parcels, projects localStorage orqali saqlanadi.</p><button class="warn" onclick="clearLocal()">Clear local data</button></div><div class="card"><h3>Backup / Restore</h3><button onclick="backupAll()">Export backup</button><button onclick="restoreBackup()" style="margin-top:8px">Restore backup</button></div></div>`}
+function clearLocal(){if(confirm('Local data tozalansinmi?')){features=[];projects=[];parcels=[];sel.clear();['gkp_features','gkp_projects','gkp_parcels'].forEach(k=>localStorage.removeItem(k));render();toast('Local data cleared')}}
+
 /* ===== GeoKadastr Export Engine (offline, no dependencies) ===== */
 const GX = {};
 GX.x = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
@@ -47,7 +364,6 @@ GX.props = function (f) {
 };
 GX.name = (f, i) => { const p = GX.props(f); return p.name != null && p.name !== '' ? String(p.name) : (f.geometry?.type || 'Feature') + ' ' + (i + 1); };
 
-/* ---- Koordinata tizimi: WGS84 yoki UTM (avto zona) ---- */
 GX.utm = function (lon, lat, zone) {
   const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
   const phi = lat * Math.PI / 180, lam = lon * Math.PI / 180, lam0 = ((zone - 1) * 6 - 180 + 3) * Math.PI / 180;
@@ -76,11 +392,7 @@ GX.makeTx = function (crs, fs) {
   const prj = `PROJCS["WGS_1984_UTM_Zone_${zone}${north ? 'N' : 'S'}",${wgsPrj},PROJECTION["Transverse_Mercator"],PARAMETER["False_Easting",500000.0],PARAMETER["False_Northing",${north ? '0.0' : '10000000.0'}],PARAMETER["Central_Meridian",${cm}.0],PARAMETER["Scale_Factor",0.9996],PARAMETER["Latitude_Of_Origin",0.0],UNIT["Meter",1.0]]`;
   return { tx: c => GX.utm(c[0], c[1], zone), prj, label, zone, decimals: 3 };
 };
-
-/* ---- GeoJSON ---- */
 GX.geojson = fs => JSON.stringify({ type: 'FeatureCollection', features: fs }, null, 2);
-
-/* ---- KML ---- */
 GX.kml = function (fs, title) {
   const x = GX.x, co = c => c[0] + ',' + c[1] + (c[2] != null && !isNaN(c[2]) ? ',' + c[2] : '');
   const ring = r => `<LinearRing><coordinates>${r.map(co).join(' ')}</coordinates></LinearRing>`;
@@ -95,8 +407,6 @@ GX.kml = function (fs, title) {
   };
   return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${x(title)}</name><Style id="gk"><LineStyle><color>ff9ad620</color><width>3</width></LineStyle><PolyStyle><color>669ad620</color></PolyStyle></Style>${fs.map(pm).join('\n')}</Document></kml>`;
 };
-
-/* ---- GPX (poligon = yopiq trek; GPX da poligon tushunchasi yo'q) ---- */
 GX.gpx = function (fs) {
   const x = GX.x, pt = (tag, c) => `<${tag} lat="${c[1]}" lon="${c[0]}">${c[2] != null && !isNaN(c[2]) ? `<ele>${c[2]}</ele>` : ''}</${tag}>`;
   const w = [], t = [];
@@ -112,8 +422,6 @@ GX.gpx = function (fs) {
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GeoKadastr Pro" xmlns="http://www.topografix.com/GPX/1/1">${w.join('')}${t.join('')}</gpx>`;
 };
-
-/* ---- WKT ---- */
 GX.wkt = function (g, tx) {
   const c = p => { const q = tx(p); return GX.n(q[0]) + ' ' + GX.n(q[1]); };
   const cs = a => '(' + a.map(c).join(', ') + ')', pl = a => '(' + a.map(cs).join(', ') + ')';
@@ -129,8 +437,6 @@ GX.wkt = function (g, tx) {
   return '';
 };
 GX.wktFile = (fs, tx) => fs.filter(f => f.geometry).map(f => GX.wkt(f.geometry, tx)).join('\n') + '\n';
-
-/* ---- CSV (atributlar + WKT) ---- */
 GX.metrics = function (f) {
   if (typeof turf === 'undefined' || !f.geometry) return {};
   const t = f.geometry.type, o = {};
@@ -146,8 +452,6 @@ GX.csv = function (fs, tx) {
   const q = v => { const s = String(v ?? ''); return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   return '\ufeff' + [keys.join(','), ...rows.map(r => keys.map(k => q(r[k])).join(','))].join('\r\n') + '\r\n';
 };
-
-/* ---- DXF (R12, POLYLINE/VERTEX — barcha CAD dasturlari ochadi) ---- */
 GX.dxf = function (fs, tx, decimals) {
   const L = [], add = (c, v) => { L.push(String(c), String(v)); };
   const num = v => (+v).toFixed(decimals);
@@ -172,8 +476,6 @@ GX.dxf = function (fs, tx, decimals) {
   add(0, 'ENDSEC'); add(0, 'EOF');
   return L.join('\r\n') + '\r\n';
 };
-
-/* ---- ZIP (store, CRC32) ---- */
 GX.crcTable = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 GX.crc32 = function (u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = GX.crcTable[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
 GX.zip = function (files) {
@@ -199,13 +501,11 @@ GX.zip = function (files) {
   let p = 0; all.forEach(a => { out.set(a, p); p += a.length; });
   return out;
 };
-
-/* ---- Shapefile (.shp .shx .dbf .prj .cpg) ---- */
 GX.ringArea = r => { let s = 0; for (let i = 0; i < r.length - 1; i++) s += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; return s / 2; };
 GX.orient = function (r, outer) {
   if (r.length && (r[0][0] !== r[r.length - 1][0] || r[0][1] !== r[r.length - 1][1])) r = [...r, r[0]];
   const a = GX.ringArea(r);
-  return (outer && a > 0) || (!outer && a < 0) ? r.slice().reverse() : r; // tashqi halqa: soat strelkasi bo'yicha
+  return (outer && a > 0) || (!outer && a < 0) ? r.slice().reverse() : r;
 };
 GX.shpFile = function (recs, type) {
   const isPt = type === 1;
@@ -264,7 +564,6 @@ GX.dbfFile = function (recs) {
       else if (f.t === 'N') { const s = (+v).toFixed(f.d); bytes = GX.enc(s.padStart(f.w, ' ').slice(-f.w)); }
       else { bytes = GX.enc(String(v)); if (bytes.length > f.w) bytes = bytes.slice(0, f.w); }
       buf.fill(0x20, o, o + f.w);
-      if (f.t === 'N' && bytes.length === 0) { /* bo'sh raqam: probellar */ }
       buf.set(bytes, o); o += f.w;
     });
   });
@@ -289,11 +588,9 @@ GX.shapefile = function (fs, T, base) {
   return files.length ? GX.zip(files) : null;
 };
 
-
 /* ===== Tanlash (selection) + Export paneli ===== */
-const sel = new Set();           // tanlangan obyektlar (obyekt havolasi bo'yicha)
-let layerOf = new Map();         // obyekt -> Leaflet qatlami
-
+const sel = new Set();
+let layerOf = new Map();
 function selectedFeatures() { return features.filter(f => sel.has(f)); }
 function featStyle(f) {
   return sel.has(f)
@@ -317,31 +614,34 @@ function selectAllF() { features.forEach(f => sel.add(f)); restyleAll(); }
 function selectNoneF() { sel.clear(); restyleAll(); }
 function selectInvertF() { features.forEach(f => sel.has(f) ? sel.delete(f) : sel.add(f)); restyleAll(); }
 
-renderFeatures = function () {
+function renderFeatures() {
   if (!map || !drawGroup) return;
   drawGroup.clearLayers(); layerOf = new Map();
   features.forEach((f, i) => {
     try {
       const g = L.geoJSON(f, {
         style: () => featStyle(f),
-        pointToLayer: (_f, ll) => L.circleMarker(ll, { radius: 7, fillOpacity: .9 }),
+        pointToLayer: (_f, ll) => L.circleMarker(ll, { radius: 7, color: '#42b8f5', fillOpacity: .9 }),
         onEachFeature: (_ft, layer) => layer.on('click', () => { if (!drawMode) toggleSel(f); })
       }).bindPopup(`<b>${esc(f.properties?.name || 'Obyekt ' + (i + 1))}</b><br>${esc(f.geometry.type)}<br><small>Bosish — tanlash / bekor qilish</small>`).addTo(drawGroup);
       layerOf.set(f, g);
     } catch (e) { }
   });
-};
+}
 
-refreshFeatureList = function () {
+function refreshFeatureList() {
   if (!$('#featureList')) return;
   $('#fcount').textContent = features.length;
-  $('#featureList').innerHTML = features.length ? features.map((f, i) =>
+  const qashRow = qashStatus.loaded
+    ? `<div class="item"><strong>landuse_qashqadaryo.geojson</strong><small>Auto layer · ${qashStatus.count} obyekt</small></div>`
+    : `<div class="item"><strong>Qashqadaryo GeoJSON</strong><small>${esc(qashStatus.error || 'Yuklanmagan')}</small></div>`;
+  const featRows = features.length ? features.map((f, i) =>
     `<div class="item"><label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin:0"><input type="checkbox" style="width:auto;flex:none;margin:0" ${sel.has(f) ? 'checked' : ''} onchange="toggleSelIdx(${i})"><strong>${esc(f.properties?.name || f.geometry.type + ' ' + (i + 1))}</strong></label><small>${f.geometry.type}${f.geometry.type === 'Polygon' ? ' · ' + fmt(turf.area(f)) + ' m²' : ''}</small><div class="actions"><button onclick="zoomFeature(${i})">Zoom</button><button onclick="renameFeature(${i})">Rename</button><button class="warn" onclick="deleteFeature(${i})">Delete</button></div></div>`
-  ).join('') : '<div class="empty">Hozircha geometriya yo‘q. Draw tool bilan chizing yoki GeoJSON import qiling.</div>';
+  ).join('') : '<div class="empty">Chizilgan geometriya yo‘q. Draw tool bilan chizing yoki GeoJSON import qiling.</div>';
+  $('#featureList').innerHTML = qashRow + featRows;
   refreshSelUI();
-};
+}
 
-/* ---- Export paneli ---- */
 const EXPORT_FORMATS = {
   geojson: ['GeoJSON (.geojson)', 'geojson', 'application/geo+json'],
   shp: ['Shapefile (.zip)', 'zip', 'application/zip'],
@@ -366,9 +666,6 @@ function injectExportPanel() {
   stack.insertBefore(c, stack.children[2] || null);
   refreshSelUI();
 }
-const _mapPageOrig = mapPage;
-mapPage = function () { _mapPageOrig(); injectExportPanel(); };
-
 function doExport(onlySel) {
   const list = onlySel ? selectedFeatures() : features.slice();
   if (!list.length) { toast(onlySel ? 'Avval obyektlarni tanlang (xaritada bosing yoki ro‘yxatdan belgilang)' : 'Eksport qilish uchun geometriya yo‘q'); return; }
@@ -390,5 +687,7 @@ function doExport(onlySel) {
   download(base + sfx + '.' + F[1], data, F[2]);
   toast(list.length + ' obyekt ' + F[0].split(' ')[0] + ' formatida yuklandi' + (sfx ? ' (' + T.label + ')' : ''));
 }
+
+render();
 </script>
 </body></html>
