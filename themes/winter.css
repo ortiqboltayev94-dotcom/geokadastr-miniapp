@@ -39,8 +39,7 @@
   --draw-2:#5ea89b;
 }
 
-/* Santa hat visible ONLY in winter theme */
-:root[data-theme="default"] .santa-hat,
+/* Seasonal banner & snow hidden in default theme */
 :root[data-theme="default"] .winter-banner,
 :root[data-theme="default"] .gk-snow{
   display:none !important;
